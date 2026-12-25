@@ -58,3 +58,6 @@ typecheck_error.txt
 # firebase emulators
 ui-debug.log
 firebase-export-*
+
+# Seed skill output (fundraising plans, investor lists, email drafts): private, never commit to this public repo
+/seed/
