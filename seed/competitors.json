@@ -1,0 +1,153 @@
+{
+  "created_by": "seed-scout",
+  "generated": "2026-12-25",
+  "low_stars": 2,
+  "weak_point_by": "gap",
+  "theme_labels": {
+    "fees": "fees and pricing",
+    "cancellations": "cancellations and no-shows",
+    "support": "customer support",
+    "bugs": "bugs and app quality",
+    "trust": "trust and safety",
+    "payments": "payments and refunds",
+    "availability": "availability"
+  },
+  "apps": [
+    {
+      "name": "Nigeria Property Centre",
+      "app_name": "Nigeria Property Centre",
+      "app_id": 1125813120,
+      "rating": 4.1,
+      "ratings": 154,
+      "reviews_read": 27,
+      "low_reviews": 10,
+      "themes": {
+        "fees": 0,
+        "cancellations": 0,
+        "support": 0,
+        "bugs": 1,
+        "trust": 2,
+        "payments": 0,
+        "availability": 0
+      },
+      "top_theme": "trust",
+      "weak_point": "trust and safety",
+      "weak_point_count": 2,
+      "weak_point_share": 20.0,
+      "weak_point_rule": "most mentioned",
+      "gap_points": null,
+      "most_mentioned": "trust",
+      "weak_point_line": "2 of 10 recent 1-2 star reviews mention trust and safety",
+      "examples": [
+        {
+          "title": "It’s a scam app",
+          "date": "2026-12-04",
+          "stars": 1
+        },
+        {
+          "title": "Spam app",
+          "date": "2024-02-14",
+          "stars": 1
+        }
+      ],
+      "reviews_from": "2016-09-09",
+      "reviews_to": "2026-12-04",
+      "fetched": "2026-12-25",
+      "source": "https://itunes.apple.com/ng/rss/customerreviews/page=1/id=1125813120/sortby=mostrecent/json"
+    },
+    {
+      "name": "Propertypro Property App",
+      "app_name": "Propertypro Property App",
+      "app_id": 1454644337,
+      "rating": 2.9,
+      "ratings": 21,
+      "reviews_read": 7,
+      "low_reviews": 6,
+      "themes": {
+        "fees": 0,
+        "cancellations": 0,
+        "support": 0,
+        "bugs": 1,
+        "trust": 3,
+        "payments": 0,
+        "availability": 0
+      },
+      "top_theme": "trust",
+      "weak_point": "trust and safety",
+      "weak_point_count": 3,
+      "weak_point_share": 50.0,
+      "weak_point_rule": "sets it apart",
+      "gap_points": 31.3,
+      "most_mentioned": "trust",
+      "weak_point_line": "3 of 6 recent 1-2 star reviews mention trust and safety",
+      "examples": [
+        {
+          "title": "Very very bad application",
+          "date": "2023-12-25",
+          "stars": 1
+        },
+        {
+          "title": "Scam",
+          "date": "2021-07-01",
+          "stars": 1
+        },
+        {
+          "title": "SCAM ALERT !!!!",
+          "date": "2021-07-01",
+          "stars": 1
+        }
+      ],
+      "reviews_from": "2019-04-25",
+      "reviews_to": "2025-07-28",
+      "fetched": "2026-12-25",
+      "source": "https://itunes.apple.com/ng/rss/customerreviews/page=1/id=1454644337/sortby=mostrecent/json"
+    },
+    {
+      "name": "Roomie",
+      "app_name": "Roomie: Roommates & Rentals",
+      "app_id": 1129907996,
+      "rating": 4.6,
+      "ratings": 10729,
+      "reviews_read": 100,
+      "low_reviews": 81,
+      "themes": {
+        "fees": 8,
+        "cancellations": 1,
+        "support": 5,
+        "bugs": 15,
+        "trust": 15,
+        "payments": 6,
+        "availability": 2
+      },
+      "top_theme": "fees",
+      "weak_point": "fees and pricing",
+      "weak_point_count": 8,
+      "weak_point_share": 9.9,
+      "weak_point_rule": "sets it apart",
+      "gap_points": 9.9,
+      "most_mentioned": "bugs",
+      "weak_point_line": "8 of 81 recent 1-2 star reviews mention fees and pricing",
+      "examples": [
+        {
+          "title": "Scam",
+          "date": "2026-10-29",
+          "stars": 1
+        },
+        {
+          "title": "Terrible.",
+          "date": "2026-06-25",
+          "stars": 1
+        },
+        {
+          "title": "It’s not really free. ANOTHER PYRAMID SCHEME",
+          "date": "2025-06-27",
+          "stars": 1
+        }
+      ],
+      "reviews_from": "2023-06-12",
+      "reviews_to": "2026-12-16",
+      "fetched": "2026-12-25",
+      "source": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=1129907996/sortby=mostrecent/json (pages 1-2)"
+    }
+  ]
+}
