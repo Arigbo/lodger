@@ -41,6 +41,18 @@ import re
 import string
 import sys
 
+# Currency symbol for printed money (patched for Lodger: the upstream code
+# hard-coded "$", which showed naira amounts as dollars).
+CURRENCY_SYMBOLS = {"USD": "$", "NGN": "\u20a6", "GBP": "\u00a3", "EUR": "\u20ac"}
+SYM = "$"
+
+
+def set_currency(cur):
+    global SYM
+    cur = str(cur or "USD").upper()
+    SYM = CURRENCY_SYMBOLS.get(cur, cur + " ")
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 BANK = os.path.join(HERE, "questions.json")
 WPM = 150
@@ -87,10 +99,10 @@ def money(x):
     v = Decimal(str(x))
     for div, suf in ((10 ** 9, "B"), (10 ** 6, "M")):
         if v >= div:
-            return "$" + ("%.2f" % float(v / div)).rstrip("0").rstrip(".") + suf
+            return SYM + ("%.2f" % float(v / div)).rstrip("0").rstrip(".") + suf
     if v == v.to_integral_value():
-        return "${:,}".format(int(v))
-    return "${:,}".format(v.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+        return SYM + "{:,}".format(int(v))
+    return SYM + "{:,}".format(v.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def num(x):
@@ -108,6 +120,8 @@ def put(ctx, key, value):
 def context(sd, investor=None, customers=None, provider=None):
     """Everything a tailored question can use. A missing file just leaves its keys out."""
     ctx = {}
+    set_currency(((read_json(os.path.join(sd, "model.json")) or {}).get("summary") or {}).get("currency")
+                 or (read_json(os.path.join(sd, "market.json")) or {}).get("currency"))
     cfg = read_json(os.path.join(sd, "config.json")) or {}
     st = cfg.get("startup") or {}
     put(ctx, "startup", st.get("name"))
