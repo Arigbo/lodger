@@ -98,6 +98,8 @@ def money(x, dp=None):
     d = D(x)
     if dp is None:
         dp = 0 if d == d.to_integral_value() else 2
+    if abs(d) >= 1000:
+        dp = 0  # cents on amounts this size only make the slide wider (e.g. NGN 33,333.33)
     q = rnd(d, dp)
     return ("%s" + SYM + "%s") % ("-" if q < 0 else "", format(abs(q), ",f"))
 
@@ -299,6 +301,7 @@ def build_slides(plan):
         srcs = []
         for it in mk.get("inputs") or []:
             s = str(it.get("source") or "")
+            s = re.sub(r"\s*\((?:https?://)?[a-z0-9.-]+\.[a-z]{2,}/[^)]*\)", "", s)  # the slide names the source; the URL stays in market.json
             if s and not s.lower().startswith("assumption") and s not in srcs:
                 srcs.append(s)
         foot = ("Sources: %s. " % "; ".join(srcs) if srcs else "") + "Method: %s (seed/market.json)." % (
