@@ -13,6 +13,11 @@ re-fetch them with `scout.py reviews APP_ID --country ng --write`.
 | Roomie (1129907996) | 4.6, 10,729 ratings (US) | 81 / 100 | Pays to read or send messages, then fake or bot profiles and no replies; billing after cancelling; bugs and weak filters. Only the 100 most recent were read (Apple throttled page 3) |
 | Amber (6447250749) | 4.8, 71 ratings (NG) | 1 / 23 | Too few low reviews to say anything; left out of the comparison |
 
+**Comparison:** `competitors.json` compares the two Nigerian apps only. Roomie
+(a US roommate app, read from the US store) was dropped from it on
+2026-12-25 so the deck's competition slide shows Nigerian rivals; its
+findings stay in the table above.
+
 **The gap:** both Nigerian property apps draw "scam" and "fake agent"
 complaints, and reviewers say reports change nothing. Lodger's pitch is
 verified homes near campus, so verification of landlords and listings is the
