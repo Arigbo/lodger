@@ -1,10 +1,10 @@
 {
   "created_by": "seed-market",
   "generated": "2026-12-25",
-  "method": "top-down TAM, bottom-up SAM, SOM 5% of SAM in 3 years",
+  "method": "top-down TAM, bottom-up SAM, SOM 9.7% of SAM in 3 years",
   "tam": 525000000000,
-  "sam": 18480000000,
-  "som": 924000000,
+  "sam": 17080000000,
+  "som": 1656760000,
   "currency": "NGN",
   "inputs": [
     {
@@ -30,30 +30,6 @@
       "source": "assumption: a national average below Lagos prices; UNILAG-area bed spaces cost N450,000 to N950,000 a year (BusinessDay 24 Mar 2026)",
       "kind": "assumption",
       "level": "tam"
-    },
-    {
-      "name": "UNILAG students renting near campus",
-      "value": 26400,
-      "unit": "count",
-      "source": "assumption: 44,000 UNILAG students without a campus bed (about 52,000 students, fewer than 8,000 beds, BusinessDay 24 Mar 2026) x 60% who rent near campus rather than commute from family homes in Lagos",
-      "kind": "assumption",
-      "level": "sam"
-    },
-    {
-      "name": "year of rents a year per customer",
-      "value": 1,
-      "unit": "per year",
-      "source": "assumption: rent in Nigeria is paid yearly in advance, one payment a session",
-      "kind": "assumption",
-      "level": "sam"
-    },
-    {
-      "name": "price per year of rent",
-      "value": 700000,
-      "unit": "NGN",
-      "source": "BusinessDay, 'Inside the N1.6bn UNILAG hostel that became part of the crisis it was built to solve', 24 Mar 2026 (businessday.ng/investigation/article/inside-the-n1-6bn-unilag-hostel-that-became-part-of-crisis-it-was-built-to-solve/): two UNILAG students quoted paying N700,000 a year for a shared bed space",
-      "kind": "publication",
-      "level": "sam"
     },
     {
       "name": "Average self contain rent in Akoka, a year (NGN)",
@@ -86,6 +62,38 @@
       "source": "BusinessDay, 'Inside the N1.6bn UNILAG hostel that became part of the crisis it was built to solve', 24 Mar 2026 (businessday.ng/investigation/article/inside-the-n1-6bn-unilag-hostel-that-became-part-of-crisis-it-was-built-to-solve/)",
       "kind": "publication",
       "level": "context"
+    },
+    {
+      "name": "students renting near UNIPORT and RSU",
+      "value": 42700,
+      "unit": "count",
+      "source": "assumption: about 41,000 UNIPORT students living off campus (UNIPORT's deputy vice-chancellor to Vanguard, 2023: over 45,000 students, about 4,000 on campus; page not reachable from here, unverified) x 70% renting in Aluu and Choba rather than commuting from home (Daily Trust, 13 Nov 2021: most UNIPORT students live off campus in Aluu and Choba), plus 14,000 Rivers State University students (half of its reported 28,000, unverified)",
+      "kind": "assumption",
+      "level": "sam"
+    },
+    {
+      "name": "year of rents a year per customer",
+      "value": 1,
+      "unit": "per year",
+      "source": "assumption: one year of rent per student a year; Lodger collects it monthly, as its code does",
+      "kind": "assumption",
+      "level": "sam"
+    },
+    {
+      "name": "price per year of rent",
+      "value": 400000,
+      "unit": "NGN",
+      "source": "assumption: a year's rent per student, below the NGN 450,000 a year top rate for a self-contain in Rivers, up from about NGN 200,000 a year earlier (Tribune Online, 'Rivers residents lament 100 percent rent hike by landlords', 8 Apr 2026 (tribuneonlineng.com/rivers-residents-lament-100-percent-rent-hike-by-landlord/))",
+      "kind": "assumption",
+      "level": "sam"
+    },
+    {
+      "name": "Top annual rent for a self-contain in Rivers State (NGN)",
+      "value": 450000,
+      "unit": "NGN",
+      "source": "Tribune Online, 'Rivers residents lament 100 percent rent hike by landlords', 8 Apr 2026 (tribuneonlineng.com/rivers-residents-lament-100-percent-rent-hike-by-landlord/)",
+      "kind": "publication",
+      "level": "context"
     }
   ],
   "notes": [],
@@ -95,10 +103,10 @@
   },
   "formulas": {
     "tam": "2,100,000 university students in Nigeria x 50% x NGN 500,000 = NGN 525,000,000,000",
-    "sam": "26,400 UNILAG students renting near campus x 1 year of rents a year x NGN 700,000 = NGN 18,480,000,000",
-    "som": "5% of SAM NGN 18,480,000,000 = NGN 924,000,000"
+    "sam": "42,700 students renting near UNIPORT and RSU x 1 year of rents a year x NGN 400,000 = NGN 17,080,000,000",
+    "som": "9.7% of SAM NGN 17,080,000,000 = NGN 1,656,760,000"
   },
-  "som_share_pct": 5.0,
+  "som_share_pct": 9.7,
   "som_years": 3,
-  "som_reason": "Students who have been burned by fake agents and scam listings, the top complaint in Nigeria Property Centre and Propertypro reviews, switch to verified listings near campus; Lodger reaches them through the 9,000 freshers UNILAG admits each year, so 1,320 students by year 3 is about one in twenty of the market."
+  "som_reason": "Students who have been burned by fake agents and scam listings, the top complaint in Nigeria Property Centre and Propertypro reviews, switch to verified listings in Aluu and Choba first, then at RSU; the financial model reaches 4,132 student tenants by the end of year 3, about one in ten of the 42,700 who rent near the two campuses."
 }
