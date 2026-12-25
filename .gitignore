@@ -61,6 +61,7 @@ firebase-export-*
 
 # Seed skill output (fundraising plans, investor lists, email drafts): private, never commit to this public repo
 /seed/*
-# ...except the competitor scout's summary (public App Store data; full review texts stay local)
+# ...except the scout's and market sizer's results (public sources; full review texts stay local)
 !/seed/competitors.json
 !/seed/scout-notes.md
+!/seed/market.json

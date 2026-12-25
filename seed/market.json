@@ -1,0 +1,104 @@
+{
+  "created_by": "seed-market",
+  "generated": "2026-12-25",
+  "method": "top-down TAM, bottom-up SAM, SOM 5% of SAM in 3 years",
+  "tam": 525000000000,
+  "sam": 18480000000,
+  "som": 924000000,
+  "currency": "NGN",
+  "inputs": [
+    {
+      "name": "university students in Nigeria",
+      "value": 2100000,
+      "unit": "count",
+      "source": "BusinessDay, 'Nigeria's university system: a complex landscape of winners and losers', 26 Jul 2025, citing an NUC report (businessday.ng/bd-weekender/article/nigerias-university-system-a-complex-landscape-of-winners-and-losers/)",
+      "kind": "publication",
+      "level": "tam"
+    },
+    {
+      "name": "rent privately off campus",
+      "value": 50,
+      "unit": "%",
+      "source": "assumption: hostels house a small fraction (UNILAG has fewer than 8,000 beds for 52,000 students, BusinessDay 24 Mar 2026) and many of the rest live with family; replace with a student survey",
+      "kind": "assumption",
+      "level": "tam"
+    },
+    {
+      "name": "rent per student a year",
+      "value": 500000,
+      "unit": "NGN a year",
+      "source": "assumption: a national average below Lagos prices; UNILAG-area bed spaces cost N450,000 to N950,000 a year (BusinessDay 24 Mar 2026)",
+      "kind": "assumption",
+      "level": "tam"
+    },
+    {
+      "name": "UNILAG students renting near campus",
+      "value": 26400,
+      "unit": "count",
+      "source": "assumption: 44,000 UNILAG students without a campus bed (about 52,000 students, fewer than 8,000 beds, BusinessDay 24 Mar 2026) x 60% who rent near campus rather than commute from family homes in Lagos",
+      "kind": "assumption",
+      "level": "sam"
+    },
+    {
+      "name": "year of rents a year per customer",
+      "value": 1,
+      "unit": "per year",
+      "source": "assumption: rent in Nigeria is paid yearly in advance, one payment a session",
+      "kind": "assumption",
+      "level": "sam"
+    },
+    {
+      "name": "price per year of rent",
+      "value": 700000,
+      "unit": "NGN",
+      "source": "BusinessDay, 'Inside the N1.6bn UNILAG hostel that became part of the crisis it was built to solve', 24 Mar 2026 (businessday.ng/investigation/article/inside-the-n1-6bn-unilag-hostel-that-became-part-of-crisis-it-was-built-to-solve/): two UNILAG students quoted paying N700,000 a year for a shared bed space",
+      "kind": "publication",
+      "level": "sam"
+    },
+    {
+      "name": "Average self contain rent in Akoka, a year (NGN)",
+      "value": 1500000,
+      "unit": "NGN",
+      "source": "Nigeria Property Centre, self contain for rent in Akoka, Yaba, Lagos, last checked 13 Oct 2026 (nigeriapropertycentre.com/for-rent/flats-apartments/self-contained/lagos/yaba/akoka/showtype)",
+      "kind": "publication",
+      "level": "context"
+    },
+    {
+      "name": "University students in Nigeria",
+      "value": 2100000,
+      "unit": "students",
+      "source": "BusinessDay, 'Nigeria's university system: a complex landscape of winners and losers', 26 Jul 2025, citing an NUC report (businessday.ng/bd-weekender/article/nigerias-university-system-a-complex-landscape-of-winners-and-losers/)",
+      "kind": "publication",
+      "level": "context"
+    },
+    {
+      "name": "UNILAG students",
+      "value": 52000,
+      "unit": "students",
+      "source": "BusinessDay, 'Inside the N1.6bn UNILAG hostel that became part of the crisis it was built to solve', 24 Mar 2026 (businessday.ng/investigation/article/inside-the-n1-6bn-unilag-hostel-that-became-part-of-crisis-it-was-built-to-solve/)",
+      "kind": "publication",
+      "level": "context"
+    },
+    {
+      "name": "UNILAG hostel bed spaces (fewer than)",
+      "value": 8000,
+      "unit": "bed spaces",
+      "source": "BusinessDay, 'Inside the N1.6bn UNILAG hostel that became part of the crisis it was built to solve', 24 Mar 2026 (businessday.ng/investigation/article/inside-the-n1-6bn-unilag-hostel-that-became-part-of-crisis-it-was-built-to-solve/)",
+      "kind": "publication",
+      "level": "context"
+    }
+  ],
+  "notes": [],
+  "methods": {
+    "tam": "top-down",
+    "sam": "bottom-up"
+  },
+  "formulas": {
+    "tam": "2,100,000 university students in Nigeria x 50% x NGN 500,000 = NGN 525,000,000,000",
+    "sam": "26,400 UNILAG students renting near campus x 1 year of rents a year x NGN 700,000 = NGN 18,480,000,000",
+    "som": "5% of SAM NGN 18,480,000,000 = NGN 924,000,000"
+  },
+  "som_share_pct": 5.0,
+  "som_years": 3,
+  "som_reason": "Students who have been burned by fake agents and scam listings, the top complaint in Nigeria Property Centre and Propertypro reviews, switch to verified listings near campus; Lodger reaches them through the 9,000 freshers UNILAG admits each year, so 1,320 students by year 3 is about one in twenty of the market."
+}
