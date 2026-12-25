@@ -46,6 +46,18 @@ import re
 import sys
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
+# Currency symbol for printed money (patched for Lodger: the upstream code
+# hard-coded "$", which showed naira amounts as dollars).
+CURRENCY_SYMBOLS = {"USD": "$", "NGN": "\u20a6", "GBP": "\u00a3", "EUR": "\u20ac"}
+SYM = "$"
+
+
+def set_currency(cur):
+    global SYM
+    cur = str(cur or "USD").upper()
+    SYM = CURRENCY_SYMBOLS.get(cur, cur + " ")
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXAMPLE = os.path.join(HERE, "assumptions.example.json")
 MONTHS = 36
@@ -88,7 +100,7 @@ def half_up(x):
 def money(x, dp=0):
     q = D(x).quantize(CENT if dp else ONE, rounding=ROUND_HALF_UP)
     sign = "-" if q < 0 else ""
-    return "%s$%s" % (sign, format(abs(q), ",f"))
+    return ("%s" + SYM + "%s") % (sign, format(abs(q), ",f"))
 
 
 def fnum(x):
@@ -154,6 +166,7 @@ def validate(doc):
     a = {"company": str(doc.get("company") or "Your startup"), "currency": str(doc.get("currency") or "USD"),
          "unit": str(doc.get("unit") or "order")}
     a["units"] = str(doc.get("units") or a["unit"] + "s")
+    set_currency(a["currency"])
     sm = str(doc.get("start_month") or "")
     m = re.match(r"^(\d{4})-(\d{2})$", sm)
     if not m or not 1 <= int(m.group(2)) <= 12:

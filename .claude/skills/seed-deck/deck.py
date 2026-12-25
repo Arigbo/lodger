@@ -37,6 +37,18 @@ import re
 import sys
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
+# Currency symbol for printed money (patched for Lodger: the upstream code
+# hard-coded "$", which showed naira amounts as dollars).
+CURRENCY_SYMBOLS = {"USD": "$", "NGN": "\u20a6", "GBP": "\u00a3", "EUR": "\u20ac"}
+SYM = "$"
+
+
+def set_currency(cur):
+    global SYM
+    cur = str(cur or "USD").upper()
+    SYM = CURRENCY_SYMBOLS.get(cur, cur + " ")
+
+
 SECTIONS = [("executive_summary", "Executive summary"), ("problem", "Problem"), ("solution", "Solution"),
             ("market", "Market"), ("competition", "Competition"), ("business_model", "Business model"),
             ("go_to_market", "Go-to-market"), ("financial_plan", "Financial plan"), ("use_of_funds", "Use of funds")]
@@ -87,7 +99,7 @@ def money(x, dp=None):
     if dp is None:
         dp = 0 if d == d.to_integral_value() else 2
     q = rnd(d, dp)
-    return "%s$%s" % ("-" if q < 0 else "", format(abs(q), ",f"))
+    return ("%s" + SYM + "%s") % ("-" if q < 0 else "", format(abs(q), ",f"))
 
 
 def short_money(x):
@@ -95,12 +107,12 @@ def short_money(x):
     d = D(x)
     sign, a = ("-" if d < 0 else ""), abs(d)
     if a >= Decimal("1e9"):
-        return "%s$%sB" % (sign, trim(rnd(a / Decimal("1e9"), 1)))
+        return ("%s" + SYM + "%sB") % (sign, trim(rnd(a / Decimal("1e9"), 1)))
     if a >= Decimal("1e6"):
-        return "%s$%sM" % (sign, trim(rnd(a / Decimal("1e6"), 1 if a >= Decimal("1e7") else 2)))
+        return ("%s" + SYM + "%sM") % (sign, trim(rnd(a / Decimal("1e6"), 1 if a >= Decimal("1e7") else 2)))
     if a >= Decimal("1e3"):
-        return "%s$%sK" % (sign, trim(rnd(a / Decimal("1e3"), 0 if a >= Decimal("1e5") else 1)))
-    return "%s$%s" % (sign, trim(rnd(a, 0)))
+        return ("%s" + SYM + "%sK") % (sign, trim(rnd(a / Decimal("1e3"), 0 if a >= Decimal("1e5") else 1)))
+    return ("%s" + SYM + "%s") % (sign, trim(rnd(a, 0)))
 
 
 def pct(x, dp=1):
@@ -757,6 +769,8 @@ def load(a):
     files = {}
     for f in ("model.json", "market.json", "competitors.json", "config.json"):
         files[f] = read_json(os.path.join(a.dir, f), f, required=False)
+    set_currency(((files.get("model.json") or {}).get("summary") or {}).get("currency")
+                 or (plan.get("numbers") or {}).get("currency"))
     return plan, files
 
 
