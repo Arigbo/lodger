@@ -257,16 +257,33 @@ def sender_of(cfg):
             "address": " ".join(str(f.get("company_address") or "").split())}
 
 
+def _currency_symbol():
+    """The model's currency symbol (patched for Lodger: upstream always used "$")."""
+    syms = {"USD": "$", "NGN": "\u20a6", "GBP": "\u00a3", "EUR": "\u20ac"}
+    d = os.environ.get("SEED_DIR") or "seed"
+    for f, key in (("model.json", "summary"), ("market.json", None)):
+        try:
+            with open(os.path.join(d, f)) as fh:
+                j = json.load(fh)
+            cur = (j.get(key) or {}).get("currency") if key else j.get("currency")
+            if cur:
+                return syms.get(str(cur).upper(), str(cur).upper() + " ")
+        except (OSError, ValueError, AttributeError):
+            pass
+    return "$"
+
+
 def money_short(v):
     if v is None or v == "":
         return None
+    sym = _currency_symbol()
     if isinstance(v, str):
         return v.strip()
     x = float(v)
     for unit, div in (("B", 1e9), ("M", 1e6), ("K", 1e3)):
         if abs(x) >= div:
-            return "$%s%s" % (("%.2f" % (x / div)).rstrip("0").rstrip("."), unit)
-    return "$%.0f" % x
+            return "%s%s%s" % (sym, ("%.2f" % (x / div)).rstrip("0").rstrip("."), unit)
+    return "%s%.0f" % (sym, x)
 
 
 def sentence_case(text):
