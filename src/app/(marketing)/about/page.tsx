@@ -5,20 +5,12 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import AboutTeam from '@/components/marketing/about-team';
 import { LandingHero } from '@/components/marketing/landing-hero';
-import { StatCard } from '@/components/marketing/stat-card';
 
 export const metadata: Metadata = {
     title: 'About us',
-    description: 'Lodger is a technology-driven platform connecting university students with verified landlords for safe, transparent rentals.',
+    description: 'Lodger is a technology-driven platform connecting university students with landlords for safe, transparent rentals.',
     alternates: { canonical: '/about' },
 };
-
-const stats = [
-    { label: 'Verified Listings', value: 2000, suffix: '+' },
-    { label: 'Student Users', value: 15000, suffix: '+' },
-    { label: 'Partner Universities', value: 50, suffix: '+' },
-    { label: 'Secure Contracts', value: 100, suffix: '%' },
-];
 
 
 const values = [
@@ -38,8 +30,8 @@ const values = [
         icon: Globe,
     },
     {
-        title: "Verified Quality",
-        description: "Every property on our platform undergoes a verification process to ensure it's safe and accurately represented.",
+        title: "Checked Homes",
+        description: "We are building in-person checks of homes and landlords, starting near the University of Port Harcourt.",
         icon: CheckCircle2,
     },
 ];
@@ -52,7 +44,7 @@ export default function AboutPage() {
                 imageUrl="https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=2070&auto=format&fit=crop"
                 title="About Lodger"
                 highlight={["Lodger"]}
-                description="The new standard of student living. Lodger is a technology-driven platform connecting students with verified landlords."
+                description="The new standard of student living. Lodger is a technology-driven platform connecting students with landlords near campus."
             />
 
             {/* Mission Section */}
@@ -81,7 +73,7 @@ export default function AboutPage() {
                                     Our <span className="text-primary italic">Mission</span>
                                 </h2>
                                 <p className="text-xl text-muted-foreground leading-relaxed">
-                                    Lodger is more than a booking platform. We are a technology-driven ecosystem built by <span className="text-primary font-bold italic">Ancients</span>, dedicated to simplifying the housing journey and ensuring every student has a safe, verified place to call home.
+                                    Lodger is more than a booking platform. We are a technology-driven ecosystem built by <span className="text-primary font-bold italic">Ancients</span>, dedicated to simplifying the housing journey and helping every student find a safe place to call home.
                                 </p>
                             </div>
 
@@ -92,7 +84,7 @@ export default function AboutPage() {
                                     </div>
                                     <div>
                                         <h4 className="font-bold text-xl mb-1">Uncompromising Safety</h4>
-                                        <p className="text-muted-foreground">Every property undergoes a rigorous verification process to ensure transparency and security.</p>
+                                        <p className="text-muted-foreground">Digital leases and online rent keep every agreement on record. In-person home checks start near UNIPORT.</p>
                                     </div>
                                 </div>
                                 <div className="flex gap-6 p-8 rounded-[2.5rem] bg-background border border-border/50 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group">
@@ -194,18 +186,7 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            {/* Stats Section */}
-            <section className="py-24 sm:py-32 border-y border-border/50 bg-background relative overflow-hidden">
-                <div className="container mx-auto px-4 relative z-10">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
-                        {stats.map((stat, index) => (
-                            <StatCard key={index} {...stat} />
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* Team & Testimonials Section */}
+            {/* Team Section */}
             <section className="py-24 sm:py-32">
                 <div className="container mx-auto px-4 mb-20 text-center">
                     <h2 className="font-headline text-4xl sm:text-5xl md:text-6xl font-black tracking-tight mb-6">

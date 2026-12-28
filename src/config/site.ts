@@ -9,7 +9,7 @@ export const siteConfig = {
   shortName: 'Lodger',
   tagline: 'Student living, simplified',
   description:
-    'Lodger helps university students find, compare and rent verified homes near campus — and gives landlords one place to list properties, sign leases and collect rent.',
+    'Lodger helps university students find, compare and rent homes near campus — and gives landlords one place to list properties, sign leases and collect rent.',
   url: rawUrl.replace(/\/$/, ''),
   locale: 'en_NG',
   keywords: [
