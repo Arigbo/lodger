@@ -14,7 +14,7 @@ interface LandingHeroProps {
 }
 
 const highlights = [
-  { icon: ShieldCheck, label: "Verified landlords" },
+  { icon: ShieldCheck, label: "Digital leases" },
   { icon: Wallet, label: "Secure online rent" },
   { icon: GraduationCap, label: "Homes near campus" },
 ];

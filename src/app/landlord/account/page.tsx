@@ -46,6 +46,7 @@ import { useEffect, useRef, useState } from "react";
 import { doc, setDoc } from "firebase/firestore";
 import type { UserProfile } from "@/types";
 import { useToast } from "@/hooks/use-toast";
+import { useDeleteAccount } from "@/hooks/use-delete-account";
 import { uploadProfileImage } from "@/firebase/storage";
 import { getStorage } from "firebase/storage";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -95,6 +96,7 @@ type PasswordFormValues = z.infer<typeof passwordFormSchema>;
 
 export default function AccountPage() {
   const { user, isUserLoading } = useUser();
+  const { deleteAccount, isDeleting } = useDeleteAccount();
   const { toast } = useToast();
   const firestore = useFirestore();
   const firebaseApp = useFirebaseApp();
@@ -988,16 +990,20 @@ export default function AccountPage() {
                           Confirm deletion
                         </AlertDialogTitle>
                         <AlertDialogDescription className="text-lg font-medium leading-relaxed font-sans">
-                          Are you absolutely certain? This will permanently
-                          delete your profile, listings and all
-                          operational data.
+                          This permanently deletes your profile, listings,
+                          requests and notifications. Records of past leases
+                          and payments are kept, as our privacy policy explains.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter className="pt-8 gap-4">
                         <AlertDialogCancel className="h-14 rounded-2xl font-bold border">
                           Cancel
                         </AlertDialogCancel>
-                        <AlertDialogAction className="h-14 rounded-2xl font-bold bg-destructive hover:bg-destructive/90 text-white">
+                        <AlertDialogAction
+                          onClick={deleteAccount}
+                          disabled={isDeleting}
+                          className="h-14 rounded-2xl font-bold bg-destructive hover:bg-destructive/90 text-white"
+                        >
                           YES, DELETE ACCOUNT
                         </AlertDialogAction>
                       </AlertDialogFooter>

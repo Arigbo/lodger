@@ -6,6 +6,7 @@ import {
   FormLabel,
   FormControl,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
@@ -24,6 +25,9 @@ import {
 } from "@/components/ui/tooltip";
 import { motion } from "framer-motion";
 import type { PropertyForm } from "../../types";
+import { siteConfig } from "@/config/site";
+
+const commissionPercent = Math.round(siteConfig.platformCommissionRate * 100);
 
 interface BasicInfoStepProps {
   form: PropertyForm;
@@ -137,6 +141,14 @@ export const BasicInfoStep = ({ form }: BasicInfoStepProps) => {
                 </div>
               </FormControl>
               <FormMessage />
+              <FormDescription className="flex items-start gap-2 text-xs text-muted-foreground">
+                <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" aria-hidden />
+                <span>
+                  {commissionPercent}% of the total amount will be deducted as
+                  commission. You will receive the remaining{" "}
+                  {100 - commissionPercent}%.
+                </span>
+              </FormDescription>
             </FormItem>
           )}
         />

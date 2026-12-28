@@ -9,7 +9,7 @@ export const siteConfig = {
   shortName: 'Lodger',
   tagline: 'Student living, simplified',
   description:
-    'Lodger helps university students find, compare and rent verified homes near campus — and gives landlords one place to list properties, sign leases and collect rent.',
+    'Lodger helps university students find, compare and rent homes near campus — and gives landlords one place to list properties, sign leases and collect rent.',
   url: rawUrl.replace(/\/$/, ''),
   locale: 'en_NG',
   keywords: [
@@ -24,6 +24,19 @@ export const siteConfig = {
   ],
   blogUrl: 'https://lodger-blog.vercel.app/',
   supportEmail: 'support@lodger.com',
+  /**
+   * Who runs Lodger, as named in the privacy policy and terms. Replace with the
+   * CAC-registered company name, RC number and registered address once they exist.
+   */
+  legal: {
+    entity: 'Lodger',
+    address: 'Port Harcourt, Rivers State, Nigeria',
+    /** Where privacy requests and complaints go. Must be an inbox the team reads. */
+    privacyEmail: 'support@lodger.com',
+    lastUpdated: 'December 28, 2026',
+  },
+  /** Share of each rent payment Lodger keeps; shown to landlords when they set a price. */
+  platformCommissionRate: 0.2,
   themeColor: '#77773c',
   social: {
     twitter: '',

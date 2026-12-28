@@ -4,7 +4,6 @@ import { ArrowRight, Building2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LandingHero } from "@/components/marketing/landing-hero";
 import { LandingFeatures } from "@/components/marketing/landing-features";
-import { StatCard } from "@/components/marketing/stat-card";
 import PropertyCarousel from "@/components/properties/property-carousel";
 import { getAvailableProperties } from "@/lib/data/properties";
 
@@ -13,13 +12,6 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
-
-const stats = [
-  { label: "Verified listings", value: 2000, suffix: "+" },
-  { label: "Student users", value: 15000, suffix: "+" },
-  { label: "Verified landlords", value: 100, suffix: "%" },
-  { label: "Happy move-ins", value: 5000, suffix: "+" },
-];
 
 const landlordBenefits = [
   "Reach students actively searching near your property",
@@ -38,16 +30,8 @@ export default async function HomePage() {
         imageUrl="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?q=80&w=2070&auto=format&fit=crop"
         title="Find your perfect student home"
         highlight={["perfect", "student"]}
-        description="Browse verified rooms and apartments near your university, chat with landlords and sign your lease — all in one place."
+        description="Browse rooms and apartments near your university, chat with landlords and sign your lease — all in one place."
       />
-
-      <section aria-label="Lodger in numbers" className="border-y bg-background py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-10 px-4 sm:px-6 md:grid-cols-4 lg:px-8">
-          {stats.map((stat) => (
-            <StatCard key={stat.label} {...stat} />
-          ))}
-        </div>
-      </section>
 
       <LandingFeatures />
 
@@ -58,7 +42,7 @@ export default async function HomePage() {
               Homes available <span className="text-primary">right now</span>
             </h2>
             <p className="mt-4 text-base text-muted-foreground sm:text-lg">
-              A selection of listings from verified landlords, ready for move-in.
+              A selection of listings from landlords near campus, ready for move-in.
             </p>
           </div>
 
@@ -67,7 +51,7 @@ export default async function HomePage() {
           ) : (
             <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed p-12 text-center text-muted-foreground">
               <Building2 aria-hidden className="h-8 w-8" />
-              New listings are added every day — browse everything that is available.
+              No featured homes right now — browse everything that is available.
             </div>
           )}
 

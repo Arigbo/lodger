@@ -17,9 +17,13 @@ const allowedOrigins = new Set(
   ].map((o) => o.trim()).filter(Boolean),
 );
 
-/** Admin accounts by email, configurable via ADMIN_EMAILS (comma-separated). */
+/**
+ * Admin accounts by email, from ADMIN_EMAILS (comma-separated). An email only
+ * counts once its owner has verified it. Otherwise admins are the users with an
+ * admin_users/{uid} record or the 'admin' role.
+ */
 const adminEmails = new Set(
-  (process.env.ADMIN_EMAILS || 'admin@lodger.com,arigbo.lodger@gmail.com,arigbo@gmail.com,support@lodger.com,info@lodger.com')
+  (process.env.ADMIN_EMAILS || 'arigbo.lodger@gmail.com')
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean),
@@ -35,8 +39,8 @@ function corsHeaders(request: Request): HeadersInit {
   };
 }
 
-async function isAdmin(uid: string, email?: string) {
-  if (email && adminEmails.has(email.toLowerCase())) return true;
+async function isAdmin(uid: string, email?: string, emailVerified?: boolean) {
+  if (email && emailVerified && adminEmails.has(email.toLowerCase())) return true;
   const db = getAdminDb();
   const [user, adminRecord] = await Promise.all([
     db.collection('users').doc(uid).get(),
@@ -51,8 +55,8 @@ export function OPTIONS(request: Request) {
 
 export const POST = withApiHandler(
   async (request: Request) => {
-    const { uid, email } = await requireUser(request);
-    if (!(await isAdmin(uid, email))) throw new ApiError(403, 'Forbidden');
+    const { uid, email, email_verified } = await requireUser(request);
+    if (!(await isAdmin(uid, email, email_verified))) throw new ApiError(403, 'Forbidden');
 
     const { title, message, target, type, sendEmail } = await readJson<{
       title?: string;
