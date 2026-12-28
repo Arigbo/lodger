@@ -23,7 +23,7 @@ import { collection, addDoc } from 'firebase/firestore';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
 import StripeCheckoutForm from '@/components/payments/stripe-checkout-form';
-import { authHeaders } from "@/lib/api-client";
+import { apiPost, authHeaders } from "@/lib/api-client";
 import { getErrorMessage } from "@/lib/errors";
 
 // Loaded lazily, and only when card payments are configured.
@@ -153,29 +153,17 @@ export default function PaymentDialog({
   const handleStripeSuccess = async (paymentIntentId: string) => {
     setIsProcessing(true);
     try {
-      // Record the completed transaction in Firestore
-      const transactionsRef = collection(firestore, 'transactions');
-      await addDoc(transactionsRef, {
-        ...metadata,
-        landlordId,
-        tenantId,
-        propertyId,
-        amount: totalAmount,
-        currency,
-        months,
-        date: new Date().toISOString(),
-        type: metadata.type || 'Rent',
-        paymentMethod: 'Stripe',
-        paymentIntentId,
-        status: 'Completed',
-      });
+      // The server records it under the PaymentIntent's ID, the same record the
+      // Stripe webhook writes, so the payment is never listed twice.
+      const { transactionId } = await apiPost<{ transactionId: string }>('/api/payments/record', { paymentIntentId });
+      setCreatedTransactionId(transactionId);
 
       setIsProcessing(false);
       setStep(4);
     } catch (error) {
       console.error("Error recording Stripe transaction:", error);
-      // Even if firestore fails, the payment itself succeeded at Stripe.
-      // We should still show success but warn.
+      // The card was charged, so still show success: the webhook records it.
+      setIsProcessing(false);
       setStep(4);
     }
   };
