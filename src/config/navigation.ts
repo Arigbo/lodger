@@ -60,6 +60,7 @@ export const footerNav = [
     links: [
       { href: '/privacy', label: 'Privacy policy' },
       { href: '/terms', label: 'Terms of service' },
+      { href: '/cookies', label: 'Cookie policy' },
     ],
   },
 ] as const;

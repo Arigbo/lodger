@@ -24,6 +24,17 @@ export const siteConfig = {
   ],
   blogUrl: 'https://lodger-blog.vercel.app/',
   supportEmail: 'support@lodger.com',
+  /**
+   * Who runs Lodger, as named in the privacy policy and terms. Replace with the
+   * CAC-registered company name, RC number and registered address once they exist.
+   */
+  legal: {
+    entity: 'Lodger',
+    address: 'Port Harcourt, Rivers State, Nigeria',
+    /** Where privacy requests and complaints go. Must be an inbox the team reads. */
+    privacyEmail: 'support@lodger.com',
+    lastUpdated: 'December 28, 2026',
+  },
   /** Share of each rent payment Lodger keeps; shown to landlords when they set a price. */
   platformCommissionRate: 0.2,
   themeColor: '#77773c',

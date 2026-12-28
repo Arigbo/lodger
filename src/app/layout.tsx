@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Outfit, Playfair_Display, Space_Grotesk } from "next/font/google";
 import { FirebaseClientProvider } from "@/firebase";
 import { SupportBubble } from "@/components/layout/support-bubble";
+import { CookieNotice } from "@/components/layout/cookie-notice";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { JsonLd } from "@/components/shared/json-ld";
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             {children}
             <Toaster />
             <SupportBubble />
+            <CookieNotice />
           </TooltipProvider>
         </FirebaseClientProvider>
       </body>

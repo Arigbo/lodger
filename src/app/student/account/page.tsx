@@ -57,6 +57,7 @@ import { doc, setDoc } from "firebase/firestore";
 import { useRef, useEffect, useState } from "react";
 import Loading from "@/app/loading";
 import { useToast } from "@/hooks/use-toast";
+import { useDeleteAccount } from "@/hooks/use-delete-account";
 import { countries } from "@/data/countries";
 import { getStorage } from "firebase/storage";
 import { uploadProfileImage } from "@/firebase/storage";
@@ -95,6 +96,7 @@ type PasswordFormValues = z.infer<typeof passwordFormSchema>;
 
 export default function AccountPage() {
   const { user, isUserLoading } = useUser();
+  const { deleteAccount, isDeleting } = useDeleteAccount();
   const firestore = useFirestore();
   const { toast } = useToast();
   const firebaseApp = useFirebaseApp();
@@ -760,15 +762,20 @@ export default function AccountPage() {
                           Are you sure?
                         </AlertDialogTitle>
                         <AlertDialogDescription className="text-lg font-medium leading-relaxed">
-                          This will permanently delete your profile and booking
-                          history.
+                          This permanently deletes your profile, rental
+                          requests and notifications. Records of past leases
+                          and payments are kept, as our privacy policy explains.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter className="pt-8 gap-4">
                         <AlertDialogCancel className="h-14 rounded-2xl font-bold border">
                           I changed my mind
                         </AlertDialogCancel>
-                        <AlertDialogAction className="h-14 rounded-2xl font-bold bg-destructive hover:bg-destructive/90 text-white">
+                        <AlertDialogAction
+                          onClick={deleteAccount}
+                          disabled={isDeleting}
+                          className="h-14 rounded-2xl font-bold bg-destructive hover:bg-destructive/90 text-white"
+                        >
                           Yes, delete account
                         </AlertDialogAction>
                       </AlertDialogFooter>
