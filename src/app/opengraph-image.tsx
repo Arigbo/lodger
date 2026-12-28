@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/config/site";
+import { LOGO_COLOR, LOGO_PATH } from "@/components/layout/logo";
 
 export const alt = `${siteConfig.name} — Student homes near campus`;
 export const size = { width: 1200, height: 630 };
@@ -23,20 +24,9 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 40, fontWeight: 700 }}>
-          <div
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: 14,
-              background: "#8f8f4a",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 40,
-            }}
-          >
-            L
-          </div>
+          <svg width="44" height="64" viewBox="0 0 21 31">
+            <path fill={LOGO_COLOR} fillRule="evenodd" d={LOGO_PATH} />
+          </svg>
           {siteConfig.name}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
