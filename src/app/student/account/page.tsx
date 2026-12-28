@@ -46,13 +46,12 @@ import {
 import {
   useUser,
   useFirestore,
-  useDoc,
   useMemoFirebase,
+  saveOwnProfile,
   errorEmitter,
   FirestorePermissionError,
   useFirebaseApp,
 } from "@/firebase";
-import type { UserProfile } from "@/types";
 import { doc, setDoc } from "firebase/firestore";
 import { useRef, useEffect, useState } from "react";
 import Loading from "@/app/loading";
@@ -95,7 +94,8 @@ type ProfileFormValues = z.infer<typeof profileFormSchema>;
 type PasswordFormValues = z.infer<typeof passwordFormSchema>;
 
 export default function AccountPage() {
-  const { user, isUserLoading } = useUser();
+  // The profile from useUser() includes the private details (email, phone).
+  const { user, profile: userProfile, isUserLoading } = useUser();
   const { deleteAccount, isDeleting } = useDeleteAccount();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -108,8 +108,6 @@ export default function AccountPage() {
     () => (user ? doc(firestore, "users", user.uid) : null),
     [user, firestore],
   );
-  const { data: userProfile, isLoading: isProfileLoading } =
-    useDoc<UserProfile>(userDocRef);
 
   const profileForm = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -207,7 +205,7 @@ export default function AccountPage() {
   }
 
   function onProfileSubmit(values: ProfileFormValues) {
-    if (!userDocRef) return;
+    if (!user || !userDocRef) return;
 
     const dataToUpdate = {
       name: values.name,
@@ -218,7 +216,8 @@ export default function AccountPage() {
       currency: values.currency || "USD",
     };
 
-    setDoc(userDocRef, dataToUpdate, { merge: true })
+    // Phone goes to the private details, the rest to the public profile.
+    saveOwnProfile(firestore, user.uid, dataToUpdate)
       .then(() => {
         toast({
           title: "Profile Updated",
@@ -291,7 +290,7 @@ export default function AccountPage() {
     }
   }
 
-  if (isUserLoading || isProfileLoading) {
+  if (isUserLoading) {
     return <Loading />;
   }
 

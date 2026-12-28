@@ -3,10 +3,10 @@
 
 import { useState, useMemo } from 'react';
 import PropertyCard from "@/components/properties/property-card";
-import type { Property, UserProfile } from '@/types';
+import type { Property } from '@/types';
 import { Heart, Search } from 'lucide-react';
-import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
-import { collection, query, where, doc } from 'firebase/firestore';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
 import Loading from '@/app/loading';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -15,11 +15,9 @@ import { PageHeader } from "@/components/dashboard";
 
 
 export default function BookmarksPage() {
-    const { user } = useUser();
+    // Bookmarks are private details, merged into the signed-in user's profile.
+    const { profile: userProfile, isUserLoading: isProfileLoading } = useUser();
     const firestore = useFirestore();
-
-    const userDocRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
-    const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userDocRef);
 
     const propertiesQuery = useMemoFirebase(() => query(collection(firestore, 'properties'), where('status', '==', 'available')), [firestore]);
     const { data: allProperties, isLoading: arePropertiesLoading } = useCollection<Property>(propertiesQuery);

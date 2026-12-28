@@ -23,6 +23,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { AlertTriangle, FileText, User as UserIcon, MessageSquare, Clock, DollarSign, Signature } from "lucide-react";
 import { toDate } from "@/lib/dates";
+import { useUserContact } from "@/hooks/use-user-contacts";
 
 
 export default function TenancyDetailPage() {
@@ -37,6 +38,8 @@ export default function TenancyDetailPage() {
 
     const landlordRef = useMemoFirebase(() => property ? doc(firestore, 'users', property.landlordId) : null, [firestore, property]);
     const { data: landlord, isLoading: isLandlordLoading } = useDoc<User>(landlordRef);
+    // The landlord's email is private; the server shares it with their tenants.
+    const { contact: landlordContact } = useUserContact(property?.landlordId);
 
     const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
     const [isVacateDialogOpen, setIsVacateDialogOpen] = useState(false);
@@ -615,7 +618,7 @@ export default function TenancyDetailPage() {
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                         <div className="space-y-4">
                                             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Contact Email</p>
-                                            <p className="text-lg font-bold text-foreground">{landlord.email}</p>
+                                            <p className="text-lg font-bold text-foreground break-all">{landlordContact?.email || "Use Send message below"}</p>
                                         </div>
                                         <div className="space-y-4">
                                             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Communication Policy</p>
@@ -647,7 +650,7 @@ export default function TenancyDetailPage() {
                         landlordId={property.landlordId}
                         propertyId={property.id}
                         currency={property.currency}
-                        destinationAccountId={landlord?.stripeAccountId}
+                        acceptsCardPayments={!!landlord?.acceptsCardPayments}
                         metadata={{ type: lease.status === 'pending' ? 'Lease Activation' : 'Rent', leaseId: lease.id }}
                     />
                 )

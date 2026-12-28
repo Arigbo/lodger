@@ -26,9 +26,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   useUser,
   useFirestore,
-  useDoc,
   useMemoFirebase,
   useFirebaseApp,
+  saveOwnProfile,
 } from "@/firebase";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -44,7 +44,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useEffect, useRef, useState } from "react";
 import { doc, setDoc } from "firebase/firestore";
-import type { UserProfile } from "@/types";
 import { useToast } from "@/hooks/use-toast";
 import { useDeleteAccount } from "@/hooks/use-delete-account";
 import { uploadProfileImage } from "@/firebase/storage";
@@ -95,7 +94,8 @@ type ProfileFormValues = z.infer<typeof profileFormSchema>;
 type PasswordFormValues = z.infer<typeof passwordFormSchema>;
 
 export default function AccountPage() {
-  const { user, isUserLoading } = useUser();
+  // The profile from useUser() includes the private details (email, phone, payouts).
+  const { user, profile: userProfile, isUserLoading } = useUser();
   const { deleteAccount, isDeleting } = useDeleteAccount();
   const { toast } = useToast();
   const firestore = useFirestore();
@@ -116,8 +116,6 @@ export default function AccountPage() {
     return doc(firestore, "users", user.uid);
   }, [user, firestore]);
 
-  const { data: userProfile, isLoading: isProfileLoading } =
-    useDoc<UserProfile>(userDocRef);
 
   const profileForm = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -156,32 +154,17 @@ export default function AccountPage() {
     }
   }, [user, userProfile, profileForm]);
 
-  // Handle Stripe Connect Return
+  // Back from Stripe onboarding. The server saved the account id (it is a
+  // private, server-only field); the status check below picks it up.
   useEffect(() => {
-    const connectSuccess = searchParams.get("stripe_connect_success");
-    const accountId = searchParams.get("account_id");
-
-    if (connectSuccess && accountId && userDocRef) {
-      // Save the Stripe Account ID to the user's profile
-      setDoc(userDocRef, { stripeAccountId: accountId }, { merge: true })
-        .then(() => {
-          toast({
-            title: "Payouts Enabled!",
-            description: "Your Stripe account has been connected successfully.",
-          });
-          // Clean URL
-          router.replace("/landlord/account");
-        })
-        .catch((err) => {
-          console.error("Error saving stripe ID:", err);
-          toast({
-            variant: "destructive",
-            title: "Connection Error",
-            description: "Could not save Stripe Account ID.",
-          });
-        });
+    if (searchParams.get("stripe_connect_success")) {
+      toast({
+        title: "Back from Stripe",
+        description: "We're checking your payout account status.",
+      });
+      router.replace("/landlord/account");
     }
-  }, [searchParams, userDocRef, router, toast]);
+  }, [searchParams, router, toast]);
 
   // Check Stripe account status when stripeAccountId exists
   useEffect(() => {
@@ -361,17 +344,23 @@ export default function AccountPage() {
 
   function onProfileSubmit(values: ProfileFormValues) {
     const { name, phone, bio, country, state, currency } = values;
-    if (userDocRef) {
-      setDoc(
-        userDocRef,
-        { name, phone, bio, country, state, currency },
-        { merge: true },
-      );
-      toast({
-        title: "Profile Updated",
-        description: "Your public profile has been successfully updated.",
+    if (!user) return;
+    // Phone goes to the private details, the rest to the public profile.
+    saveOwnProfile(firestore, user.uid, { name, phone, bio, country, state, currency })
+      .then(() => {
+        toast({
+          title: "Profile Updated",
+          description: "Your profile has been successfully updated.",
+        });
+      })
+      .catch((error: unknown) => {
+        console.error("Profile update error:", error);
+        toast({
+          variant: "destructive",
+          title: "Update Failed",
+          description: "Could not update profile. Please try again.",
+        });
       });
-    }
   }
 
   async function onPasswordSubmit(values: PasswordFormValues) {
@@ -417,7 +406,7 @@ export default function AccountPage() {
     }
   }
 
-  if (isUserLoading || isProfileLoading) {
+  if (isUserLoading) {
     return <Loading />;
   }
 

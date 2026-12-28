@@ -1,5 +1,7 @@
 import 'server-only';
 import { getAdminDb } from '@/firebase/admin';
+import { getPrivateDetails } from '@/lib/server/users';
+import type { PrivateUserDetails } from '@/types';
 
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -58,13 +60,20 @@ export async function dispatchBroadcast({
 }) {
   const db = getAdminDb();
   let usersQuery: FirebaseFirestore.Query = db.collection('users');
-  if (target === 'landlords') usersQuery = usersQuery.where('role', '==', 'landlord');
+  if (target === 'landlords' || target === 'no-stripe') usersQuery = usersQuery.where('role', '==', 'landlord');
   else if (target === 'students') usersQuery = usersQuery.where('role', '==', 'student');
-  else if (target === 'no-stripe')
-    usersQuery = usersQuery.where('role', '==', 'landlord').where('stripeDetailsSubmitted', '==', false);
 
   const snapshot = await usersQuery.get();
-  if (snapshot.empty) return { success: true, count: 0 };
+  // Emails and Stripe status are private details, read only when needed.
+  const privateDetails =
+    sendEmail || target === 'no-stripe'
+      ? await getPrivateDetails(snapshot.docs.map((d) => d.id))
+      : new Map<string, PrivateUserDetails>();
+  const recipients =
+    target === 'no-stripe'
+      ? snapshot.docs.filter((d) => privateDetails.get(d.id)?.stripeDetailsSubmitted !== true)
+      : snapshot.docs;
+  if (recipients.length === 0) return { success: true, count: 0 };
 
   const createdAt = new Date().toISOString();
   const emails: { to: string; subject: string; html: string }[] = [];
@@ -77,9 +86,9 @@ export async function dispatchBroadcast({
     </div>`;
 
   // Firestore batches are limited to 500 writes.
-  for (let i = 0; i < snapshot.docs.length; i += 450) {
+  for (let i = 0; i < recipients.length; i += 450) {
     const batch = db.batch();
-    snapshot.docs.slice(i, i + 450).forEach((doc) => {
+    recipients.slice(i, i + 450).forEach((doc) => {
       const user = doc.data();
       batch.set(db.collection('notifications').doc(), {
         userId: doc.id,
@@ -90,7 +99,8 @@ export async function dispatchBroadcast({
         createdAt,
         link: user.role === 'landlord' ? '/landlord' : '/student',
       });
-      if (sendEmail && user.email) emails.push({ to: user.email, subject: title, html });
+      const email = privateDetails.get(doc.id)?.email;
+      if (sendEmail && email) emails.push({ to: email, subject: title, html });
     });
     await batch.commit();
   }
@@ -108,5 +118,5 @@ export async function dispatchBroadcast({
     }
   }
 
-  return { success: true, count: snapshot.size };
+  return { success: true, count: recipients.length };
 }

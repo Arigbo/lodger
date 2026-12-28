@@ -7,8 +7,7 @@ import Link from "next/link";
 import type { Property } from "@/types";
 import { cn, formatPrice } from "@/lib/utils";
 import { getCurrencyByCountry, convertCurrency } from "@/lib/currencies";
-import { useUser, useFirestore, useMemoFirebase } from "@/firebase";
-import { doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { useUser, useFirestore, setPropertyBookmarked } from "@/firebase";
 import { useMemo } from "react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +37,6 @@ export default function PropertyCard({ property, as = 'link', className }: Prope
 
   const { user, profile: userProfile } = useUser();
   const firestore = useFirestore();
-  const userDocRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
 
   const isBookmarked = useMemo(() => {
     return userProfile?.bookmarkedPropertyIds?.includes(property.id);
@@ -48,7 +46,7 @@ export default function PropertyCard({ property, as = 'link', className }: Prope
     e.preventDefault();
     e.stopPropagation();
 
-    if (!user || !userDocRef) {
+    if (!user || !userProfile) {
       toast({
         variant: "destructive",
         title: "Login required",
@@ -59,17 +57,13 @@ export default function PropertyCard({ property, as = 'link', className }: Prope
 
     try {
       if (isBookmarked) {
-        await updateDoc(userDocRef, {
-          bookmarkedPropertyIds: arrayRemove(property.id)
-        });
+        await setPropertyBookmarked(firestore, userProfile, property.id, false);
         toast({
           title: "Removed from bookmarks",
           description: `${property.title} has been removed from your saved properties.`,
         });
       } else {
-        await updateDoc(userDocRef, {
-          bookmarkedPropertyIds: arrayUnion(property.id)
-        });
+        await setPropertyBookmarked(firestore, userProfile, property.id, true);
         toast({
           title: "Added to bookmarks",
           description: `${property.title} has been saved to your bookmarks.`,

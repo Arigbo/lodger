@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useFirestore } from '@/firebase';
 import { doc, getDoc } from 'firebase/firestore';
+import { useUserContact } from '@/hooks/use-user-contacts';
 import { Transaction, UserProfile as User, Property } from '@/types';
 import { sendNotification } from '@/lib/notifications';
 import { formatPrice, cn } from '@/lib/utils';
@@ -132,6 +133,9 @@ export default function TransactionDetailPage() {
 
         fetchData();
     }, [transactionId, firestore]);
+
+    // The tenant's email is private; the server shares it with their landlord.
+    const { contact: tenantContact } = useUserContact(tenant?.id);
 
     if (isLoading) return <Loading />;
     if (!transaction) return (
@@ -263,7 +267,7 @@ export default function TransactionDetailPage() {
                                 <div className="flex-1 min-w-0">
                                     <p className="text-xs font-semibold text-muted-foreground/40 uppercase tracking-wider mb-0.5">Tenant</p>
                                     <p className="text-base font-bold truncate">{tenant?.name || 'Unknown User'}</p>
-                                    <p className="text-xs text-muted-foreground font-medium truncate">{tenant?.email}</p>
+                                    <p className="text-xs text-muted-foreground font-medium truncate">{tenantContact?.email}</p>
                                 </div>
                                 <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl" asChild>
                                     <Link href={`/landlord/messages?conversationId=${tenant?.id}`}>

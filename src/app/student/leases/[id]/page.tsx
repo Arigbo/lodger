@@ -30,7 +30,7 @@ import { FileX } from "lucide-react";
 export default function ViewStudentLeasePage() {
     const params = useParams();
     const id = Array.isArray(params.id) ? params.id[0] : params.id;
-    const { user: currentUser, isUserLoading } = useUser();
+    const { user: currentUser, profile: ownProfile, isUserLoading } = useUser();
     const firestore = useFirestore();
     const router = useRouter();
     const { toast } = useToast();
@@ -150,7 +150,8 @@ export default function ViewStudentLeasePage() {
         if (!leaseRef) return;
         try {
             // Inject Tenant Name into Lease
-            const signedName = tenant?.legalName || tenant?.name || "Tenant";
+            // The signer is the signed-in tenant; their legal name is private to them.
+            const signedName = ownProfile?.legalName || tenant?.name || "Tenant";
             const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
             let updatedLeaseText = lease.leaseText;
@@ -492,7 +493,7 @@ export default function ViewStudentLeasePage() {
                     landlordId={lease.landlordId}
                     propertyId={lease.propertyId}
                     currency={property.currency}
-                    destinationAccountId={landlord?.stripeAccountId}
+                    acceptsCardPayments={!!landlord?.acceptsCardPayments}
                     metadata={{ type: 'Lease Activation', leaseId: lease.id }}
                 />
             )}

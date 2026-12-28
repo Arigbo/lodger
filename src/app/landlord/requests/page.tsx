@@ -15,6 +15,7 @@ import { useUser, useFirestore } from '@/firebase';
 import { collection, doc, query, where, getDocs, addDoc, updateDoc, documentId, getDoc } from 'firebase/firestore';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import Loading from '@/app/loading';
+import { useUserContacts } from '@/hooks/use-user-contacts';
 import { sendNotification } from '@/lib/notifications';
 import { formatPrice } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -37,14 +38,14 @@ function chunkArray<T>(array: T[], size: number): T[][] {
 }
 
 export default function RentalRequestsPage() {
-  const { user: landlord, isUserLoading } = useUser();
+  // The landlord's own profile includes their private legal name, used in the lease.
+  const { user: landlord, profile: landlordProfile, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<AggregatedRequest | null>(null);
   const [aggregatedRequests, setAggregatedRequests] = useState<AggregatedRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [landlordProfile, setLandlordProfile] = useState<UserProfile | null>(null);
   const [pendingOfflinePayments, setPendingOfflinePayments] = useState<Array<{
     lease: LeaseAgreement;
     tenant: UserProfile | null;
@@ -56,20 +57,6 @@ export default function RentalRequestsPage() {
       if (!isUserLoading) setIsLoading(false);
       return;
     }
-
-    const fetchLandlordProfile = async () => {
-      try {
-        const userDocRef = doc(firestore, 'users', landlord.uid);
-        const userDocSnap = await getDoc(userDocRef);
-        if (userDocSnap.exists()) {
-          setLandlordProfile({ id: userDocSnap.id, ...userDocSnap.data() } as UserProfile);
-        }
-      } catch (error) {
-        console.error("Error fetching landlord profile:", error);
-      }
-    };
-
-    fetchLandlordProfile();
 
     const fetchRequests = async () => {
       setIsLoading(true);
@@ -170,6 +157,11 @@ export default function RentalRequestsPage() {
 
     fetchOfflinePayments();
   }, [landlord, firestore, isUserLoading]);
+
+  // Applicants' email, phone and legal name are private; the server shares
+  // them with the landlord they applied to.
+  const applicantIds = React.useMemo(() => aggregatedRequests.map((r) => r.applicant?.id), [aggregatedRequests]);
+  const { contacts } = useUserContacts(applicantIds);
 
   const pendingRequests = aggregatedRequests.filter(req => req.request.status === 'pending');
 
@@ -384,7 +376,7 @@ export default function RentalRequestsPage() {
                       <div className="space-y-1">
                         <p className="text-xs font-semibold uppercase tracking-wider text-primary">Applicant profile</p>
                         <h3 className="text-2xl font-bold tracking-tight">{applicant?.name}</h3>
-                        <p className="text-xs font-bold text-muted-foreground/60">{applicant?.email}</p>
+                        <p className="text-xs font-bold text-muted-foreground/60">{contacts[applicant.id]?.email}</p>
                       </div>
                     </div>
 
@@ -514,7 +506,7 @@ export default function RentalRequestsPage() {
           onClose={() => setDialogOpen(false)}
           onLeaseSigned={handleLeaseSigned}
           landlord={landlordProfile}
-          tenant={selectedRequest.applicant}
+          tenant={{ ...selectedRequest.applicant, ...contacts[selectedRequest.applicant.id] }}
           property={selectedRequest.property}
           templateText={selectedRequest.property.leaseTemplate}
         />

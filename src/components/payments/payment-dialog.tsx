@@ -41,7 +41,8 @@ interface PaymentDialogProps {
   landlordId: string;
   propertyId: string;
   currency?: string;
-  destinationAccountId?: string;
+  /** Whether the landlord has a Stripe account, so card payment can be offered. */
+  acceptsCardPayments?: boolean;
   metadata?: Record<string, string | number | undefined>;
 }
 
@@ -55,7 +56,7 @@ export default function PaymentDialog({
   landlordId,
   propertyId,
   currency = 'USD',
-  destinationAccountId,
+  acceptsCardPayments = false,
   metadata = {},
 }: PaymentDialogProps) {
   const [step, setStep] = useState(1);
@@ -257,7 +258,7 @@ export default function PaymentDialog({
                 </div>
 
                 <div className="grid grid-cols-1 gap-4">
-                  {destinationAccountId && (
+                  {acceptsCardPayments && (
                     <button
                       onClick={() => {
                         setPaymentMethod('Stripe');

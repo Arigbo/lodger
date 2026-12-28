@@ -33,6 +33,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { useUser, useFirestore } from '@/firebase';
 import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
 import Loading from '@/app/loading';
+import { useUserContacts } from '@/hooks/use-user-contacts';
 import { PageHeader, StatCard, StatGrid } from "@/components/dashboard";
 import { downloadCsv, toCsv } from "@/lib/csv";
 
@@ -145,6 +146,10 @@ export default function TransactionsPage() {
 
     setFilteredTransactions(result.sort((a, b) => new Date(b.transaction.date).getTime() - new Date(a.transaction.date).getTime()));
   }, [aggregatedTransactions, date, type, status]);
+
+  // Tenants' emails are private; the server shares them with their landlord.
+  const contactIds = React.useMemo(() => aggregatedTransactions.map((t) => t.tenant?.id), [aggregatedTransactions]);
+  const { contacts } = useUserContacts(contactIds);
 
   const totalRevenue = filteredTransactions
     .filter(t => t.transaction.status === 'Completed')
@@ -263,7 +268,7 @@ export default function TransactionsPage() {
                             </div>
                             <div>
                               <p className="font-bold text-sm uppercase tracking-tight">{t.tenant?.name || 'Anonymous'}</p>
-                              <p className="text-xs font-bold text-muted-foreground/60 tracking-wider lowercase">{t.tenant?.email}</p>
+                              <p className="text-xs font-bold text-muted-foreground/60 tracking-wider lowercase">{t.tenant ? contacts[t.tenant.id]?.email : null}</p>
                             </div>
                           </div>
                         </TableCell>
@@ -323,7 +328,7 @@ export default function TransactionsPage() {
                         </div>
                         <div>
                           <p className="font-semibold text-xs uppercase tracking-tight">{t.tenant?.name || 'Anonymous'}</p>
-                          <p className="text-xs font-medium text-muted-foreground/60 truncate max-w-[120px]">{t.tenant?.email}</p>
+                          <p className="text-xs font-medium text-muted-foreground/60 truncate max-w-[120px]">{t.tenant ? contacts[t.tenant.id]?.email : null}</p>
                         </div>
                       </div>
                       <Badge className={cn(

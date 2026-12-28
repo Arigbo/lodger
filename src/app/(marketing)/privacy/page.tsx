@@ -83,10 +83,11 @@ export default function PrivacyPolicyPage() {
       <p>We share personal data only as needed to run Lodger:</p>
       <ul>
         <li>
-          <strong>Other users:</strong> signed-in users can see your profile (name, photo, role and the profile
-          details you choose to add, such as phone number, school and social links), so only add details you are
-          happy to share. When you send a rental request, the landlord sees your request; when a landlord accepts,
-          both parties see the details needed for the lease. Listings are public.
+          <strong>Other users:</strong> signed-in users can see your public profile: your name, photo or avatar,
+          role, school, location, bio and any WhatsApp or X links you add. Your email address, phone number and
+          legal name are not part of it. When you send a rental request, the landlord sees your request along with
+          your email, phone number and legal name. Once a landlord accepts your request, you can see theirs too, as
+          needed for the lease. Payout details and saved homes are never shown to other users. Listings are public.
         </li>
         <li>
           <strong>Service providers that process data for us:</strong> Google Firebase (accounts, database and file

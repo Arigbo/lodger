@@ -23,14 +23,15 @@ async function deleteAll(query: Query) {
  * - Refused while a lease is active, pending or ending.
  * - Removes rental applications, notifications and listings. A listing with
  *   lease history is hidden instead, so former tenants keep their records.
- * - Replaces the profile with a "Deleted user" stub: past leases, payments and
- *   messages still point at this id, and payment records are kept as the
- *   privacy policy says.
+ * - Deletes the private details (email, phone, legal name, payout account,
+ *   bookmarks) and replaces the public profile with a "Deleted user" stub:
+ *   past leases, payments and messages still point at this id, and payment
+ *   records are kept as the privacy policy says.
  * - Finally deletes the Firebase Auth user, which signs the person out everywhere.
  */
 export const POST = withApiHandler(async (request: Request) => {
   const { uid } = await requireUser(request);
-  const { ref, profile } = await requireProfile(uid);
+  const { ref, privateRef, profile } = await requireProfile(uid);
   const db = getAdminDb();
   const leases = db.collection('leaseAgreements');
 
@@ -61,10 +62,10 @@ export const POST = withApiHandler(async (request: Request) => {
     }
   }
 
+  await privateRef.delete();
   await ref.set({
     id: uid,
     name: 'Deleted user',
-    email: '',
     profileImageUrl: '',
     role: profile.role,
     deleted: true,

@@ -24,7 +24,7 @@ import { FileX } from "lucide-react";
 export default function ViewLandlordLeasePage() {
     const params = useParams();
     const id = Array.isArray(params.id) ? params.id[0] : params.id;
-    const { user: currentUser, isUserLoading } = useUser();
+    const { user: currentUser, profile: ownProfile, isUserLoading } = useUser();
     const firestore = useFirestore();
     const { toast } = useToast();
 
@@ -52,7 +52,8 @@ export default function ViewLandlordLeasePage() {
 
         setIsSigning(true);
         try {
-            const signedName = landlord?.legalName || landlord?.name || "Landlord";
+            // The signer is the signed-in landlord; their legal name is private to them.
+            const signedName = ownProfile?.legalName || landlord?.name || "Landlord";
             const signatureLine = `\n\nDigitally Signed by Landlord: ${signedName} on ${new Date().toLocaleString()}`;
             const updatedLeaseText = lease.leaseText + signatureLine;
 
