@@ -42,8 +42,9 @@ import type {
   PropertyReview,
 } from "@/types";
 import Link from "next/link";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import LeaseGenerationDialog from "@/components/leases/lease-generation-dialog";
+import { useUserContacts } from "@/hooks/use-user-contacts";
 import { SharePropertyModal } from "@/components/properties/share-property-modal";
 import { ReportUserDialog } from "@/components/shared/report-user-dialog";
 import {
@@ -92,7 +93,7 @@ function chunkArray<T>(array: T[], size: number): T[][] {
 }
 
 export default function LandlordPropertyDetailPage() {
-  const { user, isUserLoading } = useUser();
+  const { user, profile: ownProfile, isUserLoading } = useUser();
   const params = useParams();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const firestore = useFirestore();
@@ -209,6 +210,14 @@ export default function LandlordPropertyDetailPage() {
 
     fetchRequestsAndApplicants();
   }, [id, firestore, user]);
+
+  // Applicants' and the tenant's email, phone and legal name are private; the
+  // server shares them with the landlord they applied to.
+  const contactIds = useMemo(
+    () => [property?.currentTenantId, ...aggregatedRequests.map((r) => r.applicant?.id)],
+    [property?.currentTenantId, aggregatedRequests],
+  );
+  const { contacts } = useUserContacts(contactIds);
 
   const isLoading =
     isUserLoading ||
@@ -636,7 +645,7 @@ export default function LandlordPropertyDetailPage() {
                                       {applicant?.name}
                                     </p>
                                     <p className="text-xs font-bold text-muted-foreground/60 tracking-wider lowercase">
-                                      {applicant?.email}
+                                      {applicant ? contacts[applicant.id]?.email : null}
                                     </p>
                                   </div>
                                 </div>
@@ -769,7 +778,7 @@ export default function LandlordPropertyDetailPage() {
                           {tenant.name}
                         </h4>
                         <p className="text-xs font-bold text-muted-foreground/60 tracking-wider uppercase truncate max-w-[150px]">
-                          {tenant.email}
+                          {contacts[tenant.id]?.email}
                         </p>
                       </div>
                     </div>
@@ -822,8 +831,8 @@ export default function LandlordPropertyDetailPage() {
             isOpen={dialogOpen}
             onClose={() => setDialogOpen(false)}
             onLeaseSigned={handleLeaseSigned}
-            landlord={landlord}
-            tenant={selectedRequest.applicant}
+            landlord={ownProfile && ownProfile.id === landlord.id ? ownProfile : landlord}
+            tenant={{ ...selectedRequest.applicant, ...contacts[selectedRequest.applicant.id] }}
             property={property}
             templateText={property.leaseTemplate}
           />

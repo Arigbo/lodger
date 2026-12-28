@@ -1,11 +1,11 @@
 
-import { UserProfile, Property } from '@/types';
+import type { UserWithContact, Property } from '@/types';
 import { formatPrice } from '@/lib/utils';
 import { format, addYears } from 'date-fns';
 
 export interface LeaseData {
-    landlord: UserProfile;
-    tenant: UserProfile;
+    landlord: UserWithContact;
+    tenant: UserWithContact;
     property: Property;
     startDate?: string;
     endDate?: string;

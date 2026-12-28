@@ -9,7 +9,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Browse student homes near campus",
   description:
-    "Search verified student apartments, rooms and shared houses near your university. Filter by price, bedrooms, amenities and distance to campus.",
+    "Search student apartments, rooms and shared houses near your university. Filter by price, bedrooms, amenities and distance to campus.",
   alternates: { canonical: "/properties" },
 };
 

@@ -20,13 +20,34 @@ service cloud.firestore {
 
     function isAdmin() {
       return signedIn() && (
-        request.auth.token.email == 'admin@lodger.com' ||
+        // Only a verified email counts: anyone can create an unverified account with any address.
+        (request.auth.token.email == 'admin@lodger.com' && request.auth.token.email_verified == true) ||
         exists(/databases/$(database)/documents/admin_users/$(request.auth.uid))
       );
     }
 
     function changes(fields) {
       return request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // True if the write adds or modifies any of `fields` (removing them is fine).
+    function addsOrModifies(fields) {
+      let diff = request.resource.data.diff(resource.data);
+      return diff.addedKeys().hasAny(fields) || diff.changedKeys().hasAny(fields);
+    }
+
+    // Private user fields: they live in users/{uid}/private/details and must
+    // never be written to the public profile. Keep in sync with
+    // src/lib/user-fields.ts.
+    function ownerPrivateFields() {
+      return ['email', 'phone', 'legalName', 'bookmarkedPropertyIds'];
+    }
+    function serverPrivateFields() {
+      return ['banned', 'stripeAccountId', 'stripeDetailsSubmitted'];
+    }
+    // Public profile fields only admins / the server may set.
+    function serverPublicFields() {
+      return ['role', 'acceptsCardPayments', 'deleted', 'deletedAt'];
     }
 
     // Admins can read and write everything.
@@ -39,14 +60,32 @@ service cloud.firestore {
       allow get: if isSelf(userId);
     }
 
+    // Public profile: shown to other users in messages, requests, leases and
+    // listings. Contact, identity and payment details are not allowed here.
     match /users/{userId} {
       allow read: if signedIn();
       allow create: if isSelf(userId)
         && request.resource.data.role in ['student', 'landlord']
-        && !('banned' in request.resource.data);
-      // Role and moderation flags can only be changed by admins / the server.
-      allow update: if isSelf(userId) && !changes(['role', 'banned']);
+        && !request.resource.data.keys().hasAny(
+             ownerPrivateFields().concat(serverPrivateFields()).concat(['acceptsCardPayments', 'deleted', 'deletedAt']));
+      // Role, moderation and payment flags can only be changed by admins / the
+      // server. Owners may remove private fields left here by older versions
+      // of the app, but never add or change them.
+      allow update: if isSelf(userId)
+        && !changes(serverPublicFields().concat(serverPrivateFields()))
+        && !addsOrModifies(ownerPrivateFields());
       allow delete: if false;
+
+      // Private details: only the owner (and admins, above) can read them;
+      // other users get contact details through /api/users/contacts.
+      match /private/{docId} {
+        allow get: if isSelf(userId) && docId == 'details';
+        allow create: if isSelf(userId) && docId == 'details'
+          && request.resource.data.keys().hasOnly(ownerPrivateFields());
+        allow update: if isSelf(userId) && docId == 'details'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(ownerPrivateFields());
+        allow delete: if false;
+      }
     }
 
     match /posts/{postId} {
@@ -81,11 +120,20 @@ service cloud.firestore {
         get(/databases/$(database)/documents/properties/$(resource.data.propertyId)).data.landlordId == request.auth.uid
       );
       allow list: if signedIn() && isApplicationParty();
-      allow create: if signedIn() && request.resource.data.tenantId == request.auth.uid;
-      allow update, delete: if signedIn() && (
-        isApplicationParty() ||
-        get(/databases/$(database)/documents/properties/$(resource.data.propertyId)).data.landlordId == request.auth.uid
-      );
+      function isPropertyLandlord() {
+        return get(/databases/$(database)/documents/properties/$(resource.data.propertyId)).data.landlordId == request.auth.uid;
+      }
+      // An application links a student and a landlord, which lets the landlord
+      // see the student's contact details (and the student the landlord's once
+      // approved; see /api/users/contacts). So only the student can create one,
+      // it starts pending, its parties never change and the student can't
+      // approve it.
+      allow create: if signedIn() && request.resource.data.tenantId == request.auth.uid
+        && request.resource.data.get('status', 'pending') == 'pending';
+      allow update: if signedIn() && (isApplicationParty() || isPropertyLandlord())
+        && !changes(['tenantId', 'landlordId', 'propertyId'])
+        && (resource.data.tenantId != request.auth.uid || !changes(['status']));
+      allow delete: if signedIn() && (isApplicationParty() || isPropertyLandlord());
     }
 
     match /notifications/{notificationId} {

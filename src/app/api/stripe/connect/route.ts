@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 /** Creates (or reuses) the landlord's Stripe Express account and returns an onboarding link. */
 export const POST = withApiHandler(async (request: Request) => {
   const { uid, email } = await requireUser(request);
-  const { ref, profile } = await requireProfile(uid, 'landlord');
+  const { ref, privateRef, profile } = await requireProfile(uid, 'landlord');
   const stripe = getStripe();
 
   let accountId = profile.stripeAccountId;
@@ -21,7 +21,11 @@ export const POST = withApiHandler(async (request: Request) => {
       metadata: { userId: uid },
     });
     accountId = account.id;
-    await ref.update({ stripeAccountId: accountId });
+    await privateRef.set({ stripeAccountId: accountId }, { merge: true });
+  }
+  if (!profile.acceptsCardPayments) {
+    // Public flag so tenants are offered card payment; the account id stays private.
+    await ref.update({ acceptsCardPayments: true });
   }
 
   const origin = request.headers.get('origin') || siteConfig.url;

@@ -2,7 +2,8 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import type { DecodedIdToken } from 'firebase-admin/auth';
 import { getAdminAuth, getAdminDb } from '@/firebase/admin';
-import type { UserProfile } from '@/types';
+import { mergeOwnProfile, PRIVATE_COLLECTION, PRIVATE_DOC_ID } from '@/lib/user-fields';
+import type { PrivateUserDetails, UserProfile } from '@/types';
 
 /** An error whose message is safe to return to the client. */
 export class ApiError extends Error {
@@ -56,14 +57,27 @@ export async function requireUser(request: Request): Promise<DecodedIdToken> {
   }
 }
 
-/** Loads the caller's Firestore profile, optionally enforcing a role. */
+/** A user's private details document (`users/{uid}/private/details`). */
+export function privateDetailsRef(uid: string) {
+  return getAdminDb().collection('users').doc(uid).collection(PRIVATE_COLLECTION).doc(PRIVATE_DOC_ID);
+}
+
+/**
+ * Loads the caller's profile (public fields merged with their private
+ * details), optionally enforcing a role. Write public fields through `ref`
+ * and private ones through `privateRef`.
+ */
 export async function requireProfile(uid: string, role?: UserProfile['role']) {
   const ref = getAdminDb().collection('users').doc(uid);
-  const snap = await ref.get();
+  const privateRef = privateDetailsRef(uid);
+  const [snap, privateSnap] = await Promise.all([ref.get(), privateRef.get()]);
   if (!snap.exists) throw new ApiError(404, 'User profile not found.');
-  const profile = { ...(snap.data() as UserProfile), id: snap.id };
+  const profile = {
+    ...mergeOwnProfile(snap.data() as UserProfile, privateSnap.data() as PrivateUserDetails | undefined),
+    id: snap.id,
+  };
   if (role && profile.role !== role) throw new ApiError(403, 'You do not have access to this action.');
-  return { ref, profile };
+  return { ref, privateRef, profile };
 }
 
 /** Safely parses a JSON body, returning 400 on malformed input. */

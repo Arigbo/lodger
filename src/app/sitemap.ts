@@ -13,6 +13,7 @@ const staticRoutes: { path: string; priority: number; changeFrequency: "daily" |
   { path: "/auth/signup", priority: 0.5, changeFrequency: "yearly" },
   { path: "/auth/login", priority: 0.4, changeFrequency: "yearly" },
   { path: "/privacy", priority: 0.2, changeFrequency: "yearly" },
+  { path: "/cookies", priority: 0.2, changeFrequency: "yearly" },
   { path: "/terms", priority: 0.2, changeFrequency: "yearly" },
 ];
 

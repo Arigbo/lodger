@@ -9,7 +9,7 @@ type Status = 'incomplete' | 'pending' | 'active';
 /** Reports the caller's Stripe onboarding state and keeps Firestore in sync. */
 export const POST = withApiHandler(async (request: Request) => {
   const { uid } = await requireUser(request);
-  const { ref, profile } = await requireProfile(uid, 'landlord');
+  const { privateRef, profile } = await requireProfile(uid, 'landlord');
 
   if (!profile.stripeAccountId) {
     return NextResponse.json({ status: 'incomplete', message: 'Connect a Stripe account to receive payments.' });
@@ -33,7 +33,7 @@ export const POST = withApiHandler(async (request: Request) => {
   }
 
   if (profile.stripeDetailsSubmitted !== onboardingComplete) {
-    await ref.update({ stripeDetailsSubmitted: onboardingComplete });
+    await privateRef.set({ stripeDetailsSubmitted: onboardingComplete }, { merge: true });
   }
 
   return NextResponse.json({

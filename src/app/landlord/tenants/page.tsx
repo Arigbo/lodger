@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Card,
 } from '@/components/ui/card';
@@ -22,6 +22,7 @@ import { useUser, useFirestore } from '@/firebase';
 import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
 import { Badge } from '@/components/ui/badge';
 import Loading from '@/app/loading';
+import { useUserContacts } from '@/hooks/use-user-contacts';
 import { PageHeader } from "@/components/dashboard";
 
 type TenantWithProperty = {
@@ -87,6 +88,10 @@ export default function TenantsPage() {
     fetchTenants();
   }, [landlord, firestore]);
 
+  // Tenants' emails are private; the server shares them with their landlord.
+  const tenantIds = useMemo(() => tenantsWithProperties.map(({ tenant }) => tenant.id), [tenantsWithProperties]);
+  const { contacts } = useUserContacts(tenantIds);
+
   if (isLoading || isUserLoading) {
     return <Loading />;
   }
@@ -121,9 +126,11 @@ export default function TenantsPage() {
                     </div>
                     <div className="space-y-1">
                       <h3 className="text-2xl font-bold tracking-tight group-hover:text-primary transition-colors">{tenant.name}</h3>
-                      <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground/60">
-                        <Mail className="h-3 w-3" /> {tenant.email}
-                      </div>
+                      {contacts[tenant.id]?.email && (
+                        <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground/60">
+                          <Mail className="h-3 w-3" /> {contacts[tenant.id].email}
+                        </div>
+                      )}
                     </div>
                   </div>
 

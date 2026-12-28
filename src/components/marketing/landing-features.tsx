@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const features = [
     {
         title: "Search & Discover",
-        description: "Browse thousands of verified listings near your university with powerful search filters tailored for students.",
+        description: "Browse listings near your university with powerful search filters tailored for students.",
         icon: Search,
         color: "bg-primary/10 text-primary"
     },

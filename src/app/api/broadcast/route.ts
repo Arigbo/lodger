@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ApiError, readJson, requireUser, withApiHandler } from '@/lib/server/api';
 import { dispatchBroadcast, type BroadcastTarget } from '@/lib/server/notifications';
-import { getAdminDb } from '@/firebase/admin';
+import { isAdmin } from '@/lib/server/admins';
 import { siteConfig } from '@/config/site';
 
 export const dynamic = 'force-dynamic';
@@ -17,14 +17,6 @@ const allowedOrigins = new Set(
   ].map((o) => o.trim()).filter(Boolean),
 );
 
-/** Admin accounts by email, configurable via ADMIN_EMAILS (comma-separated). */
-const adminEmails = new Set(
-  (process.env.ADMIN_EMAILS || 'admin@lodger.com,arigbo.lodger@gmail.com,arigbo@gmail.com,support@lodger.com,info@lodger.com')
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean),
-);
-
 function corsHeaders(request: Request): HeadersInit {
   const origin = request.headers.get('origin');
   return {
@@ -35,24 +27,14 @@ function corsHeaders(request: Request): HeadersInit {
   };
 }
 
-async function isAdmin(uid: string, email?: string) {
-  if (email && adminEmails.has(email.toLowerCase())) return true;
-  const db = getAdminDb();
-  const [user, adminRecord] = await Promise.all([
-    db.collection('users').doc(uid).get(),
-    db.collection('admin_users').doc(uid).get(),
-  ]);
-  return user.data()?.role === 'admin' || adminRecord.exists;
-}
-
 export function OPTIONS(request: Request) {
   return new Response(null, { status: 204, headers: corsHeaders(request) });
 }
 
 export const POST = withApiHandler(
   async (request: Request) => {
-    const { uid, email } = await requireUser(request);
-    if (!(await isAdmin(uid, email))) throw new ApiError(403, 'Forbidden');
+    const { uid, email, email_verified } = await requireUser(request);
+    if (!(await isAdmin(uid, email, email_verified))) throw new ApiError(403, 'Forbidden');
 
     const { title, message, target, type, sendEmail } = await readJson<{
       title?: string;

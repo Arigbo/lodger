@@ -35,6 +35,7 @@ import { doc, collection, query, where } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import Loading from '@/app/loading';
+import { useUserContact } from '@/hooks/use-user-contacts';
 
 
 export default function TenantDetailPage() {
@@ -46,6 +47,8 @@ export default function TenantDetailPage() {
 
     const tenantRef = useMemoFirebase(() => id ? doc(firestore, 'users', id) : null, [firestore, id]);
     const { data: tenant, isLoading: isTenantLoading } = useDoc<User>(tenantRef);
+    // Email and phone are private; the server shares them with the tenant's landlord.
+    const { contact } = useUserContact(id);
 
     const leaseQuery = useMemoFirebase(() => {
         if (!id || !currentUser) return null;
@@ -271,14 +274,16 @@ export default function TenantDetailPage() {
                     </div>
                     <Separator className="my-6" />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                        <div className="flex items-center gap-3">
-                            <Mail className="h-5 w-5 text-muted-foreground" />
-                            <a href={`mailto:${tenant?.email}`} className="text-primary hover:underline">{tenant?.email}</a>
-                        </div>
-                        {tenant?.phone && (
+                        {contact?.email && (
+                            <div className="flex items-center gap-3">
+                                <Mail className="h-5 w-5 text-muted-foreground" />
+                                <a href={`mailto:${contact.email}`} className="text-primary hover:underline">{contact.email}</a>
+                            </div>
+                        )}
+                        {contact?.phone && (
                             <div className="flex items-center gap-3">
                                 <Phone className="h-5 w-5 text-muted-foreground" />
-                                <span>{tenant?.phone}</span>
+                                <a href={`tel:${contact.phone}`} className="hover:underline">{contact.phone}</a>
                             </div>
                         )}
                     </div>

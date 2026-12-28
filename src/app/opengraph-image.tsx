@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/config/site";
 
-export const alt = `${siteConfig.name} — Find verified student homes near campus`;
+export const alt = `${siteConfig.name} — Find student homes near campus`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -43,7 +43,7 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>
             Find your perfect student home
           </div>
-          <div style={{ fontSize: 32, opacity: 0.8 }}>Verified landlords · Digital leases · Secure rent payments</div>
+          <div style={{ fontSize: 32, opacity: 0.8 }}>Homes near campus · Digital leases · Secure rent payments</div>
         </div>
       </div>
     ),

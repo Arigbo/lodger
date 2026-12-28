@@ -55,6 +55,7 @@ import {
   useDoc,
   useCollection,
   useMemoFirebase,
+  setPropertyBookmarked,
 } from "@/firebase";
 import {
   doc,
@@ -64,8 +65,6 @@ import {
   addDoc,
   serverTimestamp,
   updateDoc,
-  arrayUnion,
-  arrayRemove,
   limit,
 } from "firebase/firestore";
 import { sendNotification } from "@/lib/notifications";
@@ -96,7 +95,7 @@ export default function PropertyDetail({
   const pathname = usePathname();
   const browseHref = pathname.startsWith("/student") ? "/student/properties" : "/properties";
   const { toast } = useToast();
-  const { user } = useUser();
+  const { user, profile: userProfile } = useUser();
   const router = useRouter();
 
   const [requestMessage, setRequestMessage] = useState("");
@@ -132,12 +131,6 @@ export default function PropertyDetail({
   const { data: reviews } =
     useCollection<PropertyReview>(reviewsQuery);
 
-  const userProfileRef = useMemoFirebase(
-    () => (user ? doc(firestore, "users", user.uid) : null),
-    [firestore, user],
-  );
-  const { data: userProfile } =
-    useDoc<UserProfile>(userProfileRef);
 
 
   const userCurrency = React.useMemo(() => {
@@ -287,7 +280,7 @@ export default function PropertyDetail({
 
   const toggleBookmark = async (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!user || !userProfileRef || !property) {
+    if (!user || !userProfile || !property) {
       toast({
         variant: "destructive",
         title: "Login Required",
@@ -297,14 +290,10 @@ export default function PropertyDetail({
     }
     try {
       if (isBookmarked) {
-        await updateDoc(userProfileRef, {
-          bookmarkedPropertyIds: arrayRemove(property.id),
-        });
+        await setPropertyBookmarked(firestore, userProfile, property.id, false);
         toast({ title: "Removed from bookmarks" });
       } else {
-        await updateDoc(userProfileRef, {
-          bookmarkedPropertyIds: arrayUnion(property.id),
-        });
+        await setPropertyBookmarked(firestore, userProfile, property.id, true);
         toast({ title: "Added to bookmarks" });
       }
     } catch (error) {
@@ -765,12 +754,14 @@ export default function PropertyDetail({
                         {landlord.name}
                       </h4>
                       <div className="flex items-center gap-3 mt-2">
-                        <a
-                          href={`mailto:${landlord.email}`}
+                        <button
+                          type="button"
+                          onClick={handleMessageLandlord}
+                          aria-label={`Message ${landlord.name}`}
                           className="text-muted-foreground hover:text-primary"
                         >
                           <Mail className="h-4 w-4" />
-                        </a>
+                        </button>
                         {landlord.whatsappUrl && (
                           <Link
                             href={landlord.whatsappUrl}

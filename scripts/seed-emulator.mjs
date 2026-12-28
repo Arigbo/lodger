@@ -28,15 +28,20 @@ const daysAgo = (n) => new Date(now.getTime() - n * 86_400_000).toISOString();
 const daysFromNow = (n) => new Date(now.getTime() + n * 86_400_000).toISOString();
 const img = (id) => `https://images.unsplash.com/${id}?q=80&w=1600&auto=format&fit=crop`;
 
+// Private fields live in users/{uid}/private/details (see src/lib/user-fields.ts).
+const PRIVATE_FIELDS = new Set(['email', 'phone', 'legalName', 'stripeAccountId', 'stripeDetailsSubmitted', 'banned', 'bookmarkedPropertyIds']);
+
 async function upsertUser({ uid, email, name, role, ...profile }) {
   try {
     await auth.createUser({ uid, email, password: 'password123', displayName: name, emailVerified: true });
   } catch (error) {
     if (error.code !== 'auth/uid-already-exists' && error.code !== 'auth/email-already-exists') throw error;
   }
-  await db.doc(`users/${uid}`).set({
-    id: uid, email, name, role, profileImageUrl: '', createdAt: daysAgo(90), country: 'Nigeria', currency: 'NGN', ...profile,
-  });
+  const all = { id: uid, email, name, role, profileImageUrl: '', createdAt: daysAgo(90), country: 'Nigeria', currency: 'NGN', ...profile };
+  const publicData = Object.fromEntries(Object.entries(all).filter(([k]) => !PRIVATE_FIELDS.has(k)));
+  const privateData = Object.fromEntries(Object.entries(all).filter(([k]) => PRIVATE_FIELDS.has(k)));
+  await db.doc(`users/${uid}`).set(publicData);
+  await db.doc(`users/${uid}/private/details`).set(privateData);
 }
 
 const landlordId = 'demo-landlord';
@@ -75,6 +80,8 @@ await db.doc(`leaseAgreements/${leaseId}`).set({
 });
 
 const applications = [
+  // The current tenant's accepted request: it lets the landlord and tenant see each other's contact details.
+  { id: 'demo-app-0', propertyId: 'demo-prop-1', tenantId: studentId, status: 'approved', messageToLandlord: 'I would love to rent the self-contain from next month.', applicationDate: daysAgo(64) },
   { id: 'demo-app-1', propertyId: 'demo-prop-2', tenantId: student2Id, status: 'pending', messageToLandlord: 'Hi! I am a 300-level student looking to move in next month.', applicationDate: daysAgo(2) },
   { id: 'demo-app-2', propertyId: 'demo-prop-3', tenantId: studentId, status: 'pending', messageToLandlord: 'Is the studio still available for a postgraduate student?', applicationDate: daysAgo(1) },
 ];
