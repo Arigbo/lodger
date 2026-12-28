@@ -116,3 +116,16 @@ export function propertyJsonLd(property: Property) {
     },
   };
 }
+
+/** FAQPage structured data, so answers can appear directly in search results. */
+export function faqJsonLd(items: { q: string; a: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  };
+}

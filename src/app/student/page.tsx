@@ -99,7 +99,7 @@ export default function StudentHomePage() {
               index: 0,
               eyebrow: "Get started",
               title: "Find a home you love",
-              body: "Browse verified listings near your campus, save favourites and send a request when you're ready.",
+              body: "Browse listings near your campus, save favourites and send a request when you're ready.",
               cta: { href: "/student/properties", label: "Browse homes" },
               icon: Search,
             };

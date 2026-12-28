@@ -15,7 +15,6 @@ import {
   Wallet,
   Wrench,
 } from 'lucide-react';
-import { siteConfig } from './site';
 
 export type NavItem = {
   href: string;
@@ -33,9 +32,9 @@ export type DashboardRole = 'student' | 'landlord';
 
 export const marketingNav = [
   { href: '/properties', label: 'Browse homes' },
-  { href: '/about', label: 'About' },
-  { href: siteConfig.blogUrl, label: 'Blog', external: true },
-  { href: '/auth/signup?type=landlord', label: 'List a property' },
+  { href: '/how-it-works', label: 'How it works' },
+  { href: '/landlords', label: 'For landlords' },
+  { href: '/blog', label: 'Blog' },
 ] as const;
 
 export const footerNav = [
@@ -43,23 +42,25 @@ export const footerNav = [
     title: 'Students',
     links: [
       { href: '/properties', label: 'Browse homes' },
-      { href: '/#featured', label: 'Featured listings' },
+      { href: '/how-it-works', label: 'How it works' },
       { href: '/auth/signup', label: 'Create an account' },
     ],
   },
   {
     title: 'Landlords',
     links: [
+      { href: '/landlords', label: 'Why list with Lodger' },
       { href: '/auth/signup?type=landlord', label: 'List a property' },
-      { href: '/landlord', label: 'Landlord dashboard' },
+      { href: '/auth/login', label: 'Landlord sign in' },
     ],
   },
   {
     title: 'Company',
     links: [
       { href: '/about', label: 'About us' },
-      { href: siteConfig.blogUrl, label: 'Blog' },
-      { href: `mailto:${siteConfig.supportEmail}`, label: 'Contact support' },
+      { href: '/blog', label: 'Blog' },
+      { href: '/faq', label: 'FAQ' },
+      { href: '/contact', label: 'Contact support' },
     ],
   },
   {

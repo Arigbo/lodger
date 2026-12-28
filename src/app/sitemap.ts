@@ -8,7 +8,11 @@ export const revalidate = 3600;
 const staticRoutes: { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" | "yearly" }[] = [
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/properties", priority: 0.9, changeFrequency: "daily" },
+  { path: "/how-it-works", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/landlords", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/faq", priority: 0.6, changeFrequency: "monthly" },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/contact", priority: 0.5, changeFrequency: "yearly" },
   { path: "/blog", priority: 0.6, changeFrequency: "weekly" },
   { path: "/auth/signup", priority: 0.5, changeFrequency: "yearly" },
   { path: "/auth/login", priority: 0.4, changeFrequency: "yearly" },

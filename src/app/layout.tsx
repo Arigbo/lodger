@@ -17,7 +17,7 @@ const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfa
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} — Find verified student homes near campus`,
+    default: `${siteConfig.name} — Student homes near campus`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -30,12 +30,12 @@ export const metadata: Metadata = {
     locale: siteConfig.locale,
     url: siteConfig.url,
     siteName: siteConfig.name,
-    title: `${siteConfig.name} — Find verified student homes near campus`,
+    title: `${siteConfig.name} — Student homes near campus`,
     description: siteConfig.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — Find verified student homes near campus`,
+    title: `${siteConfig.name} — Student homes near campus`,
     description: siteConfig.description,
   },
   robots: {

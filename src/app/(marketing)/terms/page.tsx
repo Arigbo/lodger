@@ -1,6 +1,6 @@
 
 import type { Metadata } from "next";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LegalPage } from "@/components/marketing/legal-page";
 
 const LAST_UPDATED = "November 1, 2026";
 
@@ -12,13 +12,7 @@ export const metadata: Metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <div className="container mx-auto max-w-4xl py-12 px-4">
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline text-4xl">Terms of Service</CardTitle>
-        </CardHeader>
-        <CardContent className="prose prose-lg max-w-none space-y-4">
-          <p className="text-muted-foreground">Last updated: {LAST_UPDATED}</p>
+    <LegalPage title="Terms of service" updated={LAST_UPDATED} intro="The rules for using Lodger, for students and landlords.">
 
           <h2>1. Introduction</h2>
           <p>
@@ -54,9 +48,7 @@ export default function TermsOfServicePage() {
           <p>
             We reserve the right, at our sole discretion, to modify or replace these Terms at any time. If a revision is material we will provide at least 30 days' notice prior to any new terms taking effect.
           </p>
-        </CardContent>
-      </Card>
-    </div>
+    </LegalPage>
   );
 }
 

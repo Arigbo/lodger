@@ -181,10 +181,10 @@ export const ReviewStep = ({ form, imageAnalysis, onEditMedia }: ReviewStepProps
                     <div className="p-5 rounded-xl border bg-muted/40 space-y-4">
                         <div className="flex items-center gap-3">
                             <Check className="h-5 w-5 text-primary" strokeWidth={4} />
-                            <p className="text-xs font-semibold opacity-60">Verified Landlord</p>
+                            <p className="text-xs font-semibold opacity-60">Ready to publish</p>
                         </div>
                         <p className="text-xs font-bold leading-relaxed opacity-80 tracking-tight">
-                            By submitting, you agree to our Terms of Service and Anti-Discrimination Policy.
+                            By publishing, you agree to our Terms of Service and confirm the details are accurate.
                         </p>
                     </div>
                 </div>
