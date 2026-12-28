@@ -21,13 +21,16 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
+import { useUserContact } from '@/hooks/use-user-contacts';
+
 import { useToast } from '@/hooks/use-toast';
 import { formatPrice } from '@/lib/utils';
 import type { LeaseAgreement, Property, UserProfile } from '@/types';
 
 export default function LandlordLeasePage() {
   const { id } = useParams<{ id: string }>();
-  const { user: currentUser, isUserLoading } = useUser();
+  // The signed-in landlord's own profile includes their private legal name.
+  const { user: currentUser, profile: ownProfile, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -40,13 +43,15 @@ export default function LandlordLeasePage() {
   const propertyRef = useMemoFirebase(() => (lease ? doc(firestore, 'properties', lease.propertyId) : null), [firestore, lease?.propertyId]);
   const { data: landlord } = useDoc<UserProfile>(landlordRef);
   const { data: tenant } = useDoc<UserProfile>(tenantRef);
+  // The tenant's email and legal name are private; the server shares them with their landlord.
+  const { contact: tenantContact } = useUserContact(lease?.tenantId);
   const { data: property } = useDoc<Property>(propertyRef);
 
   const handleSignLease = async () => {
     if (!leaseRef || !lease) return;
     setIsSigning(true);
     try {
-      const signedName = landlord?.legalName || landlord?.name || 'Landlord';
+      const signedName = ownProfile?.legalName || landlord?.name || 'Landlord';
       const signatureLine = `\n\nDigitally Signed by Landlord: ${signedName} on ${new Date().toLocaleString()}`;
       await updateDoc(leaseRef, { landlordSigned: true, leaseText: lease.leaseText + signatureLine });
       toast({
@@ -111,7 +116,7 @@ export default function LandlordLeasePage() {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <LeaseDocument lease={lease} property={property} landlord={landlord} tenant={tenant} />
+          <LeaseDocument lease={lease} property={property} landlord={ownProfile ?? landlord} tenant={tenant ? { ...tenant, ...tenantContact } : null} />
         </div>
 
         <aside className="space-y-6 print:hidden lg:sticky lg:top-20">
@@ -169,7 +174,7 @@ export default function LandlordLeasePage() {
                   </Avatar>
                   <div className="min-w-0">
                     <p className="truncate font-medium">{tenant.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{tenant.email}</p>
+                    <p className="truncate text-xs text-muted-foreground">{tenantContact?.email || tenant.school}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -201,7 +206,7 @@ export default function LandlordLeasePage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Sign this lease?</AlertDialogTitle>
             <AlertDialogDescription>
-              You&apos;re signing as {landlord?.legalName || landlord?.name || 'the landlord'}. Your electronic signature is legally binding
+              You&apos;re signing as {ownProfile?.legalName || landlord?.name || 'the landlord'}. Your electronic signature is legally binding
               and is added to the agreement with today&apos;s date.
             </AlertDialogDescription>
           </AlertDialogHeader>

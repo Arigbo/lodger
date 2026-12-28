@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FileText, Handshake, Receipt, Users, X, Check } from "lucide-react";
+import { Check, FileText, Handshake, Receipt, ShieldCheck, Users, X } from "lucide-react";
 import { JsonLd } from "@/components/shared/json-ld";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { Statement } from "@/components/marketing/home/statement";
@@ -43,6 +43,11 @@ const principles = [
     icon: Handshake,
     title: "Fair to landlords",
     body: "Landlords list for free, choose their tenants and get paid on time, with tools that save them work.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Checked homes, starting now",
+    body: "We're beginning in-person checks of homes and landlords, starting near the University of Port Harcourt.",
   },
   {
     icon: Receipt,
@@ -147,7 +152,7 @@ export default function AboutPage() {
               The principles behind every feature
             </h2>
           </Reveal>
-          <Reveal stagger={0.08} className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Reveal stagger={0.08} className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {principles.map((p) => (
               <div key={p.title} className="rounded-2xl border bg-card p-6">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">

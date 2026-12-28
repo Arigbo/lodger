@@ -16,6 +16,9 @@ import {
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
+/** Lodger's service fee on rent paid through the platform, e.g. 20. */
+export const commissionPercent = Math.round(siteConfig.platformCommissionRate * 100);
+
 /**
  * Marketing copy shared by the home, how-it-works, landlords and FAQ pages, so
  * every page describes the product the same way. Keep claims to what the app
@@ -72,7 +75,7 @@ export const landlordSteps: Step[] = [
   },
   {
     title: "Collect rent",
-    body: "Tenants pay by card straight to your bank through Stripe, or by transfer that you confirm in one tap.",
+    body: `Tenants pay by card through Stripe and you receive the rent minus Lodger's ${commissionPercent}% service fee, or they pay you directly by transfer and you confirm it.`,
     icon: Wallet,
     detail: ["Payouts to your own bank account", "Confirm bank transfers in one tap", "Payment history for every tenant"],
   },
@@ -90,10 +93,10 @@ export const studentFeatures: Feature[] = [
 ];
 
 export const landlordFeatures: Feature[] = [
-  { title: "Free to list", body: "Create as many listings as you need. There's no listing fee.", icon: Home },
+  { title: "Free to list", body: `No listing fee. Lodger keeps ${commissionPercent}% of rent paid through the platform, shown when you set your price.`, icon: Home },
   { title: "Requests in one inbox", body: "Every request, with the student's profile and message, in one place.", icon: BellRing },
   { title: "Digital leases", body: "Write your lease once. It's filled in and sent for signature when you accept a tenant.", icon: FileSignature },
-  { title: "Card or transfer", body: "Card rent goes straight to your bank via Stripe. Confirm transfers in one tap.", icon: Wallet },
+  { title: "Card or transfer", body: "Card rent is paid out to your bank via Stripe. Confirm direct transfers in one tap.", icon: Wallet },
   { title: "Maintenance board", body: "Tenants report repairs in the app. You see what's open and mark it fixed.", icon: Wrench },
   { title: "One dashboard", body: "Properties, tenants, leases, payments and messages, all in one place.", icon: LayoutDashboard },
 ];
@@ -101,16 +104,16 @@ export const landlordFeatures: Feature[] = [
 export type Faq = { q: string; a: string; group: "Students" | "Landlords" | "Payments" | "Account" };
 
 export const faqs: Faq[] = [
-  { group: "Students", q: "Does Lodger cost anything for students?", a: "No. Browsing, saving homes, messaging landlords and sending rental requests are free. You only pay rent to your landlord once you've signed a lease." },
+  { group: "Students", q: "Does Lodger cost anything for students?", a: "No. Browsing, saving homes, messaging landlords and sending rental requests are free, and there's no Lodger fee on top of the rent shown. You only pay rent once you've signed a lease." },
   { group: "Students", q: "Can I request more than one home?", a: "Yes. Send as many requests as you like while you decide. You'll get a notification when each landlord accepts or declines." },
   { group: "Students", q: "What happens after a landlord accepts my request?", a: "The lease appears in your dashboard. Read it, sign it online, then pay your first rent. Your tenancy starts once the payment is complete or confirmed." },
   { group: "Students", q: "Can I see a home before I commit?", a: "Message the landlord from the listing to ask questions or arrange a viewing. Nothing is binding until you sign the lease." },
   { group: "Students", q: "How do I report a repair?", a: "Open your tenancy page and choose Report an issue. Your landlord is notified, and you can follow the status until it's fixed." },
-  { group: "Landlords", q: "How much does it cost to list a property?", a: "Listing is free. If tenants pay rent by card, Stripe's standard processing fee applies to those payments. Bank transfers you confirm yourself carry no Lodger fee." },
+  { group: "Landlords", q: "How much does it cost to list a property?", a: `Listing is free. When rent is paid through Lodger, Lodger keeps ${commissionPercent}% as its service fee and you receive the rest; you'll see this when you set your price. Payments a tenant makes to you directly and records as offline go straight to you.` },
   { group: "Landlords", q: "Do I need a lease template?", a: "Yes, you need one before you can accept a request. You can write your own or generate one from your listing's details, then edit it." },
   { group: "Landlords", q: "Can I choose my tenant?", a: "Always. You see each student's profile and message, can chat with them first, and accept only the request you want." },
   { group: "Landlords", q: "Can I edit a listing after publishing it?", a: "Yes, any time. Changes to the rent or rules apply to new leases; leases that are already signed keep the terms they were signed with." },
-  { group: "Payments", q: "How does rent payment work?", a: "Tenants can pay by card through Stripe, which sends the money to the landlord's bank account, or pay by bank transfer and record it in Lodger for the landlord to confirm." },
+  { group: "Payments", q: "How does rent payment work?", a: `Tenants can pay by card through Stripe, which pays the landlord out to their bank (less Lodger's ${commissionPercent}% service fee), or pay the landlord directly by bank transfer and record it in Lodger for the landlord to confirm. Students never pay an extra Lodger fee on top of the rent shown.` },
   { group: "Payments", q: "Is it safe to pay through Lodger?", a: "Card payments are processed by Stripe; Lodger never sees or stores card numbers. Never send money to anyone before you've signed a lease in Lodger." },
   { group: "Account", q: "How do I delete my account?", a: "Go to Settings and choose Delete account. You can't delete an account while a lease is still open, so finish or end your tenancies first." },
   { group: "Account", q: "I forgot my password. What do I do?", a: "Choose Forgot password on the sign-in page and we'll email you a link to set a new one." },

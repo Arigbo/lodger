@@ -69,5 +69,6 @@ export * from '@/firebase/non-blocking-updates';
 export * from '@/firebase/non-blocking-login';
 export * from '@/firebase/errors';
 export * from '@/firebase/error-emitter';
+export * from '@/firebase/user-profile';
 
 

@@ -20,6 +20,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { useUserContact } from '@/hooks/use-user-contacts';
+
 import { useToast } from '@/hooks/use-toast';
 import { sendNotification } from '@/lib/notifications';
 import { formatPrice } from '@/lib/utils';
@@ -37,6 +39,8 @@ export default function TransactionDetailPage() {
   const tenantRef = useMemoFirebase(() => (tx?.tenantId ? doc(firestore, 'users', tx.tenantId) : null), [firestore, tx?.tenantId]);
   const propertyRef = useMemoFirebase(() => (tx?.propertyId ? doc(firestore, 'properties', tx.propertyId) : null), [firestore, tx?.propertyId]);
   const { data: tenant } = useDoc<UserProfile>(tenantRef);
+  // The tenant's email is private; the server shares it with their landlord.
+  const { contact: tenantContact } = useUserContact(tx?.tenantId);
   const { data: property } = useDoc<Property>(propertyRef);
 
   const resolve = async (action: 'confirm' | 'deny') => {
@@ -148,9 +152,11 @@ export default function TransactionDetailPage() {
                   </Avatar>
                   <div className="min-w-0">
                     <p className="truncate font-medium">{tenant.name}</p>
-                    <a href={`mailto:${tenant.email}`} className="flex items-center gap-1 truncate text-xs text-muted-foreground hover:underline">
-                      <Mail aria-hidden className="h-3 w-3" /> {tenant.email}
-                    </a>
+                    {tenantContact?.email && (
+                      <a href={`mailto:${tenantContact.email}`} className="flex items-center gap-1 truncate text-xs text-muted-foreground hover:underline">
+                        <Mail aria-hidden className="h-3 w-3" /> {tenantContact.email}
+                      </a>
+                    )}
                   </div>
                 </div>
                 <Button asChild variant="outline" size="sm" className="w-full rounded-lg print:hidden">

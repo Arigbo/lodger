@@ -24,6 +24,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
+import { useUserContact } from '@/hooks/use-user-contacts';
+
 import { useToast } from '@/hooks/use-toast';
 import { authHeaders } from '@/lib/api-client';
 import { sendNotification } from '@/lib/notifications';
@@ -34,7 +36,8 @@ type PaymentDetails = { months: number; method: string; amount: number; transact
 
 export default function StudentLeasePage() {
   const { id } = useParams<{ id: string }>();
-  const { user: currentUser, isUserLoading } = useUser();
+  // The signed-in student's own profile includes their private legal name.
+  const { user: currentUser, profile: ownProfile, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
@@ -49,6 +52,8 @@ export default function StudentLeasePage() {
   const propertyRef = useMemoFirebase(() => (lease ? doc(firestore, 'properties', lease.propertyId) : null), [firestore, lease?.propertyId]);
   const { data: landlord } = useDoc<UserProfile>(landlordRef);
   const { data: tenant } = useDoc<UserProfile>(tenantRef);
+  // The landlord's email and legal name are private; shared with tenants once a request is approved.
+  const { contact: landlordContact } = useUserContact(lease?.landlordId);
   const { data: property } = useDoc<Property>(propertyRef);
 
   if (isUserLoading || isLeaseLoading) return <PageSkeleton variant="detail" />;
@@ -127,7 +132,7 @@ export default function StudentLeasePage() {
     if (!leaseRef) return;
     setIsSigning(true);
     try {
-      const signedName = tenant?.legalName || tenant?.name || 'Tenant';
+      const signedName = ownProfile?.legalName || tenant?.name || 'Tenant';
       const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
       let updatedLeaseText = lease.leaseText.replace(/Tenant:\s*Nill/g, `Tenant: ${signedName}`);
       updatedLeaseText = updatedLeaseText.replace(/(Tenant:[^\n]*\n\s*Date:\s*)Nill/g, `$1${dateStr}`);
@@ -181,7 +186,7 @@ export default function StudentLeasePage() {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <LeaseDocument lease={lease} property={property} landlord={landlord} tenant={tenant} />
+          <LeaseDocument lease={lease} property={property} landlord={landlord ? { ...landlord, ...landlordContact } : null} tenant={ownProfile ?? tenant} />
         </div>
 
         <aside className="space-y-6 print:hidden lg:sticky lg:top-20">
@@ -251,7 +256,7 @@ export default function StudentLeasePage() {
                   </Avatar>
                   <div className="min-w-0">
                     <p className="truncate font-medium">{landlord.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{landlord.email}</p>
+                    <p className="truncate text-xs text-muted-foreground">{landlordContact?.email || 'Message them below'}</p>
                   </div>
                 </div>
                 <Button asChild variant="outline" size="sm" className="w-full rounded-lg">
@@ -278,7 +283,7 @@ export default function StudentLeasePage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Sign this lease?</AlertDialogTitle>
             <AlertDialogDescription>
-              You&apos;re signing as {tenant?.legalName || tenant?.name || 'the tenant'}. Your electronic signature is legally binding.
+              You&apos;re signing as {ownProfile?.legalName || tenant?.name || 'the tenant'}. Your electronic signature is legally binding.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="flex items-start gap-3 rounded-xl border bg-muted/40 p-4">
@@ -316,7 +321,7 @@ export default function StudentLeasePage() {
           landlordId={lease.landlordId}
           propertyId={lease.propertyId}
           currency={property.currency}
-          destinationAccountId={landlord?.stripeAccountId}
+          acceptsCardPayments={!!landlord?.acceptsCardPayments}
           metadata={{ type: 'Lease Activation', leaseId: lease.id }}
         />
       )}

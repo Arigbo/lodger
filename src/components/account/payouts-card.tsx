@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { apiPost } from "@/lib/api-client";
 import { getErrorMessage } from "@/lib/errors";
-import type { UserProfile } from "@/types";
+import type { OwnUserProfile } from "@/types";
 
 type Status = "incomplete" | "pending" | "active";
 type StatusResult = { status: Status | "error"; message: string };
 
 /** Stripe Connect onboarding and status for landlords. */
-export function PayoutsCard({ profile }: { profile: UserProfile }) {
+export function PayoutsCard({ profile }: { profile: OwnUserProfile }) {
   const { toast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();

@@ -2,7 +2,10 @@ import { format } from "date-fns";
 import { CheckCircle2, Circle } from "lucide-react";
 import { JourneyStepper } from "@/components/dashboard";
 import { cn, formatPrice } from "@/lib/utils";
-import type { LeaseAgreement, Property, UserProfile } from "@/types";
+import type { LeaseAgreement, Property, UserContactDetails, UserProfile } from "@/types";
+
+/** A party to the lease, with whatever private details the viewer may see. */
+type Party = (UserProfile & Partial<UserContactDetails>) | null;
 
 const fmt = (iso?: string) => (iso ? format(new Date(iso), "d MMMM yyyy") : "—");
 
@@ -22,8 +25,8 @@ export function LeaseProgress({ lease, className }: { lease: LeaseAgreement; cla
 type LeaseDocumentProps = {
   lease: LeaseAgreement;
   property: Property | null;
-  landlord: UserProfile | null;
-  tenant: UserProfile | null;
+  landlord: Party;
+  tenant: Party;
 };
 
 /** The agreement rendered as a printable document. */

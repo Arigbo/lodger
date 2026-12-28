@@ -13,11 +13,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
-import { initiateEmailSignIn, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { initiateEmailSignIn, errorEmitter, FirestorePermissionError, createOwnProfile } from '@/firebase';
 import { useAuth, useFirestore } from '@/firebase/provider';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
 import type { UserProfile } from '@/types';
 import { getErrorMessage, getErrorCode } from "@/lib/errors";
@@ -58,8 +58,9 @@ function LoginForm({ userType }: { userType: 'student' | 'landlord' }) {
                     // Ensure the ID matches the authenticated user's ID
                     userData.id = userId;
 
-                    // Non-blocking write with error handling
-                    setDoc(userDocRef, userData)
+                    // Non-blocking write with error handling. Public fields go to
+                    // users/{uid}; the email to the owner-only private details.
+                    createOwnProfile(firestore, userId, userData)
                         .catch(() => {
                             const permissionError = new FirestorePermissionError({
                                 path: userDocRef.path,

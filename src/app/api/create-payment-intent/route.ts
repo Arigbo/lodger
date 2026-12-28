@@ -3,6 +3,7 @@ import type Stripe from 'stripe';
 import { ApiError, readJson, requireUser, withApiHandler } from '@/lib/server/api';
 import { getStripe } from '@/lib/server/stripe';
 import { getAdminDb } from '@/firebase/admin';
+import { getPrivateDetailsFor } from '@/lib/server/users';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,8 +39,7 @@ export const POST = withApiHandler(async (request: Request) => {
     }
   }
 
-  const landlord = await db.collection('users').doc(landlordId).get();
-  const destination: string | undefined = landlord.data()?.stripeAccountId;
+  const destination = (await getPrivateDetailsFor(landlordId))?.stripeAccountId;
 
   // Stripe metadata values must be strings.
   const cleanMetadata = Object.fromEntries(

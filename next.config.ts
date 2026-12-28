@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
       { source: '/landlord/property/:path*', destination: '/landlord/properties/:path*', permanent: true },
     ];
   },
+  logging: {
+    fetches: {
+      fullUrl: true,
+    },
+  },
 };
 
 export default nextConfig;

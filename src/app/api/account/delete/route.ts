@@ -1,54 +1,83 @@
 import { NextResponse } from 'next/server';
 import type { Query } from 'firebase-admin/firestore';
+import { ApiError, requireProfile, requireUser, withApiHandler } from '@/lib/server/api';
 import { getAdminAuth, getAdminDb } from '@/firebase/admin';
-import { ApiError, requireUser, withApiHandler } from '@/lib/server/api';
 
 export const dynamic = 'force-dynamic';
 
-const OPEN_LEASE_STATUSES = ['pending', 'active', 'terminating'];
+/** Leases in these states still bind both parties, so the account must stay open. */
+const OPEN_LEASE_STATUSES = new Set(['active', 'pending', 'terminating']);
 
-async function deleteMatching(query: Query) {
+async function deleteAll(query: Query) {
   const snap = await query.get();
-  // Batches are capped at 500 writes.
-  for (let i = 0; i < snap.docs.length; i += 450) {
+  for (let i = 0; i < snap.docs.length; i += 400) {
     const batch = getAdminDb().batch();
-    snap.docs.slice(i, i + 450).forEach((d) => batch.delete(d.ref));
+    snap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
     await batch.commit();
   }
-  return snap.size;
 }
 
 /**
- * Permanently deletes the caller's account: their profile, listings, drafts,
- * rental requests and sign-in. Refused while a lease is still open, so no
- * tenant or landlord is left with a half-finished tenancy. Payment records
- * and closed leases are kept for the other party's history.
+ * Deletes the caller's account (the right to erasure in the privacy policy).
+ *
+ * - Refused while a lease is active, pending or ending.
+ * - Removes rental applications, notifications, listing drafts and listings. A listing with
+ *   lease history is hidden instead, so former tenants keep their records.
+ * - Deletes the private details (email, phone, legal name, payout account,
+ *   bookmarks) and replaces the public profile with a "Deleted user" stub:
+ *   past leases, payments and messages still point at this id, and payment
+ *   records are kept as the privacy policy says.
+ * - Finally deletes the Firebase Auth user, which signs the person out everywhere.
  */
 export const POST = withApiHandler(async (request: Request) => {
   const { uid } = await requireUser(request);
+  const { ref, privateRef, profile } = await requireProfile(uid);
   const db = getAdminDb();
+  const leases = db.collection('leaseAgreements');
 
   const [asTenant, asLandlord] = await Promise.all([
-    db.collection('leaseAgreements').where('tenantId', '==', uid).where('status', 'in', OPEN_LEASE_STATUSES).limit(1).get(),
-    db.collection('leaseAgreements').where('landlordId', '==', uid).where('status', 'in', OPEN_LEASE_STATUSES).limit(1).get(),
+    leases.where('tenantId', '==', uid).get(),
+    leases.where('landlordId', '==', uid).get(),
   ]);
-  if (!asTenant.empty || !asLandlord.empty) {
+  const open = [...asTenant.docs, ...asLandlord.docs].some((d) => OPEN_LEASE_STATUSES.has(d.get('status')));
+  if (open) {
     throw new ApiError(
       409,
-      'You still have an open lease. End or finish your tenancies before deleting your account.',
-      'account/open-lease',
+      'You have an active or pending lease. End it first, or email support to close your account.',
+      'open_lease',
     );
   }
 
-  await Promise.all([
-    deleteMatching(db.collection('properties').where('landlordId', '==', uid)),
-    deleteMatching(db.collection('propertyDrafts').where('landlordId', '==', uid)),
-    deleteMatching(db.collection('rentalApplications').where('tenantId', '==', uid)),
-    deleteMatching(db.collection('rentalApplications').where('landlordId', '==', uid)),
-    deleteMatching(db.collection('notifications').where('userId', '==', uid)),
-  ]);
-  await db.collection('users').doc(uid).delete();
-  await getAdminAuth().deleteUser(uid);
+  await deleteAll(db.collection('rentalApplications').where('tenantId', '==', uid));
+  await deleteAll(db.collection('rentalApplications').where('landlordId', '==', uid));
+  await deleteAll(db.collection('notifications').where('userId', '==', uid));
+  await deleteAll(db.collection('propertyDrafts').where('landlordId', '==', uid));
 
-  return NextResponse.json({ deleted: true });
+  const leasedPropertyIds = new Set(asLandlord.docs.map((d) => d.get('propertyId')).filter(Boolean));
+  const properties = await db.collection('properties').where('landlordId', '==', uid).get();
+  for (const p of properties.docs) {
+    if (leasedPropertyIds.has(p.id)) {
+      await p.ref.update({ status: 'occupied', archived: true });
+    } else {
+      await p.ref.delete();
+    }
+  }
+
+  await privateRef.delete();
+  await ref.set({
+    id: uid,
+    name: 'Deleted user',
+    profileImageUrl: '',
+    role: profile.role,
+    deleted: true,
+    deletedAt: new Date().toISOString(),
+  });
+
+  try {
+    await getAdminAuth().deleteUser(uid);
+  } catch (error) {
+    if ((error as { code?: string }).code !== 'auth/user-not-found') throw error;
+  }
+
+  return NextResponse.json({ success: true });
 });

@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
+import { useUserContacts } from '@/hooks/use-user-contacts';
 import { useAsyncResult } from '@/hooks/use-async-result';
 import { fetchDocsByIds } from '@/lib/firestore-batch';
 import { formatPrice } from '@/lib/utils';
@@ -41,6 +42,9 @@ export default function TenantsPage() {
       });
     }, { keepPrevious: true });
   const isLoading = arePropertiesLoading || areTenantsLoading;
+  // Tenants' email and phone are private; the server shares them with their landlord.
+  const tenantIds = React.useMemo(() => tenantsWithProperties.map(({ tenant }) => tenant.id), [tenantsWithProperties]);
+  const { contacts } = useUserContacts(tenantIds);
 
   const [search, setSearch] = React.useState('');
 
@@ -50,7 +54,7 @@ export default function TenantsPage() {
 
   const term = search.trim().toLowerCase();
   const visible = tenantsWithProperties.filter(
-    ({ tenant, property }) => !term || [tenant.name, tenant.email, property.title].some((v) => v?.toLowerCase().includes(term)),
+    ({ tenant, property }) => !term || [tenant.name, contacts[tenant.id]?.email, property.title].some((v) => v?.toLowerCase().includes(term)),
   );
 
   return (
@@ -112,19 +116,21 @@ export default function TenantsPage() {
                     </dd>
                     <dd className="shrink-0 text-muted-foreground">{formatPrice(property.price, property.currency)}/mo</dd>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Mail aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    <dt className="sr-only">Email</dt>
-                    <dd className="truncate">
-                      <a href={`mailto:${tenant.email}`} className="hover:underline">{tenant.email}</a>
-                    </dd>
-                  </div>
-                  {tenant.phone && (
+                  {contacts[tenant.id]?.email && (
+                    <div className="flex items-center gap-2">
+                      <Mail aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <dt className="sr-only">Email</dt>
+                      <dd className="truncate">
+                        <a href={`mailto:${contacts[tenant.id].email}`} className="hover:underline">{contacts[tenant.id].email}</a>
+                      </dd>
+                    </div>
+                  )}
+                  {contacts[tenant.id]?.phone && (
                     <div className="flex items-center gap-2">
                       <Phone aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
                       <dt className="sr-only">Phone</dt>
                       <dd>
-                        <a href={`tel:${tenant.phone}`} className="hover:underline">{tenant.phone}</a>
+                        <a href={`tel:${contacts[tenant.id].phone}`} className="hover:underline">{contacts[tenant.id].phone}</a>
                       </dd>
                     </div>
                   )}

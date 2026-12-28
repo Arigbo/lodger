@@ -35,6 +35,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useCollection, useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
+import { useUserContact } from '@/hooks/use-user-contacts';
+
 import { useToast } from '@/hooks/use-toast';
 import { sendNotification } from '@/lib/notifications';
 import { formatPrice } from '@/lib/utils';
@@ -68,6 +70,8 @@ export default function TenancyDetailPage() {
     [firestore, property?.landlordId],
   );
   const { data: landlord } = useDoc<UserProfile>(landlordRef);
+  // The landlord's email is private; the server shares it with their tenants.
+  const { contact: landlordContact } = useUserContact(property?.landlordId);
 
   const mine = (name: string) =>
     user && id ? query(collection(firestore, name), where('tenantId', '==', user.uid), where('propertyId', '==', id)) : null;
@@ -368,9 +372,11 @@ export default function TenancyDetailPage() {
                   </Avatar>
                   <div className="min-w-0">
                     <p className="truncate font-medium">{landlord.name}</p>
-                    <a href={`mailto:${landlord.email}`} className="flex items-center gap-1 truncate text-xs text-muted-foreground hover:underline">
-                      <Mail aria-hidden className="h-3 w-3" /> {landlord.email}
-                    </a>
+                    {landlordContact?.email && (
+                      <a href={`mailto:${landlordContact.email}`} className="flex items-center gap-1 truncate text-xs text-muted-foreground hover:underline">
+                        <Mail aria-hidden className="h-3 w-3" /> {landlordContact.email}
+                      </a>
+                    )}
                   </div>
                 </div>
                 <Button asChild variant="outline" size="sm" className="w-full rounded-lg">
@@ -449,7 +455,7 @@ export default function TenancyDetailPage() {
         landlordId={property.landlordId}
         propertyId={property.id}
         currency={property.currency}
-        destinationAccountId={landlord?.stripeAccountId}
+        acceptsCardPayments={!!landlord?.acceptsCardPayments}
         metadata={{ type: lease.status === 'pending' ? 'Lease Activation' : 'Rent', leaseId: lease.id }}
       />
     </div>

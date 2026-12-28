@@ -40,9 +40,8 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useAuth, useFirestore } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
-import { initiateEmailSignUp } from "@/firebase";
+import { initiateEmailSignUp, createOwnProfile } from "@/firebase";
 import { countries } from "@/data/countries";
-import { doc, setDoc } from "firebase/firestore";
 import { SchoolCombobox } from "@/components/shared/school-combobox";
 import { sendNotification } from "@/lib/notifications";
 import { getErrorMessage, getErrorCode } from "@/lib/errors";
@@ -349,7 +348,9 @@ export default function SignupPage() {
         createdAt: new Date().toISOString(),
       };
 
-      await setDoc(doc(firestore, "users", uid), userData);
+      // Public fields go to users/{uid}; email, phone and legal name to the
+      // owner-only users/{uid}/private/details.
+      await createOwnProfile(firestore, uid, userData);
 
       await sendNotification({
         toUserId: uid,

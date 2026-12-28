@@ -2,18 +2,17 @@
 
 import { useRef, useState } from "react";
 import { Camera, CheckCircle2, Loader2 } from "lucide-react";
-import { doc, updateDoc } from "firebase/firestore";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { useFirestore } from "@/firebase";
+import { saveOwnProfile, useFirestore } from "@/firebase";
 import { uploadProfileImage } from "@/firebase/storage";
 import { useToast } from "@/hooks/use-toast";
 import { describeUploadError } from "@/lib/errors";
-import type { UserProfile } from "@/types";
+import type { OwnUserProfile } from "@/types";
 
 /** Fields that make a profile trustworthy to the other side of a rental. */
-function profileChecklist(profile: UserProfile) {
+function profileChecklist(profile: OwnUserProfile) {
   const items = [
     { label: "Profile photo", done: !!profile.profileImageUrl },
     { label: "Phone number", done: !!profile.phone },
@@ -25,7 +24,7 @@ function profileChecklist(profile: UserProfile) {
   return items;
 }
 
-export function ProfileCard({ profile }: { profile: UserProfile }) {
+export function ProfileCard({ profile }: { profile: OwnUserProfile }) {
   const firestore = useFirestore();
   const { toast } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -43,7 +42,7 @@ export function ProfileCard({ profile }: { profile: UserProfile }) {
     setUploading(true);
     try {
       const url = await uploadProfileImage(null, profile.id, file);
-      await updateDoc(doc(firestore, "users", profile.id), { profileImageUrl: url });
+      await saveOwnProfile(firestore, profile.id, { profileImageUrl: url });
       toast({ title: "Photo updated" });
     } catch (error) {
       console.error("Profile photo upload failed:", error);

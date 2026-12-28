@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useUserContacts } from '@/hooks/use-user-contacts';
 import LeaseGenerationDialog from '@/components/leases/lease-generation-dialog';
 import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { collection, doc, query, where, addDoc, updateDoc, getDoc } from 'firebase/firestore';
@@ -101,6 +102,10 @@ export default function RentalRequestsPage() {
   );
 
   const isLoading = isUserLoading || areRequestsLoading || isAggregating;
+  // Applicants' email, phone and legal name are private; the server shares
+  // them with the landlord they applied to (used in the generated lease).
+  const applicantIds = React.useMemo(() => aggregatedRequests.map((r) => r.applicant?.id), [aggregatedRequests]);
+  const { contacts } = useUserContacts(applicantIds);
 
   const [tab, setTab] = useState<'pending' | 'approved' | 'declined'>('pending');
   // Optional ?property= filter, used when arriving from a property page.
@@ -446,7 +451,7 @@ export default function RentalRequestsPage() {
           onClose={() => setDialogOpen(false)}
           onLeaseSigned={handleLeaseSigned}
           landlord={landlordProfile}
-          tenant={selectedRequest.applicant}
+          tenant={{ ...selectedRequest.applicant, ...contacts[selectedRequest.applicant.id] }}
           property={selectedRequest.property}
           templateText={selectedRequest.property.leaseTemplate}
         />

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { generateLeaseText, LeaseData } from '@/lib/lease';
-import type { UserProfile, Property } from '@/types';
+import type { UserWithContact, Property } from '@/types';
 
 describe('generateLeaseText', () => {
-    const landlord: Partial<UserProfile> = {
+    const landlord: Partial<UserWithContact> = {
         name: 'John Landlord',
         legalName: 'John A. Landlord',
     };
 
-    const tenant: Partial<UserProfile> = {
+    const tenant: Partial<UserWithContact> = {
         name: 'Jane Student',
     };
 
@@ -29,8 +29,8 @@ describe('generateLeaseText', () => {
     };
 
     const data: LeaseData = {
-        landlord: landlord as UserProfile,
-        tenant: tenant as UserProfile,
+        landlord: landlord as UserWithContact,
+        tenant: tenant as UserWithContact,
         property: property as Property,
     };
 
@@ -45,7 +45,7 @@ describe('generateLeaseText', () => {
     });
 
     it('uses fallbacks for missing legal name', () => {
-        const dataNoLegal = { ...data, landlord: { ...landlord, legalName: undefined } as UserProfile };
+        const dataNoLegal = { ...data, landlord: { ...landlord, legalName: undefined } as UserWithContact };
         const template = 'Landlord: {{LANDLORD_NAME}}';
         const result = generateLeaseText(template, dataNoLegal);
         expect(result).toContain('John Landlord');

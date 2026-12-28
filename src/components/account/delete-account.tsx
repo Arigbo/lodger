@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { getAuth, signOut } from "firebase/auth";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -17,39 +15,24 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useToast } from "@/hooks/use-toast";
-import { apiPost } from "@/lib/api-client";
-import { getErrorMessage } from "@/lib/errors";
+import { useDeleteAccount } from "@/hooks/use-delete-account";
 import type { UserRole } from "@/types";
 
 const CONFIRM_WORD = "DELETE";
 
 export function DeleteAccount({ role }: { role: UserRole }) {
-  const router = useRouter();
-  const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
-  const [deleting, setDeleting] = useState(false);
-
-  const remove = async () => {
-    setDeleting(true);
-    try {
-      await apiPost("/api/account/delete", {});
-      await signOut(getAuth()).catch(() => undefined);
-      toast({ title: "Your account has been deleted" });
-      router.replace("/");
-    } catch (error) {
-      toast({ variant: "destructive", title: "Account not deleted", description: getErrorMessage(error) });
-      setDeleting(false);
-    }
-  };
+  // Server-side deletion (shared with the rest of the app): removes private details, keeps lease history intact.
+  const { deleteAccount, isDeleting: deleting } = useDeleteAccount();
+  const remove = () => void deleteAccount();
 
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        This permanently removes your profile
-        {role === "landlord" ? ", listings and drafts" : ", saved homes and rental requests"} and signs you out. Payment records stay
-        with the other party. You can&apos;t delete your account while a lease is still open.
+        This permanently removes your personal details{role === "landlord" ? ", listings and drafts" : ", saved homes and rental requests"}{" "}
+        and signs you out. Past leases and payment records are kept for the other party, under the name &ldquo;Deleted user&rdquo;. You
+        can&apos;t delete your account while a lease is still open.
       </p>
       <AlertDialog
         open={open}

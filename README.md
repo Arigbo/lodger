@@ -63,7 +63,8 @@ src/
 ### Key conventions
 
 - **Public vs. app routes.** Anything that should rank in search lives under `(marketing)` and renders on the server. The canonical listing URL is `/properties/[id]`. Dashboard copies (`/student/properties/[id]`) point their canonical URL there and are `noindex`.
-- **Auth state.** `useUser()` returns `{ user, profile, role, isUserLoading }`. The profile is a single live Firestore listener, so don't subscribe to `users/{uid}` again in components.
+- **Auth state.** `useUser()` returns `{ user, profile, role, isUserLoading }`. The profile merges the user's public profile and private details from live Firestore listeners, so don't subscribe to `users/{uid}` again in components.
+- **Public vs. private user data.** `users/{uid}` is the public profile: any signed-in user can read it, so it holds only what is shown to others (name, photo, role, school, bio, social links). Email, phone, legal name, Stripe payout fields, the `banned` flag and bookmarks live in `users/{uid}/private/details`, readable only by the owner, admins and the server. The field lists are in `src/lib/user-fields.ts` and `firestore.rules`. Save the signed-in user's edits with `saveOwnProfile()`, which writes each field to the right document. To show another user's email or phone, use `useUserContacts()`: it calls `/api/users/contacts`, which shares them only between a landlord and a student linked by a rental application (see `src/lib/contacts.ts`).
 - **API routes** use `withApiHandler`, `requireUser` and `requireProfile` from `src/lib/server/api.ts`. Clients call them with `apiPost()` or `authHeaders()` from `src/lib/api-client.ts`. Never trust user IDs sent in the request body.
 - **Config over constants.** Brand, URLs and menus live in `src/config`. Change them there, not in components.
 
@@ -87,6 +88,8 @@ Lodger runs without Firebase's paid Blaze plan:
 | Card payments | Stripe has no monthly fee; it takes a cut of each payment. Bank-transfer payments work without Stripe. |
 
 If you upgrade to Blaze later, `apphosting.yaml` already maps the secrets for Firebase App Hosting (`scripts/setup-firebase-secrets.ps1` creates them).
+
+`npm run migrate:private-fields` moves private fields off existing public profiles (dry run by default; add `-- --write` to apply, and `-- --project <id>` for a real project). See the header of `scripts/migrate-private-user-fields.mjs`.
 
 ### Admins
 

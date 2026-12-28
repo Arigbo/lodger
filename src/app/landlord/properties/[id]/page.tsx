@@ -339,7 +339,7 @@ export default function LandlordPropertyDetailPage() {
                 </Avatar>
                 <div className="min-w-0">
                   <p className="truncate font-medium">{tenant.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">{tenant.school || tenant.email}</p>
+                  <p className="truncate text-xs text-muted-foreground">{tenant.school}</p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2">

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { JsonLd } from "@/components/shared/json-ld";
-import { faqs } from "@/components/marketing/content";
+import { commissionPercent, faqs } from "@/components/marketing/content";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { FaqList } from "@/components/marketing/faq-list";
 import { FeatureGrid } from "@/components/marketing/feature-grid";
@@ -92,7 +92,7 @@ export default async function HomePage() {
         eyebrow="For landlords"
         title="Fill your rooms with student tenants"
         body="List for free, choose your tenant, sign the lease online and collect rent, all from one dashboard."
-        points={["No listing fee", "Leases signed online by both sides", "Card rent paid straight to your bank", "Requests, tenants and repairs in one place"]}
+        points={["No listing fee", `A clear ${commissionPercent}% service fee on rent paid through Lodger`, "Leases signed online by both sides", "Requests, tenants and repairs in one place"]}
         primary={{ href: "/landlords", label: "How it works for landlords" }}
         secondary={{ href: "/auth/signup?type=landlord", label: "Start listing" }}
       />

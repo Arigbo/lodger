@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { Loader2 } from "lucide-react";
-import { doc, updateDoc } from "firebase/firestore";
 import { SchoolCombobox } from "@/components/shared/school-combobox";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
@@ -13,10 +12,10 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { countries } from "@/data/countries";
-import { useFirestore } from "@/firebase";
+import { saveOwnProfile, useFirestore } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { getCurrencyByCountry } from "@/lib/currencies";
-import type { UserProfile } from "@/types";
+import type { OwnUserProfile } from "@/types";
 
 const CURRENCIES = [
   ["NGN", "Nigerian naira"],
@@ -40,7 +39,7 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
-const toValues = (p: UserProfile): Values => ({
+const toValues = (p: OwnUserProfile): Values => ({
   name: p.name ?? "",
   legalName: p.legalName ?? "",
   phone: p.phone ?? "",
@@ -52,7 +51,7 @@ const toValues = (p: UserProfile): Values => ({
 });
 
 /** Personal details. Keyed by profile ID by the parent, so it resets per user. */
-export function ProfileForm({ profile }: { profile: UserProfile }) {
+export function ProfileForm({ profile }: { profile: OwnUserProfile }) {
   const firestore = useFirestore();
   const { toast } = useToast();
   const form = useForm<Values>({ resolver: zodResolver(schema), values: toValues(profile), resetOptions: { keepDirtyValues: true } });
@@ -62,7 +61,7 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
 
   const onSubmit = async (values: Values) => {
     try {
-      const update: Partial<UserProfile> = {
+      const update: Partial<OwnUserProfile> = {
         name: values.name,
         legalName: values.legalName || "",
         phone: values.phone,
@@ -71,7 +70,8 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
         currency: values.currency || "USD",
         ...(isStudent ? { school: values.school } : { bio: values.bio }),
       };
-      await updateDoc(doc(firestore, "users", profile.id), update);
+      // Phone and legal name go to the private details; the rest to the public profile.
+      await saveOwnProfile(firestore, profile.id, update);
       form.reset(values);
       toast({ title: "Profile saved" });
     } catch (error) {

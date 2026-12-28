@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from '@/components/ui/button';
-import type { UserProfile, Property } from '@/types';
+import type { UserProfile, UserContactDetails, Property } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Signature, Send, FileText, ShieldCheck } from 'lucide-react';
 import { generateLeaseText } from '@/lib/lease';
@@ -18,8 +18,10 @@ interface LeaseGenerationDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onLeaseSigned: (finalText: string) => void;
-  landlord: UserProfile;
-  tenant: UserProfile;
+  /** The signed-in landlord's own profile (includes their private legal name). */
+  landlord: UserProfile & { legalName?: string };
+  /** The applicant, with any contact details the landlord may see. */
+  tenant: UserProfile & Partial<UserContactDetails>;
   property: Property;
   templateText: string;
 }

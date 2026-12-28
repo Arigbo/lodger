@@ -4,9 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Building2, GraduationCap, Heart, MapPin } from "lucide-react";
-import { arrayRemove, arrayUnion, doc, updateDoc } from "firebase/firestore";
 import { optimizedImageProps } from "@/config/images";
-import { useFirestore, useUser } from "@/firebase";
+import { setPropertyBookmarked, useFirestore, useUser } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { cn, formatPrice } from "@/lib/utils";
 import type { Property } from "@/types";
@@ -50,9 +49,8 @@ export default function PropertyCard({ property, as = "link", className, priorit
       return;
     }
     try {
-      await updateDoc(doc(firestore, "users", user.uid), {
-        bookmarkedPropertyIds: saved ? arrayRemove(property.id) : arrayUnion(property.id),
-      });
+      if (!profile) return;
+      await setPropertyBookmarked(firestore, profile, property.id, !saved);
       toast({ title: saved ? "Removed from saved homes" : "Saved to your shortlist" });
     } catch (error) {
       console.error("Saving home failed:", error);

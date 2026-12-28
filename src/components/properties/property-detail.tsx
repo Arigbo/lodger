@@ -21,8 +21,6 @@ import {
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import {
-  arrayRemove,
-  arrayUnion,
   collection,
   doc,
   limit,
@@ -43,6 +41,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  setPropertyBookmarked,
   useCollection,
   useDoc,
   useFirestore,
@@ -268,11 +267,8 @@ function PropertyView({
     if (!isStudent)
       return toast({ title: "Saving homes is for student accounts" });
     try {
-      await updateDoc(doc(firestore, "users", user.uid), {
-        bookmarkedPropertyIds: saved
-          ? arrayRemove(property.id)
-          : arrayUnion(property.id),
-      });
+      if (!profile) return;
+      await setPropertyBookmarked(firestore, profile, property.id, !saved);
       toast({
         title: saved ? "Removed from saved homes" : "Saved",
         description: saved ? undefined : "Find it any time under Saved homes.",

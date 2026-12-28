@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
-import { getAdminDb } from '@/firebase/admin';
+import { recordStripePayment } from '@/lib/server/payments';
 import { getStripe } from '@/lib/server/stripe';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   try {
     switch (event.type) {
       case 'payment_intent.succeeded':
-        await recordPayment(event.data.object as Stripe.PaymentIntent);
+        await recordStripePayment(event.data.object as Stripe.PaymentIntent);
         break;
       case 'payment_intent.payment_failed': {
         const intent = event.data.object as Stripe.PaymentIntent;
@@ -40,28 +40,4 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({ received: true });
-}
-
-/** Records a transaction once per PaymentIntent (webhooks can be redelivered). */
-async function recordPayment(intent: Stripe.PaymentIntent) {
-  const { landlordId, tenantId, propertyId, type, months, currency } = intent.metadata;
-  const ref = getAdminDb().collection('transactions').doc(`stripe_${intent.id}`);
-
-  await getAdminDb().runTransaction(async (tx) => {
-    if ((await tx.get(ref)).exists) return;
-    tx.set(ref, {
-      landlordId: landlordId ?? null,
-      tenantId: tenantId ?? null,
-      propertyId: propertyId ?? null,
-      amount: intent.amount / 100,
-      currency: currency || intent.currency,
-      months: parseInt(months ?? '1', 10) || 1,
-      date: new Date().toISOString(),
-      type: type || 'Rent',
-      paymentMethod: 'Stripe',
-      paymentIntentId: intent.id,
-      status: 'Completed',
-      webhookReceived: true,
-    });
-  });
 }

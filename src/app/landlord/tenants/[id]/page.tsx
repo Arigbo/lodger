@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import React from "react";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
+import { useUserContact } from '@/hooks/use-user-contacts';
 import { doc, collection, query, where } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -40,6 +41,8 @@ export default function TenantDetailPage() {
 
     const tenantRef = useMemoFirebase(() => id ? doc(firestore, 'users', id) : null, [firestore, id]);
     const { data: tenant, isLoading: isTenantLoading } = useDoc<User>(tenantRef);
+    // Email and phone are private; the server shares them with the tenant's landlord.
+    const { contact } = useUserContact(id);
 
     const leaseQuery = useMemoFirebase(() => {
         if (!id || !currentUser) return null;
@@ -335,14 +338,16 @@ export default function TenantDetailPage() {
                             </div>
                         </div>
                         <ul className="space-y-2 text-sm">
-                            <li className="flex items-center gap-2">
-                                <Mail aria-hidden className="h-4 w-4 text-muted-foreground" />
-                                <a href={`mailto:${tenant.email}`} className="truncate hover:underline">{tenant.email}</a>
-                            </li>
-                            {tenant.phone && (
+                            {contact?.email && (
+                                <li className="flex items-center gap-2">
+                                    <Mail aria-hidden className="h-4 w-4 text-muted-foreground" />
+                                    <a href={`mailto:${contact.email}`} className="truncate hover:underline">{contact.email}</a>
+                                </li>
+                            )}
+                            {contact?.phone && (
                                 <li className="flex items-center gap-2">
                                     <Phone aria-hidden className="h-4 w-4 text-muted-foreground" />
-                                    <a href={`tel:${tenant.phone}`} className="hover:underline">{tenant.phone}</a>
+                                    <a href={`tel:${contact.phone}`} className="hover:underline">{contact.phone}</a>
                                 </li>
                             )}
                         </ul>

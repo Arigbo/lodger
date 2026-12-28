@@ -5,7 +5,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a user of the Urban Nest platform, either a landlord or a student.",
+      "description": "Represents a user of the Urban Nest platform, either a landlord or a student. This public profile is readable by any signed-in user; email, phone, legal name, payout and moderation fields live in UserPrivateDetails.",
       "properties": {
         "id": {
           "type": "string",
@@ -19,19 +19,10 @@
           "type": "string",
           "description": "The full name of the user."
         },
-        "email": {
-          "type": "string",
-          "description": "The email address of the user.",
-          "format": "email"
-        },
         "profileImageUrl": {
           "type": "string",
           "description": "URL of the user's profile picture.",
           "format": "uri"
-        },
-        "phone": {
-          "type": "string",
-          "description": "The phone number of the user."
         },
         "country": {
           "type": "string"
@@ -57,9 +48,48 @@
         "id",
         "role",
         "name",
-        "email",
         "profileImageUrl"
       ]
+    },
+    "UserPrivateDetails": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserPrivateDetails",
+      "type": "object",
+      "description": "A user's private details. Readable only by the owner, admins and the server; other users get email, phone and legal name through /api/users/contacts when a rental application links them.",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The phone number of the user."
+        },
+        "legalName": {
+          "type": "string",
+          "description": "Full legal name, used in lease agreements."
+        },
+        "stripeAccountId": {
+          "type": "string",
+          "description": "Stripe Connect account for landlord payouts. Written only by the server."
+        },
+        "stripeDetailsSubmitted": {
+          "type": "boolean",
+          "description": "Whether Stripe onboarding is complete. Written only by the server."
+        },
+        "banned": {
+          "type": "boolean",
+          "description": "Moderation flag. Written only by admins."
+        },
+        "bookmarkedPropertyIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Saved properties."
+        }
+      }
     },
     "Property": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -370,7 +400,23 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user profiles. Path-based ownership for user data.",
+          "description": "Public user profiles, readable by any signed-in user. Must not hold private fields.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/private/details",
+        "definition": {
+          "entityName": "UserPrivateDetails",
+          "schema": {
+            "$ref": "#/backend/entities/UserPrivateDetails"
+          },
+          "description": "Owner-only private details: email, phone, legal name, Stripe payout fields, moderation flag and bookmarks.",
           "params": [
             {
               "name": "userId",
