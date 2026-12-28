@@ -25,7 +25,6 @@ import {
   doc,
   limit,
   query,
-  updateDoc,
   where,
 } from "firebase/firestore";
 import { EmptyState } from "@/components/dashboard";
