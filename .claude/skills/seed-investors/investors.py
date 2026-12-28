@@ -115,13 +115,33 @@ def parse_date(text, what):
     raise InvError("%s wants YYYY-MM-DD or YYYY-MM, not %r" % (what, text))
 
 
+def _currency_symbol():
+    """Symbol for printed money: the model's currency if seed/ has one (patched
+    for Lodger: upstream always printed "$", which showed naira as dollars)."""
+    syms = {"USD": "$", "NGN": "\u20a6", "GBP": "\u00a3", "EUR": "\u20ac"}
+    d = os.environ.get("SEED_DIR") or "seed"
+    for f, key in (("model.json", "summary"), ("market.json", None)):
+        try:
+            with open(os.path.join(d, f)) as fh:
+                j = json.load(fh)
+            cur = (j.get(key) or {}).get("currency") if key else j.get("currency")
+            if cur:
+                return syms.get(str(cur).upper(), str(cur).upper() + " ")
+        except (OSError, ValueError, AttributeError):
+            pass
+    return "$"
+
+
+SYM = _currency_symbol()
+
+
 def money(text, what="an amount"):
     """$250K, 1M, 1.5m, 1,500,000 -> int dollars."""
     if isinstance(text, bool):
         raise InvError("%s is not an amount: %r" % (what, text))
     if isinstance(text, (int, float)):
         return int(round(text))
-    t = str(text).strip().lower().replace(",", "").replace("$", "").replace(" ", "")
+    t = str(text).strip().lower().replace(",", "").replace("$", "").replace("\u20a6", "").replace(" ", "")
     m = re.match(r"^(\d+(?:\.\d+)?)([km]?|mm|bn?)$", t)
     if not m:
         raise InvError("%s is not an amount like $250K or 1.5M: %r" % (what, text))
@@ -144,15 +164,15 @@ def short_money(n):
         return "?"
     if n >= 10 ** 6:
         s = "%.2f" % (n / 1e6)
-        return "$" + s.rstrip("0").rstrip(".") + "M"
+        return SYM + s.rstrip("0").rstrip(".") + "M"
     if n >= 1000:
         s = "%.1f" % (n / 1e3)
-        return "$" + s.rstrip("0").rstrip(".") + "K"
-    return "$%d" % n
+        return SYM + s.rstrip("0").rstrip(".") + "K"
+    return SYM + "%d" % n
 
 
 def full_money(n):
-    return "$" + "{:,}".format(int(n)) if n is not None else "?"
+    return SYM + "{:,}".format(int(n)) if n is not None else "?"
 
 
 def split_list(v):
