@@ -9,7 +9,7 @@ export const siteConfig = {
   shortName: 'Lodger',
   tagline: 'Student living, simplified',
   description:
-    'Lodger helps university students find, compare and rent homes near campus — and gives landlords one place to list properties, sign leases and collect rent.',
+    'Lodger helps university students find and rent homes near campus, sign leases online and pay rent in one place, and gives landlords one dashboard to list, let and get paid.',
   url: rawUrl.replace(/\/$/, ''),
   locale: 'en_NG',
   keywords: [
@@ -24,6 +24,8 @@ export const siteConfig = {
   ],
   blogUrl: 'https://lodger-blog.vercel.app/',
   supportEmail: 'support@lodger.com',
+  supportWhatsApp: 'https://wa.me/2348109432202',
+  supportPhone: '08109432202',
   /**
    * Who runs Lodger, as named in the privacy policy and terms. Replace with the
    * CAC-registered company name, RC number and registered address once they exist.

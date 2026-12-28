@@ -11,7 +11,7 @@ export default function Footer() {
           <div className="lg:col-span-4">
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              {siteConfig.tagline}. Homes near campus, transparent leases and secure rent payments.
+              {siteConfig.tagline}. Homes near campus, leases signed online and rent in one place.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">

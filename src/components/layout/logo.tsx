@@ -1,12 +1,13 @@
 import { cn } from "@/lib/utils";
 
-/** The Lodger mark, inlined so it renders instantly and stays crisp. */
+/** The Lodger mark (vector trace of public/favicon.ico), inlined so it renders instantly and stays crisp. */
+export const LOGO_PATH = "M0.6 0H20.4a0.6 0.6 0 0 1 0.6 0.6V30.4a0.6 0.6 0 0 1-0.6 0.6H0.6a0.6 0.6 0 0 1-0.6-0.6V0.6a0.6 0.6 0 0 1 0.6-0.6ZM4 5H17V8L10 17L4 12.5ZM16 14H17V20L16 22H15L14 20V17ZM4 17.5L16.5 26H4Z";
+export const LOGO_COLOR = "#ABB237";
+
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 28 28" fill="none" aria-hidden className={cn("h-7 w-7", className)}>
-      <rect width="28" height="28" rx="6" className="fill-primary" />
-      <path d="M7 6H15.5L20 10.5V13.5L14.5 19L7 13V6Z" fill="white" />
-      <path d="M12.5 24L7.5 18.5L13 13L18.5 17.5L22 14.5V22H12.5Z" fill="white" />
+    <svg viewBox="0 0 21 31" aria-hidden className={cn("h-7 w-auto shrink-0", className)}>
+      <path fill={LOGO_COLOR} fillRule="evenodd" d={LOGO_PATH} />
     </svg>
   );
 }
