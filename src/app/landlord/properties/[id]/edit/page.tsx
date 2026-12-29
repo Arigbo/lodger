@@ -50,6 +50,7 @@ import Loading from "@/app/loading";
 import { editFormSchema, EditFormValues } from "@/app/landlord/properties/[id]/edit/edit-schemas";
 import { DEFAULT_EDIT_VALUES } from "@/app/landlord/properties/[id]/edit/edit-constants";
 import { convertPrice, parseRules } from "@/app/landlord/properties/[id]/edit/edit-utils";
+import { rentPeriodOf } from "@/lib/rent";
 
 import { IdentitySection } from "@/app/landlord/properties/[id]/edit/sections/IdentitySection";
 import { GeographySection } from "@/app/landlord/properties/[id]/edit/sections/GeographySection";
@@ -95,6 +96,7 @@ export default function EditPropertyPage() {
         description: property.description || "",
         price: property.price || 0,
         currency: property.currency || "USD",
+        rentPeriod: rentPeriodOf(property),
         type: property.type,
         address: property.location?.address || "",
         country: property.location?.country || "",
@@ -253,6 +255,7 @@ export default function EditPropertyPage() {
         description: values.description,
         price: values.price,
         currency: values.currency,
+        rentPeriod: values.rentPeriod,
         type: values.type,
         location: {
           address: values.address,
@@ -283,7 +286,8 @@ export default function EditPropertyPage() {
 
       const termsChanged =
         values.price !== property.price ||
-        values.currency !== property.currency;
+        values.currency !== property.currency ||
+        values.rentPeriod !== rentPeriodOf(property);
 
       await updateDoc(propertyRef, updatedData);
 

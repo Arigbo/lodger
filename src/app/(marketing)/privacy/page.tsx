@@ -43,10 +43,17 @@ export default function PrivacyPolicyPage() {
           reviews, and messages you send to other users.
         </li>
         <li>
-          <strong>Payments:</strong> amounts, dates and status of rent payments. Card details are entered directly
-          with our payment provider, Stripe; we never see or store your full card number. Landlords who receive
-          payouts give Stripe the identity and bank details it requires; we keep only the Stripe account reference
-          and whether set-up is complete.
+          <strong>Payments:</strong> amounts, dates and status of rent payments. Card, bank transfer and USSD details
+          are entered directly with our payment providers, Paystack (naira) and Stripe (other currencies); we never
+          see or store your full card number. Landlords who receive naira payouts give us their bank and account
+          number, which we send to Paystack to confirm the account name and pay them; we keep the bank name, the
+          account name, the last four digits and the Paystack account reference. Stripe payouts work the same way
+          through Stripe.
+        </li>
+        <li>
+          <strong>How you found us:</strong> when you sign up we ask how you heard about Lodger (for example a campus
+          ambassador, by name, or a WhatsApp group). We use the answers only in totals, to see which ways of reaching
+          students work and to pay ambassadors.
         </li>
         <li>
           <strong>Technical data:</strong> your IP address and basic request details, used to keep the service secure
@@ -90,7 +97,8 @@ export default function PrivacyPolicyPage() {
         </li>
         <li>
           <strong>Service providers that process data for us:</strong> Google Firebase (accounts, database and file
-          storage), Stripe (payments and landlord payouts), Google Gemini (checking listing photos and helping
+          storage), Paystack (naira payments, bank account checks and landlord payouts), Stripe (payments in other
+          currencies), Google Gemini (checking listing photos and helping
           landlords draft descriptions), Resend (sending emails), Upstash (rate limiting to stop abuse), Vercel
           (hosting) and OpenStreetMap (map tiles, which receive your IP address when a map loads).
         </li>

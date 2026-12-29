@@ -16,6 +16,12 @@ export type UserProfile = {
     bio?: string;
     legalName?: string;
     stripeAccountId?: string;
+    /** Paystack subaccount that receives this landlord's share of rent (set by the server). */
+    paystackSubaccountCode?: string;
+    payoutAccount?: { bankName: string; accountName: string; last4: string; updatedAt?: string };
+    /** Answer to "How did you hear about Lodger?" at sign-up. */
+    referralSource?: string;
+    referralDetail?: string;
     currency?: string;
     bookmarkedPropertyIds?: string[];
     avatarType?: 'photo' | 'avatar' | 'character';

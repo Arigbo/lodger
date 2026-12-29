@@ -40,3 +40,14 @@ export async function apiPost<T = unknown>(path: string, body?: unknown): Promis
   }
   return data as T;
 }
+
+/** GETs one of our API routes with the signed-in user's token. */
+export async function apiGet<T = unknown>(path: string): Promise<T> {
+  const response = await fetch(path, { headers: await authHeaders(), cache: 'no-store' });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = (data as { error?: string }).error || `Request failed (${response.status})`;
+    throw new ApiRequestError(response.status, message);
+  }
+  return data as T;
+}

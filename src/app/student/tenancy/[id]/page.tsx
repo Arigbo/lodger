@@ -2,6 +2,7 @@
 'use client';
 
 import { notFound, useParams, useRouter } from "next/navigation";
+import { rentPeriodOf } from '@/lib/rent';
 import { formatPrice, cn } from "@/lib/utils";
 import { add } from "date-fns/add";
 import { format, isPast } from "date-fns";
@@ -124,7 +125,7 @@ export default function TenancyDetailPage() {
                         firestore: firestore,
                         propertyName: property.title,
                         link: `/landlord/leases/${lease.id}`,
-                        customMessage: `${user.displayName || 'Tenant'} has signed the lease and paid the first month's rent.`
+                        customMessage: `${user.displayName || 'Tenant'} has signed the lease and paid the first rent.`
                     });
 
                     toast({
@@ -647,6 +648,9 @@ export default function TenancyDetailPage() {
                         landlordId={property.landlordId}
                         propertyId={property.id}
                         currency={property.currency}
+                        rentPeriod={rentPeriodOf(property)}
+                        leaseId={lease.id}
+                        paystackEnabled={Boolean(landlord?.paystackSubaccountCode)}
                         destinationAccountId={landlord?.stripeAccountId}
                         metadata={{ type: lease.status === 'pending' ? 'Lease Activation' : 'Rent', leaseId: lease.id }}
                     />

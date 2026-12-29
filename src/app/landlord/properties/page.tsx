@@ -46,6 +46,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { PageHeader } from "@/components/dashboard";
+import { rentSuffix } from '@/lib/rent';
 
 type PropertyWithTenant = Property & { tenantName?: string };
 
@@ -263,8 +264,8 @@ export default function LandlordPropertiesPage() {
                   <CardContent className="p-8 space-y-8 flex-grow">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="p-4 rounded-2xl bg-muted/20 border border-transparent hover:border-primary/10 transition-colors">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1">Monthly rent</p>
-                        <p className="text-lg font-bold text-primary">{formatPrice(property.price, property.currency)}/mo</p>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1">Rent</p>
+                        <p className="text-lg font-bold text-primary">{formatPrice(property.price, property.currency)}{rentSuffix(property)}</p>
                       </div>
                       <div className="p-4 rounded-2xl bg-muted/20 border border-transparent hover:border-primary/10 transition-colors">
                         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1">Tenant</p>

@@ -1,6 +1,7 @@
 
 'use client';
 import React from 'react';
+import { rentPeriodOf } from '@/lib/rent';
 import { useParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -378,7 +379,7 @@ export default function ViewStudentLeasePage() {
                                 </div>
                                 <div className="flex justify-between items-center group">
                                     <div>
-                                        <p className="text-xs font-semibold text-muted-foreground/40 uppercase tracking-wider mb-1">Monthly rate</p>
+                                        <p className="text-xs font-semibold text-muted-foreground/40 uppercase tracking-wider mb-1">{property && rentPeriodOf(property) === 'year' ? 'Yearly rent' : 'Monthly rent'}</p>
                                         <p className="font-bold text-2xl text-primary">{formatPrice(property?.price || 0, property?.currency)}</p>
                                     </div>
                                     <div className="h-10 w-10 rounded-xl bg-green-500/10 flex items-center justify-center">
@@ -459,7 +460,7 @@ export default function ViewStudentLeasePage() {
                                             <DollarSign className="h-5 w-5 text-green-600" /> Pay Rent
                                         </h3>
                                         <p className="text-muted-foreground text-sm leading-relaxed">
-                                            Manage your monthly rental payments securely.
+                                            Pay your rent securely online, or record a payment you made to your landlord.
                                         </p>
                                     </div>
                                     <Button className="w-full h-16 rounded-2xl bg-foreground text-white hover:bg-foreground/90 font-bold text-lg gap-3 shadow-sm transition-all hover:scale-[1.02]" onClick={() => setIsPaymentOpen(true)}>
@@ -492,6 +493,9 @@ export default function ViewStudentLeasePage() {
                     landlordId={lease.landlordId}
                     propertyId={lease.propertyId}
                     currency={property.currency}
+                    rentPeriod={rentPeriodOf(property)}
+                    leaseId={lease.id}
+                    paystackEnabled={Boolean(landlord?.paystackSubaccountCode)}
                     destinationAccountId={landlord?.stripeAccountId}
                     metadata={{ type: 'Lease Activation', leaseId: lease.id }}
                 />

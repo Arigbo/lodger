@@ -65,6 +65,7 @@ import {
 } from "@/components/ui/select";
 import { authHeaders } from "@/lib/api-client";
 import { getErrorMessage, getErrorCode } from "@/lib/errors";
+import { PayoutAccountCard } from "@/components/payments/payout-account-card";
 
 const profileFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -723,14 +724,16 @@ export default function AccountPage() {
         >
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="md:col-span-2 space-y-10">
-              {/* Stripe Card */}
+              <PayoutAccountCard payoutAccount={userProfile?.payoutAccount} />
+
+              {/* Stripe Card (non-naira card payments) */}
               <Card className="border-none bg-card shadow-sm rounded-3xl overflow-hidden">
                 <CardHeader className="p-6 border-b border-muted/20">
                   <CardTitle className="text-2xl font-bold">
-                    Rent Payments
+                    International card payments
                   </CardTitle>
                   <CardDescription className="text-lg font-medium text-muted-foreground/60">
-                    Manage how you receive rent payments.
+                    Only for listings priced in a currency other than naira. Naira rent uses the payout account above.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">

@@ -44,9 +44,12 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if isSelf(userId)
         && request.resource.data.role in ['student', 'landlord']
-        && !('banned' in request.resource.data);
-      // Role and moderation flags can only be changed by admins / the server.
-      allow update: if isSelf(userId) && !changes(['role', 'banned']);
+        && !('banned' in request.resource.data)
+        && !('paystackSubaccountCode' in request.resource.data)
+        && !('payoutAccount' in request.resource.data);
+      // Role, moderation flags and the payout account (set by the server after
+      // the bank confirms it) can only be changed by admins / the server.
+      allow update: if isSelf(userId) && !changes(['role', 'banned', 'paystackSubaccountCode', 'payoutAccount']);
       allow delete: if false;
     }
 
@@ -59,10 +62,13 @@ service cloud.firestore {
     match /properties/{propertyId} {
       // Listings are public (public pages and real-time listeners).
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.landlordId == request.auth.uid;
+      // The "checked" fields are set only by a Lodger admin, through the server.
+      allow create: if signedIn() && request.resource.data.landlordId == request.auth.uid &&
+        !request.resource.data.keys().hasAny(['checkedAt', 'checkedBy', 'checkNote']);
       // Landlord can edit; the current tenant may only release the property.
       allow update: if signedIn() && (
-        (resource.data.landlordId == request.auth.uid && request.resource.data.landlordId == request.auth.uid) ||
+        (resource.data.landlordId == request.auth.uid && request.resource.data.landlordId == request.auth.uid &&
+          !changes(['checkedAt', 'checkedBy', 'checkNote'])) ||
         (resource.data.currentTenantId == request.auth.uid &&
           request.resource.data.status == 'available' &&
           request.resource.data.currentTenantId == null &&
@@ -155,11 +161,15 @@ service cloud.firestore {
                resource.data.tenantId == request.auth.uid;
       }
       allow read: if signedIn() && isTransactionParty();
+      // Tenants can only report a payment for the landlord to confirm; completed
+      // online payments are written by the server after the processor confirms them.
       allow create: if signedIn() && (
         request.resource.data.landlordId == request.auth.uid ||
-        request.resource.data.tenantId == request.auth.uid
+        (request.resource.data.tenantId == request.auth.uid &&
+          request.resource.data.status in ['Pending', 'Pending Verification'])
       );
-      allow update: if signedIn() && isTransactionParty();
+      allow update: if signedIn() && resource.data.landlordId == request.auth.uid &&
+        request.resource.data.landlordId == request.auth.uid;
       allow delete: if false;
     }
 

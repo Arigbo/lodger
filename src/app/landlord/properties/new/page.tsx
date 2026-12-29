@@ -87,7 +87,8 @@ export default function AddPropertyPage() {
             amenities: [],
             rules: '',
             leaseTemplate: '',
-            currency: 'USD',
+            currency: 'NGN',
+            rentPeriod: 'year',
         },
     });
 
@@ -256,6 +257,7 @@ export default function AddPropertyPage() {
                 description: values.description || '',
                 price: values.price,
                 currency: values.currency,
+                rentPeriod: values.rentPeriod,
                 type: values.type,
                 bedrooms: values.bedrooms,
                 bathrooms: values.bathrooms,

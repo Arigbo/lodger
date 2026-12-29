@@ -47,9 +47,10 @@ export default function TermsOfServicePage() {
           honestly: real photos, the real price, and any fees.
         </li>
         <li>
-          Lodger may review listings and remove any that break these terms. We are building in-person checks of homes
-          and landlords. Until a listing is marked as checked, Lodger has not inspected it: visit the home and confirm
-          who you are dealing with before you pay.
+          Lodger may review listings and remove any that break these terms. A listing marked &quot;Checked&quot; has
+          been visited by a Lodger team member, who saw the landlord&apos;s ID and proof they can let it on the date
+          shown. A check is not a guarantee of the home&apos;s condition after that date. Until a listing is marked as
+          checked, Lodger has not inspected it: visit the home and confirm who you are dealing with before you pay.
         </li>
         <li>Never pay rent or deposits outside Lodger to someone you cannot verify. Report suspicious listings to us.</li>
       </ul>
@@ -57,13 +58,15 @@ export default function TermsOfServicePage() {
       <h2>4. Payments and fees</h2>
       <ul>
         <li>
-          Card payments are processed by Stripe under its own terms. Landlords who receive payouts must complete
-          Stripe&apos;s identity checks.
+          Online payments in naira (card, bank transfer and USSD) are processed by Paystack, and payments in other
+          currencies by Stripe, each under its own terms. Landlords who want online payments must add a bank account
+          in their name or their business&apos;s name, which we confirm with their bank through Paystack.
         </li>
         <li>
           Lodger keeps {commissionPercent}% of each rent payment made through the platform as its service fee, and the
-          landlord receives the rest. Landlords see the fee when they set a price. Students pay no extra Lodger fee
-          on top of the rent shown.
+          landlord receives the rest, paid by Paystack or Stripe straight to the landlord&apos;s account. Lodger pays
+          the payment processor&apos;s charges out of its fee. Landlords see the fee when they set a price. Students
+          pay no extra Lodger fee on top of the rent shown.
         </li>
         <li>
           Payments recorded as &quot;offline&quot; are made directly between landlord and tenant. Lodger only records

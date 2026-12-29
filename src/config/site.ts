@@ -33,7 +33,7 @@ export const siteConfig = {
     address: 'Port Harcourt, Rivers State, Nigeria',
     /** Where privacy requests and complaints go. Must be an inbox the team reads. */
     privacyEmail: 'support@lodger.com',
-    lastUpdated: 'December 28, 2026',
+    lastUpdated: 'December 29, 2026',
   },
   /** Share of each rent payment Lodger keeps; shown to landlords when they set a price. */
   platformCommissionRate: 0.2,

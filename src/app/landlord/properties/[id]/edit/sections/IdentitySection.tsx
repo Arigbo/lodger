@@ -20,6 +20,7 @@ import { UseFormReturn } from "react-hook-form";
 import { EditFormValues } from "@/app/landlord/properties/[id]/edit/edit-schemas";
 
 import { PROPERTY_TYPES } from "@/types/property-types";
+import { RentPeriodToggle } from "@/components/properties/rent-period-toggle";
 import {
   Tooltip,
   TooltipContent,
@@ -86,6 +87,22 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
           )}
         />
 
+        <FormField
+          control={form.control}
+          name="rentPeriod"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                Rent is charged
+              </FormLabel>
+              <FormControl>
+                <RentPeriodToggle value={field.value} onChange={field.onChange} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           <FormField
             control={form.control}
@@ -93,7 +110,7 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                  Price per Month
+                  {form.watch("rentPeriod") === "month" ? "Price per month" : "Price per year"}
                 </FormLabel>
                 <FormControl>
                   <Input

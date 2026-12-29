@@ -81,6 +81,7 @@ type AggregatedRequest = {
 };
 
 import { AMENITY_ICONS, DEFAULT_ICON } from "@/lib/amenity-icons";
+import { rentSuffix } from '@/lib/rent';
 
 // Helper function to split an array into chunks
 function chunkArray<T>(array: T[], size: number): T[][] {
@@ -713,7 +714,7 @@ export default function LandlordPropertyDetailPage() {
                   <p className="text-4xl font-bold tracking-tight">
                     {formatPrice(property.price, property.currency)}
                     <span className="text-lg font-normal text-white/40 ml-1">
-                      /mo
+                      {rentSuffix(property)}
                     </span>
                   </p>
                 </CardHeader>

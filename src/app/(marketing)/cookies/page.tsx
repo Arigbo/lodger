@@ -77,6 +77,15 @@ export default function CookiePolicyPage() {
         </table>
       </div>
 
+      <p>
+        When you pay rent online in naira you leave Lodger for Paystack&apos;s checkout page, which sets its own
+        cookies under{" "}
+        <a href="https://paystack.com/cookies" target="_blank" rel="noopener noreferrer">
+          Paystack&apos;s cookie policy
+        </a>
+        . Lodger does not read them.
+      </p>
+
       <h2>Why there is no &quot;accept&quot; button</h2>
       <p>
         These are all strictly necessary: without them you could not sign in or pay safely, so the law does not require

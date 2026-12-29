@@ -3,6 +3,8 @@ import type Stripe from 'stripe';
 import { ApiError, readJson, requireUser, withApiHandler } from '@/lib/server/api';
 import { getStripe } from '@/lib/server/stripe';
 import { getAdminDb } from '@/firebase/admin';
+import { siteConfig } from '@/config/site';
+import { splitPayment } from '@/lib/rent';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,12 +50,15 @@ export const POST = withApiHandler(async (request: Request) => {
       .map(([k, v]) => [k, String(v).slice(0, 500)]),
   );
 
+  const amountMinor = Math.round(amount * 100);
+  // Lodger's fee stays on the platform account; the rest goes to the landlord.
+  const { platformFeeMinor } = splitPayment(amountMinor, siteConfig.platformCommissionRate);
   const params: Stripe.PaymentIntentCreateParams = {
-    amount: Math.round(amount * 100),
+    amount: amountMinor,
     currency: currency.toLowerCase(),
     automatic_payment_methods: { enabled: true },
     metadata: cleanMetadata,
-    ...(destination ? { transfer_data: { destination } } : {}),
+    ...(destination ? { transfer_data: { destination }, application_fee_amount: platformFeeMinor } : {}),
   };
 
   try {

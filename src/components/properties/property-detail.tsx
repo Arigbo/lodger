@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { formatPrice, cn } from "@/lib/utils";
 import { getCurrencyByCountry, convertCurrency } from "@/lib/currencies";
 import { Badge } from "@/components/ui/badge";
+import { CheckedBadge, CheckStatusNote } from "@/components/properties/checked-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -83,6 +84,7 @@ const PropertyMap = dynamic(() => import("@/components/properties/property-map")
 });
 
 import { AMENITY_ICONS, DEFAULT_ICON } from "@/lib/amenity-icons";
+import { rentSuffix } from '@/lib/rent';
 
 export default function PropertyDetail({
   initialProperty,
@@ -339,6 +341,7 @@ export default function PropertyDetail({
                 >
                   {property.type}
                 </Badge>
+                <CheckedBadge property={property} className="px-4" />
                 {property.status === "occupied" && (
                   <Badge
                     variant="destructive"
@@ -401,6 +404,7 @@ export default function PropertyDetail({
                   </span>
                 </div>
               </div>
+              <CheckStatusNote property={property} />
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -658,7 +662,7 @@ export default function PropertyDetail({
                         )
                       : formatPrice(property.price, property.currency)}
                     <span className="text-base md:text-lg font-normal text-white/40 ml-1">
-                      /mo
+                      {rentSuffix(property)}
                     </span>
                   </p>
                 </CardHeader>

@@ -47,6 +47,14 @@ import { doc, setDoc } from "firebase/firestore";
 import { SchoolCombobox } from "@/components/shared/school-combobox";
 import { sendNotification } from "@/lib/notifications";
 import { getErrorMessage, getErrorCode } from "@/lib/errors";
+import { REFERRAL_DETAIL_PROMPT, REFERRAL_SOURCES, type ReferralSource } from "@/config/referral-sources";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const formSchema = z
   .object({
@@ -72,6 +80,8 @@ const formSchema = z
     country: z.string().optional(),
     state: z.string().optional(),
     school: z.string().optional(),
+    referralSource: z.string().min(1, "Tell us how you heard about Lodger."),
+    referralDetail: z.string().max(80).optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords don't match",
@@ -124,6 +134,10 @@ const formSchema = z
     { message: "State is required.", path: ["state"] },
   )
   .refine(
+    (data) => data.referralSource !== "ambassador" || (data.referralDetail?.trim().length ?? 0) >= 2,
+    { message: "Enter your ambassador's name.", path: ["referralDetail"] },
+  )
+  .refine(
     (data) => {
       if (data.userType === "student") return !!data.school;
       return true;
@@ -158,6 +172,8 @@ export default function SignupPage() {
       email: "",
       password: "",
       confirmPassword: "",
+      referralSource: "",
+      referralDetail: "",
     },
   });
 
@@ -198,7 +214,7 @@ export default function SignupPage() {
           {
             id: 3,
             name: "Location & Contact",
-            fields: ["country", "state", "school", "phone"],
+            fields: ["country", "state", "school", "phone", "referralSource", "referralDetail"],
           },
           { id: 4, name: "Profile Picture (Optional)", fields: [] },
         ]
@@ -218,7 +234,7 @@ export default function SignupPage() {
           {
             id: 3,
             name: "Location & Contact",
-            fields: ["country", "state", "phone", "whatsappUrl", "twitterUrl"],
+            fields: ["country", "state", "phone", "whatsappUrl", "twitterUrl", "referralSource", "referralDetail"],
           },
           { id: 4, name: "Profile Picture (Optional)", fields: [] },
         ];
@@ -352,6 +368,8 @@ export default function SignupPage() {
         phone: values.phone || null,
         whatsappUrl: values.whatsappUrl || null,
         twitterUrl: values.twitterUrl || null,
+        referralSource: values.referralSource,
+        referralDetail: values.referralDetail?.trim() || null,
         bio: "",
         createdAt: new Date().toISOString(),
       };
@@ -706,7 +724,7 @@ export default function SignupPage() {
                           <FormControl>
                             <Input
                               type="tel"
-                              placeholder="(123) 456-7890"
+                              placeholder="0803 123 4567"
                               {...field}
                             />
                           </FormControl>
@@ -830,7 +848,7 @@ export default function SignupPage() {
                             <FormControl>
                               <Input
                                 type="tel"
-                                placeholder="(123) 456-7890"
+                                placeholder="0803 123 4567"
                                 {...field}
                               />
                             </FormControl>
@@ -840,6 +858,46 @@ export default function SignupPage() {
                       />
                     </div>
                   </>
+                )}
+
+                <FormField
+                  control={form.control}
+                  name="referralSource"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>How did you hear about Lodger?</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Choose one" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {REFERRAL_SOURCES.map((source) => (
+                            <SelectItem key={source.value} value={source.value}>
+                              {source.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                {REFERRAL_DETAIL_PROMPT[watch("referralSource") as ReferralSource] && (
+                  <FormField
+                    control={form.control}
+                    name="referralDetail"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{REFERRAL_DETAIL_PROMPT[watch("referralSource") as ReferralSource]}</FormLabel>
+                        <FormControl>
+                          <Input maxLength={80} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 )}
               </div>
 

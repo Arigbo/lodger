@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { ApiError, readJson, requireUser, withApiHandler } from '@/lib/server/api';
 import { dispatchBroadcast, type BroadcastTarget } from '@/lib/server/notifications';
-import { getAdminDb } from '@/firebase/admin';
 import { siteConfig } from '@/config/site';
+import { isAdmin } from '@/lib/server/admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,18 +17,6 @@ const allowedOrigins = new Set(
   ].map((o) => o.trim()).filter(Boolean),
 );
 
-/**
- * Admin accounts by email, from ADMIN_EMAILS (comma-separated). An email only
- * counts once its owner has verified it. Otherwise admins are the users with an
- * admin_users/{uid} record or the 'admin' role.
- */
-const adminEmails = new Set(
-  (process.env.ADMIN_EMAILS || 'arigbo.lodger@gmail.com')
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean),
-);
-
 function corsHeaders(request: Request): HeadersInit {
   const origin = request.headers.get('origin');
   return {
@@ -37,16 +25,6 @@ function corsHeaders(request: Request): HeadersInit {
     Vary: 'Origin',
     ...(origin && allowedOrigins.has(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
   };
-}
-
-async function isAdmin(uid: string, email?: string, emailVerified?: boolean) {
-  if (email && emailVerified && adminEmails.has(email.toLowerCase())) return true;
-  const db = getAdminDb();
-  const [user, adminRecord] = await Promise.all([
-    db.collection('users').doc(uid).get(),
-    db.collection('admin_users').doc(uid).get(),
-  ]);
-  return user.data()?.role === 'admin' || adminRecord.exists;
 }
 
 export function OPTIONS(request: Request) {

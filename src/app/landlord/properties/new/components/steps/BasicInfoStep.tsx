@@ -26,6 +26,8 @@ import {
 import { motion } from "framer-motion";
 import type { PropertyForm } from "../../types";
 import { siteConfig } from "@/config/site";
+import { currencySymbols } from "@/lib/currencies";
+import { RentPeriodToggle } from "@/components/properties/rent-period-toggle";
 
 const commissionPercent = Math.round(siteConfig.platformCommissionRate * 100);
 
@@ -121,22 +123,37 @@ export const BasicInfoStep = ({ form }: BasicInfoStepProps) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-6 p-6 md:p-8 rounded-3xl bg-foreground/[0.02] border border-foreground/[0.03]">
         <FormField
           control={form.control}
+          name="rentPeriod"
+          render={({ field }) => (
+            <FormItem className="md:col-span-2">
+              <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                Rent is charged
+              </FormLabel>
+              <FormControl>
+                <RentPeriodToggle value={field.value} onChange={field.onChange} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
           name="price"
           render={({ field }) => (
             <FormItem>
               <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                Monthly rent
+                {form.watch("rentPeriod") === "month" ? "Monthly rent" : "Yearly rent"}
               </FormLabel>
               <FormControl>
                 <div className="relative group">
                   <Input
                     type="number"
-                    placeholder="0.00"
+                    placeholder={form.watch("rentPeriod") === "month" ? "40000" : "450000"}
                     {...field}
                     className="h-14 md:h-16 rounded-2xl bg-card border border-transparent focus-visible:border-primary/20 text-xl md:text-2xl font-bold text-primary transition-all pl-10"
                   />
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-primary/40 font-bold text-lg">
-                    $
+                    {currencySymbols[form.watch("currency")] ?? "₦"}
                   </span>
                 </div>
               </FormControl>

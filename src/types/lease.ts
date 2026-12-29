@@ -11,7 +11,7 @@ export type LeaseAgreement = {
     endDate: string;
     currency: string;
     status: 'active' | 'expired' | 'pending' | 'terminating';
-    paymentMethod?: 'stripe' | 'offline' | null;
+    paymentMethod?: 'stripe' | 'paystack' | 'offline' | null;
     paymentConfirmed?: boolean;
     landlordApprovedOfflinePayment?: boolean;
     offlinePaymentAmount?: number;

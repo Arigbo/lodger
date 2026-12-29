@@ -5,6 +5,7 @@ export const editFormSchema = z.object({
   description: z.string().min(10, 'Description is required.'),
   price: z.coerce.number().positive('Price must be a positive number.'),
   currency: z.string().min(3, 'Currency is required.'),
+  rentPeriod: z.enum(['month', 'year']),
   type: z.enum(['Self Contain', 'Flat', 'BHK', 'Studio', 'Duplex', 'Bungalow', 'Terrace', 'Townhouse', 'Penthouse', 'Mansion', 'House']),
   address: z.string().min(5, 'Address is required.'),
   country: z.string().min(2, 'Country is required.'),

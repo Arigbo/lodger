@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Building, CreditCard, Lock, CheckCircle } from 'lucide-react';
+import { Building, CreditCard, Lock, CheckCircle, Landmark } from 'lucide-react';
 import { cn, formatPrice } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore } from '@/firebase';
@@ -23,7 +23,8 @@ import { collection, addDoc } from 'firebase/firestore';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
 import StripeCheckoutForm from '@/components/payments/stripe-checkout-form';
-import { authHeaders } from "@/lib/api-client";
+import { apiPost, authHeaders } from "@/lib/api-client";
+import { paymentOptions, rentForMonths, type RentPeriod } from "@/lib/rent";
 import { getErrorMessage } from "@/lib/errors";
 
 // Loaded lazily, and only when card payments are configured.
@@ -35,7 +36,14 @@ interface PaymentDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onPaymentSuccess: (details: { months: number, method: 'Offline' | 'Stripe', amount: number, transactionId?: string }) => void;
+  /** The listing's price for one rent period. */
   amount: number;
+  /** What `amount` covers (default: a month). */
+  rentPeriod?: RentPeriod;
+  /** The lease being paid for; needed for Paystack checkout. */
+  leaseId?: string;
+  /** The landlord has a Paystack payout account, so naira can be paid online. */
+  paystackEnabled?: boolean;
   tenantName: string;
   tenantId: string;
   landlordId: string;
@@ -50,6 +58,9 @@ export default function PaymentDialog({
   onClose,
   onPaymentSuccess,
   amount,
+  rentPeriod = 'month',
+  leaseId,
+  paystackEnabled = false,
   tenantName,
   tenantId,
   landlordId,
@@ -60,14 +71,34 @@ export default function PaymentDialog({
 }: PaymentDialogProps) {
   const [step, setStep] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [months, setMonths] = useState(1);
-  const [paymentMethod, setPaymentMethod] = useState<'Offline' | 'Stripe'>('Offline');
+  const options = paymentOptions(rentPeriod);
+  const [months, setMonths] = useState(options[0].months);
+  const [paymentMethod, setPaymentMethod] = useState<'Offline' | 'Stripe' | 'Paystack'>('Offline');
   const [createdTransactionId, setCreatedTransactionId] = useState<string | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const { toast } = useToast();
   const firestore = useFirestore();
 
-  const totalAmount = amount * months;
+  const totalAmount = rentForMonths(amount, rentPeriod, months);
+  const canPayWithPaystack = paystackEnabled && Boolean(leaseId) && currency.toUpperCase() === 'NGN';
+  const canPayWithStripe = Boolean(destinationAccountId) && currency.toUpperCase() !== 'NGN';
+  const selectedLabel = options.find((o) => o.months === months)?.label ?? `${months} months`;
+
+  const startPaystackCheckout = async () => {
+    setPaymentMethod('Paystack');
+    setIsProcessing(true);
+    try {
+      const { authorizationUrl } = await apiPost<{ authorizationUrl: string }>('/api/paystack/initialize', { leaseId, months });
+      window.location.assign(authorizationUrl);
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Payment error',
+        description: getErrorMessage(error) || 'Could not start the payment. Please try again.',
+      });
+      setIsProcessing(false);
+    }
+  };
 
   const handleOfflinePayment = async () => {
     setIsProcessing(true);
@@ -151,42 +182,20 @@ export default function PaymentDialog({
   };
 
   const handleStripeSuccess = async (paymentIntentId: string) => {
-    setIsProcessing(true);
-    try {
-      // Record the completed transaction in Firestore
-      const transactionsRef = collection(firestore, 'transactions');
-      await addDoc(transactionsRef, {
-        ...metadata,
-        landlordId,
-        tenantId,
-        propertyId,
-        amount: totalAmount,
-        currency,
-        months,
-        date: new Date().toISOString(),
-        type: metadata.type || 'Rent',
-        paymentMethod: 'Stripe',
-        paymentIntentId,
-        status: 'Completed',
-      });
-
-      setIsProcessing(false);
-      setStep(4);
-    } catch (error) {
-      console.error("Error recording Stripe transaction:", error);
-      // Even if firestore fails, the payment itself succeeded at Stripe.
-      // We should still show success but warn.
-      setStep(4);
-    }
+    // The Stripe webhook records the completed transaction on the server
+    // (tenants cannot write completed payments themselves).
+    console.info('Stripe payment succeeded:', paymentIntentId);
+    setStep(4);
   };
 
   const handleFinish = () => {
-    onPaymentSuccess({ months, method: paymentMethod, amount: totalAmount, transactionId: createdTransactionId || undefined });
+    onPaymentSuccess({ months, method: paymentMethod === 'Stripe' ? 'Stripe' : 'Offline', amount: totalAmount, transactionId: createdTransactionId || undefined });
     toast({
       title: "Payment Recorded",
       description: `Your payment of ${formatPrice(totalAmount, currency)} has been submitted.`,
     });
     setStep(1);
+    setMonths(options[0].months);
     setPaymentMethod('Offline');
     setClientSecret(null);
     onClose();
@@ -226,20 +235,22 @@ export default function PaymentDialog({
               <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <div className="space-y-2">
                   <h3 className="text-2xl font-bold tracking-tight">Select Duration</h3>
-                  <p className="text-sm font-medium text-muted-foreground">How many months of rent are you paying today?</p>
+                  <p className="text-sm font-medium text-muted-foreground">
+                    {rentPeriod === 'year' ? 'Pay the full year, or half now and half later.' : 'How many months of rent are you paying today?'}
+                  </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-3">
-                    <Label htmlFor="months" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">Months</Label>
+                    <Label htmlFor="months" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">{rentPeriod === 'year' ? 'Period' : 'Months'}</Label>
                     <Select value={months.toString()} onValueChange={(val) => setMonths(parseInt(val))}>
                       <SelectTrigger id="months" className="h-11 rounded-2xl border-muted/20 bg-muted/5 font-bold text-xl px-6 focus:ring-primary/20">
                         <SelectValue placeholder="Months" />
                       </SelectTrigger>
                       <SelectContent className="rounded-2xl border-none shadow-sm">
-                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => (
-                          <SelectItem key={m} value={m.toString()} className="h-12 rounded-xl font-bold">
-                            {m} {m === 1 ? 'Month' : 'Months'}
+                        {options.map((o) => (
+                          <SelectItem key={o.months} value={o.months.toString()} className="h-12 rounded-xl font-bold">
+                            {o.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -250,7 +261,9 @@ export default function PaymentDialog({
                     <p className="text-3xl font-bold tracking-tight text-primary">
                       {formatPrice(totalAmount, currency)}
                     </p>
-                    <p className="text-xs font-bold text-muted-foreground/60 uppercase">{months} x {formatPrice(amount, currency)}</p>
+                    <p className="text-xs font-bold text-muted-foreground/60 uppercase">
+                      {rentPeriod === 'year' ? `${selectedLabel} of ${formatPrice(amount, currency)}/yr` : `${months} x ${formatPrice(amount, currency)}`}
+                    </p>
                   </div>
                 </div>
 
@@ -269,7 +282,30 @@ export default function PaymentDialog({
                 </div>
 
                 <div className="grid grid-cols-1 gap-4">
-                  {destinationAccountId && (
+                  {canPayWithPaystack && (
+                    <button
+                      onClick={startPaystackCheckout}
+                      disabled={isProcessing}
+                      className="flex items-center justify-between p-6 rounded-3xl border border-primary/30 bg-primary/5 hover:border-primary transition-all text-left group disabled:opacity-50"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="h-12 w-12 rounded-2xl bg-primary text-white flex items-center justify-center">
+                          <Landmark className="h-6 w-6" />
+                        </div>
+                        <div>
+                          <p className="font-bold text-lg">Pay online</p>
+                          <p className="text-xs text-muted-foreground">Card, bank transfer or USSD, secured by Paystack. Recorded instantly.</p>
+                        </div>
+                      </div>
+                      {isProcessing && paymentMethod === 'Paystack' ? (
+                        <div className="h-5 w-5 border border-primary border-t-transparent animate-spin rounded-full" />
+                      ) : (
+                        <CheckCircle className="h-6 w-6 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+                      )}
+                    </button>
+                  )}
+
+                  {canPayWithStripe && (
                     <button
                       onClick={() => {
                         setPaymentMethod('Stripe');
@@ -308,7 +344,7 @@ export default function PaymentDialog({
                       </div>
                       <div>
                         <p className="font-bold text-lg">Direct / Offline Payment</p>
-                        <p className="text-xs text-muted-foreground">Pay directly to landlord (Bank transfer, etc.)</p>
+                        <p className="text-xs text-muted-foreground">Pay the landlord yourself. Lodger cannot refund or recover offline payments.</p>
                       </div>
                     </div>
                     <CheckCircle className="h-6 w-6 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />

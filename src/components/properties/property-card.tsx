@@ -12,10 +12,12 @@ import { doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { useMemo } from "react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { CheckedBadge } from "@/components/properties/checked-badge";
 import { Button } from "@/components/ui/button";
 import { BedDouble, Bath, Ruler, MapPin, Building, PlusCircle, Heart, GraduationCap } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import { rentSuffix } from '@/lib/rent';
 
 type PropertyCardProps = {
   property: Property;
@@ -121,6 +123,7 @@ export default function PropertyCard({ property, as = 'link', className }: Prope
             <Badge className="bg-white/10 backdrop-blur-md border-white/20 text-white hover:bg-white/20 px-2.5 py-1 text-xs font-bold uppercase tracking-wider">
               {property.type}
             </Badge>
+            <CheckedBadge property={property} className="shadow-lg" />
             {property.status === 'occupied' && (
               <Badge variant="destructive" className="shadow-lg border-none px-2.5 py-1 text-xs font-bold uppercase tracking-wider">
                 Occupied
@@ -149,7 +152,7 @@ export default function PropertyCard({ property, as = 'link', className }: Prope
                 {userCurrency && userCurrency !== property.currency
                   ? formatPrice(convertCurrency(property.price, property.currency, userCurrency), userCurrency)
                   : formatPrice(property.price, property.currency)}
-                <span className="text-white/60 text-xs font-normal ml-1">/mo</span>
+                <span className="text-white/60 text-xs font-normal ml-1">{rentSuffix(property)}</span>
               </p>
             </div>
           </div>
