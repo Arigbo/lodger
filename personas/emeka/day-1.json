@@ -1,0 +1,222 @@
+{
+  "tester": "emeka",
+  "day": 1,
+  "mood": 3,
+  "summary": "I signed up and got my UNIPORT hostel listed with 4 photos, but publishing failed three times with no reason until I guessed the map coordinates were missing.",
+  "did": [
+    "Read the homepage and the landlord page, including the 20% fee",
+    "Created a landlord account and signed in",
+    "Added University of Port Harcourt (UNIPORT) to the school list myself",
+    "Filled all 7 steps of Add a property: details, location, amenities and rules, lease (generated), 4 photos, my own description",
+    "Saved a draft",
+    "Published the listing after typing latitude and longitude by hand",
+    "Checked my public listing page and found it first in a search for UNIPORT"
+  ],
+  "could_not": [
+    "Publish without typing coordinates by hand (the map was grey and the error didn't say what was missing)",
+    "Find UNIPORT, or any school at all, in the university list",
+    "List 6 identical rooms in one go, or pick a 'Hostel' type",
+    "Upload more than one photo per box (Bedroom, Kitchen and so on)",
+    "Get a share link students could open (it says localhost) or share to WhatsApp",
+    "See how many students have viewed my listing",
+    "Set a caution fee or yearly rent in the lease"
+  ],
+  "issues": [
+    {
+      "severity": "major",
+      "title": "Publish fails with 'Could not publish' and no reason when map pin/coordinates are missing",
+      "page": "/landlord/properties/new",
+      "what_happened": "On step 7 the review said 'Audit Passed' and 'Ready to publish', but tapping Publish listing showed 'Could not publish. Your work is still here — save it as a draft and try again.' I saved and retried three times. It only worked after I went back to step 2 and typed latitude and longitude by hand. Step 2 had let me continue without them, and the map showed only grey, with no streets.",
+      "expected": "Step 2 should tell me the pin is required and stop me there, or the publish error should say 'Add your property's location on the map'.",
+      "steps": [
+        "Log in as landlord, Add property",
+        "Fill step 1, on step 2 fill the address and school but leave Latitude/Longitude empty",
+        "Complete the remaining steps with 3+ photos",
+        "Tap Publish listing on step 7"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-49-29-490Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "University list is empty: UNIPORT not found",
+      "page": "/landlord/properties/new",
+      "what_happened": "In 'Academic Proximity' I searched 'Port Harcourt', 'UNIPORT' and even 'University', and every search said 'School not found'. I had to add the University of Port Harcourt myself, even though the homepage says Lodger is starting near UNILAG and UNIPORT.",
+      "expected": "UNIPORT and UNILAG should already be in the list.",
+      "steps": [
+        "Add property, step 2",
+        "Open Select university and type UNIPORT"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-46-59-369Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Dashboard shows rent roll in dollars",
+      "page": "/landlord",
+      "what_happened": "My new landlord dashboard shows 'Monthly rent roll $0', but my rent is in naira and the listing form uses NGN.",
+      "expected": "₦0",
+      "steps": [
+        "Sign up as a landlord in Nigeria and open the dashboard"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-46-15-635Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Share link points to localhost and there is no WhatsApp share",
+      "page": "/landlord/properties/[id]",
+      "what_happened": "After publishing, the 'Property Deployed!' dialog gave me the link http://localhost:3000/properties/..., which nobody else can open. The share buttons are Twitter, Facebook and LinkedIn only.",
+      "expected": "A real public link, and a WhatsApp share button, because that's where UNIPORT students are.",
+      "steps": [
+        "Publish a listing",
+        "Look at the Property Link in the success dialog"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-51-06-969Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "No way to list a hostel with several identical rooms",
+      "page": "/landlord/properties/new",
+      "what_happened": "There's no 'Hostel' or 'Room' type, and nowhere to say I have 6 rooms at ₦50,000 each. I listed one self-contain room and wrote '6 rooms available' in the text. The types include 'BHK', 'Mansion' and 'Penthouse', which make no sense for students here.",
+      "expected": "A Hostel type with 'number of rooms available', so one listing can fill several rooms.",
+      "steps": [
+        "Add property, step 1, open Property type"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Review step says '0 Assets' for photos after 3 were uploaded",
+      "page": "/landlord/properties/new",
+      "what_happened": "Step 7 showed 'Photos & videos: 0 Assets' even though I had uploaded 3 photos and the box right below said 'Your photos passed our automatic check'. After I added a 4th photo it said '1 Assets'.",
+      "expected": "It should show the real photo count (4).",
+      "steps": [
+        "Upload 3 photos, save draft, continue to step 7"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-49-11-398Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Generated lease says 'Landlord: Nill' and has no caution fee field",
+      "page": "/landlord/properties/new",
+      "what_happened": "'Generate from Property Data' wrote 'Landlord: Nill' (misspelled) instead of my name, and left a {{SECURITY_DEPOSIT}} blank, although the form never asked me for a caution fee. It only talks about monthly rent due on the 1st.",
+      "expected": "My name filled in, a field for the caution fee, and an option for yearly rent.",
+      "steps": [
+        "Add property, step 4, tap Generate from Property Data"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Amenities don't fit Nigerian student housing",
+      "page": "/landlord/properties/new",
+      "what_happened": "The options are Dishwasher, Gym Access, Rooftop Access, In-unit Laundry, Pet Friendly. There's nothing for borehole water, generator/inverter, prepaid meter or a fenced compound with a gateman, so I had to type those into House rules.",
+      "expected": "Borehole/water, power backup, prepaid meter, security/gateman, tiled/POP.",
+      "steps": [
+        "Add property, step 3"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-47-38-140Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "No view count, so I can't tell whether students see my listing",
+      "page": "/landlord/properties/[id]",
+      "what_happened": "My property page shows Requests 0, Rating and Listing quality 3/5, but there is no number for views or how many students saw it in search.",
+      "expected": "A 'views this week' number.",
+      "steps": [
+        "Open a published property in the landlord dashboard"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "'Draft for me' overwrites my own description without asking",
+      "page": "/landlord/properties/new",
+      "what_happened": "While moving back through the steps, I accidentally tapped 'Draft for me' on step 6 and the generic text replaced my own description at once, with no undo or 'are you sure'.",
+      "expected": "Ask before replacing text I typed.",
+      "steps": [
+        "Type a description on step 6",
+        "Tap Draft for me"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Only one photo per room box",
+      "page": "/landlord/properties/new",
+      "what_happened": "Each box (Kitchen, Living Room, Bedroom, Bathroom, Additional) takes only one photo, so I can't show all six rooms, the gate, the borehole and so on.",
+      "expected": "Several photos per box, or a general gallery.",
+      "steps": [
+        "Add property, step 5, try to choose 3 photos for Bedroom"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-50-11-560Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Drafts don't save as you go, despite the promise",
+      "page": "/landlord/properties/new",
+      "what_happened": "The landlord page says 'Drafts save as you go', but I was on step 5 and it still said 'Not saved yet' until I pressed Save draft myself.",
+      "expected": "Autosave after each step.",
+      "steps": [
+        "Add property, fill steps 1 to 5 using Continue only",
+        "Look at the status under the title"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-48-20-851Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Homepage headline ends in an empty green bar",
+      "page": "/",
+      "what_happened": "The headline reads 'Your room near campus, minus the' and then shows a big olive bar with no readable words in it. The screen-reader text says 'agent wahala.' but I couldn't see it.",
+      "expected": "The words 'agent wahala' visible.",
+      "steps": [
+        "Open / on a 390px phone and wait for the animation"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-45-14-671Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Odd wording in the listing form",
+      "page": "/landlord/properties/new",
+      "what_happened": "Labels like 'Nation', 'Registry (Postal Code)', 'Academic Proximity', 'Monthly Valuation', 'Location Hub', 'Proxied:', 'Listing Authority', '1431 characters of legal protection' and 'Property Deployed!' sound strange and not like a normal person.",
+      "expected": "Plain words: Country, Postcode, Nearest school, Monthly rent, Address.",
+      "steps": [
+        "Go through Add property and read the labels"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-49-11-398Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Sign in again after sign up, and 'Welcome back' on first visit",
+      "page": "/auth/login",
+      "what_happened": "After 'Create Account' it sent me to the sign-in page to choose Landlord and type my email and password again. Then the dashboard said 'Welcome back, Emeka' on my very first visit.",
+      "expected": "Log me in straight away and say 'Welcome'.",
+      "steps": [
+        "Sign up as a landlord"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "polish",
+      "title": "Help button covers the main button on the listing page",
+      "page": "/properties/[id]",
+      "what_happened": "On my public listing, the round help button sits on top of the 'Manage your...' button in the bottom bar.",
+      "expected": "The help button should not cover other buttons.",
+      "steps": [
+        "Open your own public listing on a 390px phone"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-51-48-699Z.png"
+    }
+  ],
+  "liked": [
+    "The fee is stated clearly up front, and transfer payments are free",
+    "The landlord dashboard is clean and easy to read on my phone",
+    "Rent is in naira (NGN) in the listing form",
+    "The description tip mentions distance to campus, power and water, which shows they understand students here",
+    "The published listing looks professional, with big clean photos",
+    "My listing came up first when searching UNIPORT",
+    "Draft saving worked once I pressed it, and nothing was lost when publishing failed"
+  ],
+  "quote": "It looks proper and my hostel is now online, but it fought me before it would publish and I still can't tell if any student has seen it.",
+  "waiting_for": [
+    "Any student to send a rental request for Obi Lodge"
+  ]
+}

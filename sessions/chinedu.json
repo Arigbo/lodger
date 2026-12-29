@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:3000",
+      "localStorage": [
+        {
+          "name": "lodger-cookie-notice",
+          "value": "2026-12"
+        }
+      ]
+    }
+  ]
+}

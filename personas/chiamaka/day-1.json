@@ -1,0 +1,159 @@
+{
+  "tester": "chiamaka",
+  "day": 1,
+  "mood": 3,
+  "summary": "I found a 30k room near UNILAG and messaged the landlord, but signup and search tripped over my own school, UNILAG, at every turn.",
+  "did": [
+    "Explored the homepage",
+    "Searched for rooms (Akoka worked)",
+    "Opened the 30k Budget room listing",
+    "Created a student account and signed in",
+    "Changed my school to UNILAG in Settings and saved it",
+    "Saved the 30k room to my shortlist",
+    "Messaged landlord Grace Okafor about light, water and rent terms",
+    "Checked notifications"
+  ],
+  "could_not": [
+    "Find any homes by searching 'UNILAG'",
+    "Pick University of Lagos during signup (not in the list)",
+    "Add my school during signup (the Add School dialog hung with no feedback)",
+    "Set a max price in naira in the filters",
+    "Filter homes by school UNILAG (0 results)"
+  ],
+  "issues": [
+    {
+      "severity": "major",
+      "title": "University of Lagos missing from signup school list; Add School gives no feedback",
+      "page": "/auth/signup?type=student",
+      "what_happened": "At step 3 with Nigeria and Lagos selected, typing Lagos or UNILAG in School shows 'No school found'. Only UNIPORT appears. I used 'Add University of Lagos (UNILAG)', filled the dialog again (country, state, city), and tapped Add School twice. The dialog stayed open with no message. School is required, so I had to pick UNIPORT to continue. Later the Settings list did show UNILAG, so the add had worked without telling me.",
+      "expected": "UNILAG listed, since the site says it is starting near UNILAG. If I add a school, the dialog should close, pick it for me and confirm.",
+      "steps": [
+        "Go to /auth/signup?type=student and tap Next",
+        "Fill in the account details and tap Next",
+        "Pick Nigeria and Lagos, open School, type 'Lagos'",
+        "Tap Add, fill in country, state and city, tap Add School"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-29T21-48-29-062Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Searching 'UNILAG' returns zero homes",
+      "page": "/properties?q=UNILAG",
+      "what_happened": "The homepage search placeholder says 'e.g. UNILAG', but searching UNILAG shows '0 homes, No homes match'. All 4 listings say 'Near University of Lagos'. Searching Akoka found 2.",
+      "expected": "Searching UNILAG should show the homes near University of Lagos.",
+      "steps": [
+        "Open /",
+        "Type UNILAG in the search box",
+        "Tap Search homes"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-29T21-45-42-856Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Filtering by school UNILAG shows 0 homes",
+      "page": "/student/properties",
+      "what_happened": "In the Filters panel, choosing School 'University of Lagos (UNILAG)' changed the count to '0 homes match', though every listing is near University of Lagos.",
+      "expected": "The school filter should show the 4 UNILAG homes.",
+      "steps": [
+        "Sign in as a student",
+        "Go to Browse homes and open the filter button",
+        "Choose School: University of Lagos (UNILAG)"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-29T21-50-54-730Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Max price filter is in dollars",
+      "page": "/student/properties",
+      "what_happened": "The filter shows 'Max Price: $3,000' on a slider, while all rents are in NGN. I couldn't tell how to set my 45k naira limit.",
+      "expected": "Max price in naira (for example up to ₦45,000), ideally with a box to type the amount.",
+      "steps": [
+        "Go to Browse homes",
+        "Open the filters"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-29T21-50-05-481Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Help button covers the 'Sign in to request' button on listings",
+      "page": "/properties/demo-prop-5",
+      "what_happened": "On my small screen the round help (?) button sits on top of the main 'Sign in to request' button, so its text is cut off. The price also shows as 'NGN 30,000 / m...'.",
+      "expected": "The main action button and the price fully visible, with the help button out of the way.",
+      "steps": [
+        "Open /properties/demo-prop-5 on a 360px-wide phone while signed out",
+        "Look at the bottom bar"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-29T21-46-03-788Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Signup is long and doesn't sign you in at the end",
+      "page": "/auth/signup?type=student",
+      "what_happened": "The signup has 4 steps (display name plus legal name, country, state, school, phone). After 'Account Created!' it sent me to the sign-in page to choose Student and type my email and password again.",
+      "expected": "A shorter signup that leaves me signed in when it finishes.",
+      "steps": [
+        "Complete signup as a student",
+        "See the sign-in page appear"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Search text and URL out of sync",
+      "page": "/properties",
+      "what_happened": "After searching UNILAG, then Akoka with Enter, the results showed Akoka but the address still said ?q=UNILAG.",
+      "expected": "The address should match what I searched.",
+      "steps": [
+        "Search UNILAG from the homepage",
+        "Change the search to Akoka and press Enter"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "polish",
+      "title": "Filter amenities don't fit Nigerian students",
+      "page": "/student/properties",
+      "what_happened": "The amenities are Furnished, Wi-Fi, In-unit Laundry, Pet Friendly, Parking Spot and Gym Access. There's nothing for constant light, generator, borehole water or security.",
+      "expected": "Amenities students here care about: light or prepaid meter, generator or inverter, water, security, kitchen.",
+      "steps": [
+        "Open the filters on Browse homes"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-29T21-50-05-481Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Hero heading shows an empty green box at first",
+      "page": "/",
+      "what_happened": "The rotating word after 'minus the' was blank when the page loaded, just an empty olive box. A few seconds later it showed 'guesswork'.",
+      "expected": "A word visible straight away.",
+      "steps": [
+        "Open / on a phone",
+        "Look at the heading right away"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-29T21-45-12-426Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Only one photo on the budget room listing",
+      "page": "/properties/demo-prop-5",
+      "what_happened": "The 30k self contain has a single photo, which looks like a living room with a TV.",
+      "expected": "A few photos of the actual room, bathroom and compound.",
+      "steps": [
+        "Open /properties/demo-prop-5"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-29T21-46-03-788Z.png"
+    }
+  ],
+  "liked": [
+    "Homepage speaks to students: no agent fee, free",
+    "The dashboard looks clean, with Instagram-style bottom tabs",
+    "Saving a home with the heart was quick",
+    "Messaging the landlord directly felt like WhatsApp",
+    "Rents shown monthly in naira on the cards",
+    "Profile saved straight away with a clear 'Profile saved' message"
+  ],
+  "quote": "E fine and I fit message landlord direct, but the thing no even know UNILAG when you search am, and the price filter dey in dollars.",
+  "waiting_for": [
+    "Reply from landlord Grace Okafor about light, water and whether the 30k is monthly or yearly"
+  ]
+}

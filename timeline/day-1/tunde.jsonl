@@ -1,0 +1,81 @@
+{"time":"2026-12-29T21:44:52.683Z","cmd":"open","args":["/"],"url":"/","shot":"day-1/tunde/1798580690497-004.jpg","thought":null}
+{"time":"2026-12-29T21:45:10.129Z","cmd":"click","args":["51"],"url":"/","shot":"day-1/tunde/1798580707728-005.jpg","thought":"My guy Seyi said Lodger has no agent fee. 'No agent in the middle' sounds nice but I have heard sweet talk before. Let me see the rooms and the numbers first."}
+{"time":"2026-12-29T21:45:21.326Z","cmd":"type","args":["8","Akoka"],"url":"/","shot":"day-1/tunde/1798580720729-006.jpg","thought":"The headline says 'minus the' and then an empty green box. Maybe the word is still loading. The cookie box is covering half the search, let me close it. Those photos look like foreign magazine apartments, not Akoka."}
+{"time":"2026-12-29T21:45:23.431Z","cmd":"press","args":["Enter"],"url":"/properties","shot":"day-1/tunde/1798580722770-007.jpg","thought":null}
+{"time":"2026-12-29T21:45:32.790Z","cmd":"click","args":["9"],"url":"/properties","shot":"day-1/tunde/1798580732663-008.jpg","thought":"Top says '4 homes available near campus', then under it '2 homes' for Akoka. Only 4 homes in the whole site? That is small. And 2 in Akoka. Let me check the sort and filters."}
+{"time":"2026-12-29T21:45:43.222Z","cmd":"click","args":["22"],"url":"/properties","shot":"day-1/tunde/1798580743162-009.jpg","thought":"Max Price: $3,000?? Dollars? Rent here is in naira. And amenities: Gym, Pet Friendly, In-unit Laundry... where is power, generator, prepaid meter, borehole water? Those are what matter in Akoka."}
+{"time":"2026-12-29T21:45:49.884Z","cmd":"open","args":["/properties"],"url":"/properties","shot":"day-1/tunde/1798580749827-010.jpg","thought":null}
+{"time":"2026-12-29T21:45:53.682Z","cmd":"select","args":["10","Price: low to high"],"url":"/properties","shot":"day-1/tunde/1798580753637-011.jpg","thought":null}
+{"time":"2026-12-29T21:46:03.030Z","cmd":"open","args":["/properties/demo-prop-3"],"url":"/properties/demo-prop-3","shot":"day-1/tunde/1798580762975-012.jpg","thought":"Sorting by price works, good. Quiet studio at 60k is within my 90k and 'quiet' is what I need for my project. Let me open it and look for power and water info."}
+{"time":"2026-12-29T21:46:12.989Z","cmd":"scroll","args":["down"],"url":"/properties/demo-prop-3","shot":"day-1/tunde/1798580772943-013.jpg","thought":null}
+{"time":"2026-12-29T21:46:28.646Z","cmd":"open","args":["/auth/signup?type=student"],"url":"/auth/signup","shot":"day-1/tunde/1798580788609-014.jpg","thought":"Only one photo, and it is blurry, looks like a stock picture of an American living room. 'Reliable power' means nothing without hours or a meter type. No word on caution fee, agreement, service charge. I need an account to ask, so let me sign up."}
+{"time":"2026-12-29T21:46:37.828Z","cmd":"click","args":["4"],"url":"/auth/signup","shot":"day-1/tunde/1798580797661-015.jpg","thought":null}
+{"time":"2026-12-29T21:46:47.571Z","cmd":"type","args":["1","Tunde Bakare"],"url":"/auth/signup","shot":"day-1/tunde/1798580807529-016.jpg","thought":null}
+{"time":"2026-12-29T21:46:54.145Z","cmd":"type","args":["2","Babatunde Olumide Bakare"],"url":"/auth/signup","shot":"day-1/tunde/1798580814110-017.jpg","thought":null}
+{"time":"2026-12-29T21:47:00.710Z","cmd":"type","args":["3","tunde.bakare@testers.lodger"],"url":"/auth/signup","shot":"day-1/tunde/1798580820670-018.jpg","thought":null}
+{"time":"2026-12-29T21:47:07.259Z","cmd":"type","args":["4","••••••"],"url":"/auth/signup","shot":"day-1/tunde/1798580827221-019.jpg","thought":null}
+{"time":"2026-12-29T21:47:13.793Z","cmd":"type","args":["6","••••••"],"url":"/auth/signup","shot":"day-1/tunde/1798580833768-020.jpg","thought":null}
+{"time":"2026-12-29T21:47:23.532Z","cmd":"click","args":["10"],"url":"/auth/signup","shot":"day-1/tunde/1798580843491-021.jpg","thought":null}
+{"time":"2026-12-29T21:47:27.022Z","cmd":"select","args":["1","Nigeria"],"url":"/auth/signup","shot":"day-1/tunde/1798580847001-022.jpg","thought":null}
+{"time":"2026-12-29T21:47:30.828Z","cmd":"select","args":["2","Lagos"],"url":"/auth/signup","shot":"day-1/tunde/1798580850791-023.jpg","thought":null}
+{"time":"2026-12-29T21:47:53.422Z","cmd":"click","args":["3"],"url":"/auth/signup","shot":"day-1/tunde/1798580873390-024.jpg","thought":null}
+{"time":"2026-12-29T21:47:58.567Z","cmd":"type","args":["12","Lagos"],"url":"/auth/signup","shot":"day-1/tunde/1798580878504-025.jpg","thought":null}
+{"time":"2026-12-29T21:48:02.489Z","cmd":"type","args":["12","UNILAG"],"url":"/auth/signup","shot":"day-1/tunde/1798580882453-026.jpg","thought":null}
+{"time":"2026-12-29T21:48:07.008Z","cmd":"type","args":["12","University of Lagos"],"url":"/auth/signup","shot":"day-1/tunde/1798580886975-027.jpg","thought":"Wow. The homepage is all about UNILAG, the listings say 'Near University of Lagos', but in signup the school list is empty. 'No school found' even for Lagos and UNILAG. Am I supposed to add my own university?"}
+{"time":"2026-12-29T21:48:07.597Z","cmd":"click","args":["13"],"url":"/auth/signup","shot":"day-1/tunde/1798580887564-028.jpg","thought":null}
+{"time":"2026-12-29T21:48:10.792Z","cmd":"select","args":["3","Nigeria"],"url":"/auth/signup","shot":"day-1/tunde/1798580890762-029.jpg","thought":null}
+{"time":"2026-12-29T21:48:11.678Z","cmd":"select","args":["4","Lagos"],"url":"/auth/signup","shot":"day-1/tunde/1798580891635-030.jpg","thought":null}
+{"time":"2026-12-29T21:48:12.225Z","cmd":"type","args":["5","Akoka"],"url":"/auth/signup","shot":"day-1/tunde/1798580892185-031.jpg","thought":null}
+{"time":"2026-12-29T21:48:15.861Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/tunde/1798580895832-032.jpg","thought":null}
+{"time":"2026-12-29T21:48:23.728Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/tunde/1798580903683-033.jpg","thought":"'Failed to add school. Please try again.' So I can't pick UNILAG and I can't add it. Let me try once more, then cancel and see if school is even required."}
+{"time":"2026-12-29T21:48:24.294Z","cmd":"click","args":["6"],"url":"/auth/signup","shot":"day-1/tunde/1798580904251-034.jpg","thought":null}
+{"time":"2026-12-29T21:48:27.377Z","cmd":"type","args":["4","08031234567"],"url":"/auth/signup","shot":"day-1/tunde/1798580907341-035.jpg","thought":null}
+{"time":"2026-12-29T21:48:28.093Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/tunde/1798580907926-036.jpg","thought":null}
+{"time":"2026-12-29T21:48:36.628Z","cmd":"wait","args":["3000"],"url":"/auth/signup","shot":"day-1/tunde/1798580916591-037.jpg","thought":"School is required and the list is empty. Blocked at step 3 of 4. Maybe the list was still loading. Let me wait a bit and open it again."}
+{"time":"2026-12-29T21:48:37.221Z","cmd":"click","args":["3"],"url":"/auth/signup","shot":"day-1/tunde/1798580917156-038.jpg","thought":null}
+{"time":"2026-12-29T21:48:41.626Z","cmd":"press","args":["Escape"],"url":"/auth/signup","shot":"day-1/tunde/1798580921591-039.jpg","thought":null}
+{"time":"2026-12-29T21:48:42.558Z","cmd":"select","args":["2","Rivers"],"url":"/auth/signup","shot":"day-1/tunde/1798580922515-040.jpg","thought":null}
+{"time":"2026-12-29T21:48:43.127Z","cmd":"click","args":["3"],"url":"/auth/signup","shot":"day-1/tunde/1798580923083-041.jpg","thought":null}
+{"time":"2026-12-29T21:48:46.494Z","cmd":"type","args":["12","Port"],"url":"/auth/signup","shot":"day-1/tunde/1798580926459-042.jpg","thought":null}
+{"time":"2026-12-29T21:48:52.710Z","cmd":"press","args":["Escape"],"url":"/auth/signup","shot":"day-1/tunde/1798580932626-043.jpg","thought":null}
+{"time":"2026-12-29T21:48:59.425Z","cmd":"open","args":["/auth/signup?type=student"],"url":"/auth/signup","shot":"day-1/tunde/1798580939387-044.jpg","thought":"No schools at all, not even UNIPORT which the homepage brags about. Let me reload signup from the start, maybe it was a glitch."}
+{"time":"2026-12-29T21:49:06.002Z","cmd":"click","args":["4"],"url":"/auth/signup","shot":"day-1/tunde/1798580945975-045.jpg","thought":null}
+{"time":"2026-12-29T21:49:12.576Z","cmd":"type","args":["1","Tunde Bakare"],"url":"/auth/signup","shot":"day-1/tunde/1798580952532-046.jpg","thought":null}
+{"time":"2026-12-29T21:49:19.120Z","cmd":"type","args":["2","Babatunde Olumide Bakare"],"url":"/auth/signup","shot":"day-1/tunde/1798580959092-047.jpg","thought":null}
+{"time":"2026-12-29T21:49:25.674Z","cmd":"type","args":["3","tunde.bakare@testers.lodger"],"url":"/auth/signup","shot":"day-1/tunde/1798580965633-048.jpg","thought":null}
+{"time":"2026-12-29T21:49:32.220Z","cmd":"type","args":["4","••••••"],"url":"/auth/signup","shot":"day-1/tunde/1798580972192-049.jpg","thought":null}
+{"time":"2026-12-29T21:49:38.773Z","cmd":"type","args":["6","••••••"],"url":"/auth/signup","shot":"day-1/tunde/1798580978731-050.jpg","thought":null}
+{"time":"2026-12-29T21:49:45.335Z","cmd":"click","args":["10"],"url":"/auth/signup","shot":"day-1/tunde/1798580985303-051.jpg","thought":null}
+{"time":"2026-12-29T21:49:52.323Z","cmd":"select","args":["1","Nigeria"],"url":"/auth/signup","shot":"day-1/tunde/1798580992266-052.jpg","thought":null}
+{"time":"2026-12-29T21:49:54.290Z","cmd":"select","args":["2","Lagos"],"url":"/auth/signup","shot":"day-1/tunde/1798580994262-053.jpg","thought":null}
+{"time":"2026-12-29T21:49:57.821Z","cmd":"wait","args":["3000"],"url":"/auth/signup","shot":"day-1/tunde/1798580997780-054.jpg","thought":null}
+{"time":"2026-12-29T21:49:58.420Z","cmd":"click","args":["3"],"url":"/auth/signup","shot":"day-1/tunde/1798580998383-055.jpg","thought":null}
+{"time":"2026-12-29T21:50:02.402Z","cmd":"look","args":[],"url":"/auth/signup","shot":"day-1/tunde/1798581002369-056.jpg","thought":null}
+{"time":"2026-12-29T21:50:08.438Z","cmd":"type","args":["12","Lagos"],"url":"/auth/signup","shot":"day-1/tunde/1798581008402-057.jpg","thought":null}
+{"time":"2026-12-29T21:50:08.988Z","cmd":"look","args":[],"url":"/auth/signup","shot":"day-1/tunde/1798581008943-058.jpg","thought":null}
+{"time":"2026-12-29T21:50:14.070Z","cmd":"type","args":["12",""],"url":"/auth/signup","shot":"day-1/tunde/1798581014042-059.jpg","thought":null}
+{"time":"2026-12-29T21:50:14.673Z","cmd":"look","args":[],"url":"/auth/signup","shot":"day-1/tunde/1798581014633-060.jpg","thought":"Only UNIPORT shows up, and under Lagos state! UNILAG, the school on the homepage, is not there. I'll pick UNIPORT just to get past this, I hope I can change it later. Not happy."}
+{"time":"2026-12-29T21:50:18.707Z","cmd":"click","args":["13"],"url":"/auth/signup","shot":"day-1/tunde/1798581018663-061.jpg","thought":null}
+{"time":"2026-12-29T21:50:23.273Z","cmd":"type","args":["4","08031234567"],"url":"/auth/signup","shot":"day-1/tunde/1798581023244-062.jpg","thought":"Ah, now UNILAG appears. So the list was loading slowly, and searching 'Lagos' found nothing even though UNILAG was there. Confusing, I nearly picked the wrong school."}
+{"time":"2026-12-29T21:50:23.873Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/tunde/1798581023843-063.jpg","thought":null}
+{"time":"2026-12-29T21:50:27.035Z","cmd":"click","args":["4"],"url":"/auth/login","shot":"day-1/tunde/1798581026960-064.jpg","thought":null}
+{"time":"2026-12-29T21:50:30.889Z","cmd":"click","args":["1"],"url":"/auth/login","shot":"day-1/tunde/1798581030849-065.jpg","thought":"Account created, but it throws me to sign in again instead of just logging me in. Small thing, but why."}
+{"time":"2026-12-29T21:50:34.175Z","cmd":"type","args":["1","tunde.bakare@testers.lodger"],"url":"/auth/login","shot":"day-1/tunde/1798581034129-066.jpg","thought":null}
+{"time":"2026-12-29T21:50:34.736Z","cmd":"type","args":["3","••••••"],"url":"/auth/login","shot":"day-1/tunde/1798581034704-067.jpg","thought":null}
+{"time":"2026-12-29T21:50:35.320Z","cmd":"click","args":["4"],"url":"/student","shot":"day-1/tunde/1798581035269-068.jpg","thought":null}
+{"time":"2026-12-29T21:50:38.339Z","cmd":"look","args":[],"url":"/student","shot":"day-1/tunde/1798581038298-069.jpg","thought":null}
+{"time":"2026-12-29T21:50:45.870Z","cmd":"click","args":["10"],"url":"/student/notifications","shot":"day-1/tunde/1798581045833-070.jpg","thought":"This dashboard is clean, I like the 5 steps. One notification, let me see."}
+{"time":"2026-12-29T21:50:54.910Z","cmd":"open","args":["/student/account"],"url":"/student/account","shot":"day-1/tunde/1798581054832-071.jpg","thought":null}
+{"time":"2026-12-29T21:51:04.511Z","cmd":"look","args":[],"url":"/student/account","shot":"day-1/tunde/1798581064458-072.jpg","thought":null}
+{"time":"2026-12-29T21:51:14.027Z","cmd":"click","args":["29"],"url":"/student/account","shot":"day-1/tunde/1798581073975-073.jpg","thought":null}
+{"time":"2026-12-29T21:51:27.062Z","cmd":"click","args":["2"],"url":"/student/account","shot":"day-1/tunde/1798581087007-074.jpg","thought":null}
+{"time":"2026-12-29T21:51:33.609Z","cmd":"look","args":[],"url":"/student/account","shot":"day-1/tunde/1798581093570-075.jpg","thought":null}
+{"time":"2026-12-29T21:51:43.009Z","cmd":"click","args":["31"],"url":"/student/account","shot":"day-1/tunde/1798581102967-076.jpg","thought":null}
+{"time":"2026-12-29T21:51:58.338Z","cmd":"open","args":["/student/properties"],"url":"/student/properties","shot":"day-1/tunde/1798581118277-077.jpg","thought":"I saved, the button went grey but no 'saved' message. I guess it worked. Now back to rooms: I want to shortlist the 60k studio and the 85k duplex, and ask the studio landlord about power and fees."}
+{"time":"2026-12-29T21:52:07.566Z","cmd":"click","args":["29"],"url":"/student/properties","shot":"day-1/tunde/1798581127511-078.jpg","thought":null}
+{"time":"2026-12-29T21:52:14.167Z","cmd":"click","args":["27"],"url":"/student/properties","shot":"day-1/tunde/1798581134092-079.jpg","thought":null}
+{"time":"2026-12-29T21:52:27.934Z","cmd":"open","args":["/student/properties/demo-prop-3"],"url":"/student/properties/demo-prop-3","shot":"day-1/tunde/1798581147880-080.jpg","thought":"Hearts saved, nice. But now it says '6 homes available to rent right now' and I count only 4 cards. Before login it said 4. Which one is true? Also the bell still says 1 unread after I read it."}
+{"time":"2026-12-29T21:52:37.334Z","cmd":"click","args":["28"],"url":"/student/messages","shot":"day-1/tunde/1798581157267-081.jpg","thought":null}
+{"time":"2026-12-29T21:52:46.604Z","cmd":"look","args":[],"url":"/student/messages","shot":"day-1/tunde/1798581166539-082.jpg","thought":null}
+{"time":"2026-12-29T21:52:58.413Z","cmd":"type","args":["20","Good evening Ma. I'm Tunde, final year Mech Eng at UNILAG. I'm interested in the quiet studio at 7 Akoka Close (NGN 60,000/month). Please, how many hours of power do you get daily, is there a prepaid meter or generator, and is water from borehole? Also, apart from rent, is there any caution fee, agreement fee or service charge? And is rent paid monthly or yearly? Thank you."],"url":"/student/messages","shot":"day-1/tunde/1798581178357-083.jpg","thought":null}
+{"time":"2026-12-29T21:53:05.025Z","cmd":"click","args":["21"],"url":"/student/messages","shot":"day-1/tunde/1798581184975-084.jpg","thought":null}

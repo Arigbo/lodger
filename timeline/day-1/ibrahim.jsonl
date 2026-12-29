@@ -1,0 +1,85 @@
+{"time":"2026-12-29T21:44:52.855Z","cmd":"open","args":["/"],"url":"/","shot":"day-1/ibrahim/1798580690126-001.jpg","thought":null}
+{"time":"2026-12-29T21:45:12.629Z","cmd":"click","args":["51"],"url":"/","shot":"day-1/ibrahim/1798580710716-002.jpg","thought":"The headline reads 'minus the' and then an empty olive box where a word should be - looks like it didn't load. The cookie notice also sits over the search box on my laptop screen. The notice itself is reassuring: essential cookies only, no advertising. I will accept it, then read the privacy policy before I give them my details."}
+{"time":"2026-12-29T21:45:16.112Z","cmd":"open","args":["/privacy"],"url":"/privacy","shot":"day-1/ibrahim/1798580715413-003.jpg","thought":null}
+{"time":"2026-12-29T21:45:19.174Z","cmd":"scroll","args":["down"],"url":"/privacy","shot":"day-1/ibrahim/1798580718901-004.jpg","thought":null}
+{"time":"2026-12-29T21:45:27.705Z","cmd":"open","args":["/terms"],"url":"/terms","shot":"day-1/ibrahim/1798580727464-005.jpg","thought":"Privacy policy is properly written - names the NDPA, says the landlord sees my phone and legal name only when I send a request, Stripe holds card data. Good. Now the terms: I want to know what happens if I cancel or a landlord backs out."}
+{"time":"2026-12-29T21:45:38.211Z","cmd":"open","args":["/auth/signup"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580738158-006.jpg","thought":"Terms are fairly clear: lease is between me and landlord, Lodger takes 20% from the landlord, offline payments only recorded. Good that they warn me to visit before paying. But nothing explicit about cancelling a request before signing - I will check the FAQ later. Time to create an account."}
+{"time":"2026-12-29T21:45:47.264Z","cmd":"click","args":["4"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580747222-007.jpg","thought":null}
+{"time":"2026-12-29T21:46:00.283Z","cmd":"type","args":["1","Ibrahim Musa"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580760242-008.jpg","thought":"Simple, clean form. Display name vs legal name for contracts - sensible. I'll test them first: wrong confirm password, to see if they catch it."}
+{"time":"2026-12-29T21:46:06.895Z","cmd":"type","args":["2","Ibrahim Abubakar Musa"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580766816-009.jpg","thought":null}
+{"time":"2026-12-29T21:46:13.505Z","cmd":"type","args":["3","ibrahim.musa@testers.lodger"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580773458-010.jpg","thought":null}
+{"time":"2026-12-29T21:46:20.044Z","cmd":"type","args":["4","••••••"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580780017-011.jpg","thought":null}
+{"time":"2026-12-29T21:46:26.599Z","cmd":"type","args":["6","••••••"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580786557-012.jpg","thought":null}
+{"time":"2026-12-29T21:46:33.184Z","cmd":"click","args":["10"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580793126-013.jpg","thought":null}
+{"time":"2026-12-29T21:46:38.348Z","cmd":"click","args":["6"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580798313-014.jpg","thought":"Wait - it moved me to step 3 even though my two passwords did not match. No warning at all. That worries me; I'll go back and correct it myself rather than risk being locked out."}
+{"time":"2026-12-29T21:46:41.162Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580801131-015.jpg","thought":null}
+{"time":"2026-12-29T21:46:46.743Z","cmd":"type","args":["6","Tester#2026"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580806710-016.jpg","thought":null}
+{"time":"2026-12-29T21:46:47.342Z","cmd":"click","args":["10"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580807306-017.jpg","thought":null}
+{"time":"2026-12-29T21:46:48.228Z","cmd":"select","args":["1","Nigeria"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580808186-018.jpg","thought":null}
+{"time":"2026-12-29T21:46:51.661Z","cmd":"select","args":["2","Rivers"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580811624-019.jpg","thought":null}
+{"time":"2026-12-29T21:46:52.230Z","cmd":"click","args":["3"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580812194-020.jpg","thought":null}
+{"time":"2026-12-29T21:46:55.666Z","cmd":"type","args":["12","Port Harcourt"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580815624-021.jpg","thought":null}
+{"time":"2026-12-29T21:46:58.914Z","cmd":"type","args":["12","Uni"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580818870-022.jpg","thought":null}
+{"time":"2026-12-29T21:47:05.099Z","cmd":"type","args":["12",""],"url":"/auth/signup","shot":"day-1/ibrahim/1798580825060-023.jpg","thought":"No schools at all for Rivers State? The homepage literally says 'We're starting near UNILAG and UNIPORT' and the company is based in Port Harcourt, yet UNIPORT is not in the list. Let me clear the search and see what is in there."}
+{"time":"2026-12-29T21:47:08.159Z","cmd":"press","args":["Escape"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580828121-024.jpg","thought":null}
+{"time":"2026-12-29T21:47:09.032Z","cmd":"select","args":["2","Lagos"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580828985-025.jpg","thought":null}
+{"time":"2026-12-29T21:47:09.611Z","cmd":"click","args":["3"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580829576-026.jpg","thought":null}
+{"time":"2026-12-29T21:47:10.163Z","cmd":"type","args":["12","Lagos"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580830135-027.jpg","thought":null}
+{"time":"2026-12-29T21:47:14.761Z","cmd":"press","args":["Escape"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580834723-028.jpg","thought":"Out of curiosity I switched to Lagos - not even University of Lagos is there. So the school list seems empty for everyone. I will add my school by its full name, carefully spelled."}
+{"time":"2026-12-29T21:47:15.581Z","cmd":"select","args":["2","Rivers"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580835548-029.jpg","thought":null}
+{"time":"2026-12-29T21:47:16.176Z","cmd":"click","args":["3"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580836133-030.jpg","thought":null}
+{"time":"2026-12-29T21:47:16.722Z","cmd":"type","args":["12","University of Port Harcourt (UNIPORT)"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580836677-031.jpg","thought":null}
+{"time":"2026-12-29T21:47:17.293Z","cmd":"click","args":["13"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580837256-032.jpg","thought":null}
+{"time":"2026-12-29T21:47:21.210Z","cmd":"select","args":["3","Nigeria"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580841169-033.jpg","thought":null}
+{"time":"2026-12-29T21:47:22.042Z","cmd":"select","args":["4","Rivers"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580842003-034.jpg","thought":null}
+{"time":"2026-12-29T21:47:22.625Z","cmd":"type","args":["5","Port Harcourt"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580842569-035.jpg","thought":null}
+{"time":"2026-12-29T21:47:23.202Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580843162-036.jpg","thought":null}
+{"time":"2026-12-29T21:47:26.462Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580846424-037.jpg","thought":"'Failed to add school. Please try again.' I will try once more, as it says."}
+{"time":"2026-12-29T21:47:33.017Z","cmd":"click","args":["6"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580852984-038.jpg","thought":"Failed twice. I cannot add my own university. I will cancel and see whether the school is optional - only the phone says Required."}
+{"time":"2026-12-29T21:47:33.563Z","cmd":"type","args":["4","08031234567"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580853521-039.jpg","thought":null}
+{"time":"2026-12-29T21:47:34.125Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580854087-040.jpg","thought":null}
+{"time":"2026-12-29T21:47:42.443Z","cmd":"wait","args":["4000"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580862405-041.jpg","thought":"'School is required' - but there are no schools to pick and adding one fails. Maybe the list did not load. I will wait a few seconds and open the dropdown again before I give up."}
+{"time":"2026-12-29T21:47:42.991Z","cmd":"click","args":["3"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580862958-042.jpg","thought":null}
+{"time":"2026-12-29T21:47:43.518Z","cmd":"type","args":["12","Port"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580863491-043.jpg","thought":null}
+{"time":"2026-12-29T21:47:48.258Z","cmd":"press","args":["Escape"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580868228-044.jpg","thought":null}
+{"time":"2026-12-29T21:47:54.840Z","cmd":"open","args":["/auth/signup"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580874795-045.jpg","thought":null}
+{"time":"2026-12-29T21:48:01.506Z","cmd":"click","args":["4"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580881471-046.jpg","thought":null}
+{"time":"2026-12-29T21:48:08.096Z","cmd":"type","args":["1","Ibrahim Musa"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580888056-047.jpg","thought":null}
+{"time":"2026-12-29T21:48:14.643Z","cmd":"type","args":["2","Ibrahim Abubakar Musa"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580894616-048.jpg","thought":null}
+{"time":"2026-12-29T21:48:21.209Z","cmd":"type","args":["3","ibrahim.musa@testers.lodger"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580901175-049.jpg","thought":null}
+{"time":"2026-12-29T21:48:27.855Z","cmd":"type","args":["4","••••••"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580907751-050.jpg","thought":null}
+{"time":"2026-12-29T21:48:34.524Z","cmd":"type","args":["6","••••••"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580914489-051.jpg","thought":null}
+{"time":"2026-12-29T21:48:41.089Z","cmd":"click","args":["10"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580921059-052.jpg","thought":null}
+{"time":"2026-12-29T21:48:48.060Z","cmd":"select","args":["1","Nigeria"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580928026-053.jpg","thought":null}
+{"time":"2026-12-29T21:48:51.591Z","cmd":"wait","args":["3000"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580931555-054.jpg","thought":null}
+{"time":"2026-12-29T21:48:52.262Z","cmd":"click","args":["3"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580932153-055.jpg","thought":null}
+{"time":"2026-12-29T21:48:56.579Z","cmd":"click","args":["13"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580936535-056.jpg","thought":"Strange - after starting over, 'University of Port Harcourt (UNIPORT)' now appears, exactly as I typed it. So the add may have worked despite the red error telling me it failed. Confusing, but I'll take it."}
+{"time":"2026-12-29T21:48:57.522Z","cmd":"select","args":["2","Rivers"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580937483-057.jpg","thought":null}
+{"time":"2026-12-29T21:49:00.274Z","cmd":"type","args":["4","08031234567"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580940245-058.jpg","thought":null}
+{"time":"2026-12-29T21:49:00.879Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/ibrahim/1798580940848-059.jpg","thought":null}
+{"time":"2026-12-29T21:49:04.992Z","cmd":"click","args":["4"],"url":"/auth/login","shot":"day-1/ibrahim/1798580944968-060.jpg","thought":"Profile picture is optional. I don't have a proper headshot in my gallery, only room photos, so I'll skip it for now and create the account."}
+{"time":"2026-12-29T21:49:08.514Z","cmd":"wait","args":["3000"],"url":"/auth/login","shot":"day-1/ibrahim/1798580948490-061.jpg","thought":null}
+{"time":"2026-12-29T21:49:11.553Z","cmd":"click","args":["1"],"url":"/auth/login","shot":"day-1/ibrahim/1798580951462-062.jpg","thought":"Account created, but it sends me to sign in again instead of logging me in. A small extra step. No mention of email verification either."}
+{"time":"2026-12-29T21:49:14.641Z","cmd":"type","args":["1","ibrahim.musa@testers.lodger"],"url":"/auth/login","shot":"day-1/ibrahim/1798580954614-063.jpg","thought":null}
+{"time":"2026-12-29T21:49:15.188Z","cmd":"type","args":["3","••••••"],"url":"/auth/login","shot":"day-1/ibrahim/1798580955148-064.jpg","thought":null}
+{"time":"2026-12-29T21:49:15.844Z","cmd":"click","args":["4"],"url":"/student","shot":"day-1/ibrahim/1798580955729-065.jpg","thought":null}
+{"time":"2026-12-29T21:49:19.375Z","cmd":"wait","args":["3000"],"url":"/student","shot":"day-1/ibrahim/1798580959340-066.jpg","thought":null}
+{"time":"2026-12-29T21:49:23.124Z","cmd":"click","args":["11"],"url":"/student/account","shot":"day-1/ibrahim/1798580963077-067.jpg","thought":"In. A tidy dashboard with a 5-step progress bar - I like seeing the whole process laid out. Let me first finish my profile under Settings, since a landlord will judge me by it."}
+{"time":"2026-12-29T21:49:30.010Z","cmd":"click","args":["29"],"url":"/student/account","shot":"day-1/ibrahim/1798580969970-068.jpg","thought":"Settings are clear and the delete-account text is honest about what's kept. Phone 'shared only with people you rent with' - good. Odd: the privacy policy mentions a bio and WhatsApp links but I see no field for a bio here. Currency says 'Choose' - I'll set Naira."}
+{"time":"2026-12-29T21:49:33.498Z","cmd":"click","args":["2"],"url":"/student/account","shot":"day-1/ibrahim/1798580973458-069.jpg","thought":null}
+{"time":"2026-12-29T21:49:34.084Z","cmd":"click","args":["30"],"url":"/student/account","shot":"day-1/ibrahim/1798580974038-070.jpg","thought":null}
+{"time":"2026-12-29T21:49:37.159Z","cmd":"look","args":[],"url":"/student/account","shot":"day-1/ibrahim/1798580977121-071.jpg","thought":null}
+{"time":"2026-12-29T21:49:41.251Z","cmd":"click","args":["10"],"url":"/student/notifications","shot":"day-1/ibrahim/1798580981223-072.jpg","thought":"Save button went grey again, so I assume it saved, though I didn't catch any confirmation. Let me check the one notification, then go find rooms in Choba."}
+{"time":"2026-12-29T21:49:44.030Z","cmd":"click","args":["4"],"url":"/student/properties","shot":"day-1/ibrahim/1798580983987-073.jpg","thought":null}
+{"time":"2026-12-29T21:49:49.804Z","cmd":"wait","args":["2500"],"url":"/student/properties","shot":"day-1/ibrahim/1798580989712-074.jpg","thought":null}
+{"time":"2026-12-29T21:49:57.882Z","cmd":"type","args":["16","Choba"],"url":"/student/properties","shot":"day-1/ibrahim/1798580997844-075.jpg","thought":"It says 4 homes available but the page below is completely empty - no cards at all. Let me try searching for Choba and tapping Studio."}
+{"time":"2026-12-29T21:49:58.441Z","cmd":"press","args":["Enter"],"url":"/student/properties","shot":"day-1/ibrahim/1798580998382-076.jpg","thought":null}
+{"time":"2026-12-29T21:50:01.291Z","cmd":"type","args":["16",""],"url":"/student/properties","shot":"day-1/ibrahim/1798581001247-077.jpg","thought":null}
+{"time":"2026-12-29T21:50:01.855Z","cmd":"click","args":["23"],"url":"/student/properties","shot":"day-1/ibrahim/1798581001809-078.jpg","thought":null}
+{"time":"2026-12-29T21:50:10.068Z","cmd":"click","args":["24"],"url":"/student/properties","shot":"day-1/ibrahim/1798581010003-079.jpg","thought":"Now it shows a 'Rivers' filter I never set - it must come from my profile. Zero homes in Rivers State, zero studios. So the header '4 homes available' is misleading, and before I tapped Studio the page was just blank, with no 'no homes' message. Let me clear filters to see what the four are."}
+{"time":"2026-12-29T21:50:13.548Z","cmd":"look","args":[],"url":"/student/properties","shot":"day-1/ibrahim/1798581013507-080.jpg","thought":null}
+{"time":"2026-12-29T21:50:17.864Z","cmd":"click","args":["25"],"url":"/student/properties/demo-prop-3","shot":"day-1/ibrahim/1798581017817-081.jpg","thought":"The only studio is 'Quiet studio for postgraduates' - exactly my description, but it's near University of Lagos, 600km from my lab. I'll open it anyway to see how a listing looks and what the lease terms say."}
+{"time":"2026-12-29T21:50:21.152Z","cmd":"scroll","args":["down"],"url":"/student/properties/demo-prop-3","shot":"day-1/ibrahim/1798581021095-082.jpg","thought":null}
+{"time":"2026-12-29T21:50:30.383Z","cmd":"scroll","args":["up"],"url":"/student/properties/demo-prop-3","shot":"day-1/ibrahim/1798581030339-083.jpg","thought":"The listing page is well laid out and the house rules (quiet hours 10pm-7am) are exactly what I'd look for. But only one photo, and it's a sitting room with a sofa - no bed, kitchen or bathroom shown. No deposit, lease length or caution fee is stated anywhere. I'll save it just to try the shortlist, then check the FAQ about cancelling."}
+{"time":"2026-12-29T21:50:30.949Z","cmd":"click","args":["19"],"url":"/student/properties/demo-prop-3","shot":"day-1/ibrahim/1798581030908-084.jpg","thought":null}
+{"time":"2026-12-29T21:50:40.731Z","cmd":"open","args":["/faq"],"url":"/faq","shot":"day-1/ibrahim/1798581040681-085.jpg","thought":null}

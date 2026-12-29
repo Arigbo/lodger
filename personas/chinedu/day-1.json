@@ -1,0 +1,180 @@
+{
+  "tester": "chinedu",
+  "day": 1,
+  "mood": 2,
+  "summary": "I signed up and got one Choba self-contain listing live with photos, but publishing failed until I typed the map coordinates myself, and my own description was replaced by the robot one.",
+  "did": [
+    "Read the For landlords page and the fee table",
+    "Created a landlord account (4 steps) and signed in",
+    "Created a Self Contain listing at NGN 45,000/month near UNIPORT with 3 photos",
+    "Generated a lease template from property data",
+    "Published the listing after entering latitude/longitude by hand",
+    "Viewed the public listing page"
+  ],
+  "could_not": [
+    "Find UNIPORT by typing 'UNIPORT' or 'Port Harcourt' in the school search",
+    "Pin the property on the map (map stayed grey, Use my location failed)",
+    "Publish on the first two tries",
+    "Keep my own written description on the published listing",
+    "List several rooms in one block at once (one listing = one room type, 7 steps each)",
+    "Upload more than one photo per room box"
+  ],
+  "issues": [
+    {
+      "severity": "blocker",
+      "title": "Publish fails with no reason when map pin/coordinates are missing",
+      "page": "/landlord/properties/new",
+      "what_happened": "The Location step let me Continue with Latitude/Longitude empty (map was grey, Use my location gave 'Location Error'). On Review it said 'Ready to publish', but Publish listing gave 'Could not publish. Your work is still here, save it as a draft and try again.' Saving the draft and trying again failed the same way. It only worked after I went back and typed coordinates by hand.",
+      "expected": "Either the Location step should stop me and say the pin is required, or publish should work with just the address. The error should say what is wrong.",
+      "steps": [
+        "Sign in as a landlord, Add property",
+        "Fill step 1, on Location fill address and university but leave latitude/longitude empty",
+        "Continue through all steps to Review & Submit",
+        "Click Publish listing"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-29T21-49-40-305Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "My own description was replaced by the auto-drafted one",
+      "page": "/properties/eNUD0ME24pClL5Gyr5mp",
+      "what_happened": "On the Description step I clicked 'Draft for me', didn't like it, cleared it and typed my own description (borehole, prepaid meter, 3 rooms vacant). The live listing shows the robot text 'Welcome to Self-contain rooms in Choba, 5 mins walk to UNIPORT Abuja Park, a beautiful self contain...'.",
+      "expected": "The text I typed last should be what gets published.",
+      "steps": [
+        "Add property, on Description click 'Draft for me'",
+        "Replace the text with your own description",
+        "Continue and publish, then open the public page"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-29T21-50-51-698Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "School search can't find 'UNIPORT' or 'Port Harcourt'",
+      "page": "/landlord/properties/new",
+      "what_happened": "Typing 'UNIPORT' or 'Port Harcourt' in Academic Proximity said 'School not found' and offered to add a new school. Only typing 'University' showed 'University of Port Harcourt (UNIPORT)'. Your homepage says you are starting near UNIPORT.",
+      "expected": "Searching by the short name or the city should find the school, so landlords don't add duplicate schools.",
+      "steps": [
+        "Add property, go to Location",
+        "Open 'Select university...' and type UNIPORT"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-29T21-47-25-935Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Review page says 0 photos while also saying photos passed the check",
+      "page": "/landlord/properties/new",
+      "what_happened": "After uploading 3 photos, Review & publish showed 'Photos & videos: 0 Assets' next to 'Audit Passed: Your photos passed our automatic check'. The photos did show on the live listing.",
+      "expected": "Review should show 3 photos (with thumbnails) so I can check them before publishing.",
+      "steps": [
+        "Upload 3 photos on the Media step",
+        "Continue to Review & Submit"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-29T21-49-26-851Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Generated lease says 'Landlord: Nill' and assumes monthly rent",
+      "page": "/landlord/properties/new",
+      "what_happened": "Generate from Property Data made a lease with 'Landlord: Nill' and 'Tenant: Nill', and rent 'due on the 1st day of each month'. Students in Choba pay yearly or per semester.",
+      "expected": "My name (or the owner's name) as landlord, a clear placeholder for the tenant, and a choice of yearly/semester/monthly rent.",
+      "steps": [
+        "Add property, go to Lease Template",
+        "Click Generate from Property Data"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-29T21-48-12-250Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "No way to list a block of several rooms; one photo per box",
+      "page": "/landlord/properties/new",
+      "what_happened": "I manage 8 rooms, 3 of them vacant. I could only describe one unit (1 bed, 1 bath) and would have to repeat all 7 steps for each room. Each photo box (Kitchen, Living Room, Bedroom...) takes one photo only, and a self-contain has no living room, so I put a bedroom photo under 'Living Room' to reach the 3-photo minimum.",
+      "expected": "A way to say 'X rooms available in this building' or copy a listing, and to add several photos per room.",
+      "steps": [
+        "Add property, on step 1 look for number of units",
+        "On Media try to upload 2 photos to Bedroom"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-29T21-48-45-606Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Dashboard rent roll shows dollars",
+      "page": "/landlord",
+      "what_happened": "Monthly rent roll shows '$0' for a Nigerian landlord whose rents are in NGN.",
+      "expected": "NGN 0 / N0.",
+      "steps": ["Sign in as a new landlord and look at Home"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-29T21-46-34-366Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Amenities don't fit Nigeria",
+      "page": "/landlord/properties/new",
+      "what_happened": "The amenities offered are Dishwasher, Gym Access, Rooftop Access, In-unit Laundry and Pet Friendly. There is nothing for borehole/water, prepaid meter, generator/light, fence or gate man, which are what students ask about. Property types include Mansion, Penthouse and BHK, but nothing for a single room.",
+      "expected": "Local amenities students care about.",
+      "steps": ["Add property, step 3 Amenities & Rules"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-29T21-48-03-486Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "House rules split at commas",
+      "page": "/properties/eNUD0ME24pClL5Gyr5mp",
+      "what_happened": "My rule 'Rent paid yearly or per semester by transfer, receipt given.' showed as two separate rules: 'Rent paid yearly or per semester by transfer' and 'receipt given. No subletting.'",
+      "expected": "My rules shown as I wrote them.",
+      "steps": ["Write house rules with a comma in a sentence, publish, open the public page"],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Signup makes you sign in again and choose account type twice",
+      "page": "/auth/login",
+      "what_happened": "After 'Account Created!' I was sent to Sign in, had to choose 'Sign in as Landlord' again and type my email and password again.",
+      "expected": "To be signed in straight away after creating the account.",
+      "steps": ["Sign up as a landlord", "Click Create Account"],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Draft not saved automatically despite promise",
+      "page": "/landlord/properties/new",
+      "what_happened": "At step 5 of 7 it still said 'Not saved yet' until I pressed Save draft. The landlord page says 'Drafts save as you go'.",
+      "expected": "Automatic saving as I move between steps.",
+      "steps": ["Add property, fill steps 1 to 4, look at the status under the title"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-29T21-48-45-606Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Commission shown as % only, not the naira I receive",
+      "page": "/landlord/properties/new",
+      "what_happened": "Under Monthly rent it says 20% will be deducted and I receive 80%, but it doesn't show the amount (N36,000 for N45,000).",
+      "expected": "Show 'You receive N36,000' as I type the rent.",
+      "steps": ["Add property, type a rent on step 1"],
+      "screenshot": ""
+    },
+    {
+      "severity": "polish",
+      "title": "Strange wording in the listing form",
+      "page": "/landlord/properties/new",
+      "what_happened": "'Registry (Postal Code)', 'Municipality', 'Nation', 'Listing Authority', 'Monthly Valuation', 'Proxied: University of Port Harcourt', '1302 characters of legal protection', 'Property Deployed!'. WhatsApp asks for a URL instead of a number.",
+      "expected": "Plain words: City, Rent per month, Near, Listing published. A WhatsApp number field.",
+      "steps": ["Go through Add property to Review and Publish"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-29T21-50-40-660Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Homepage headline word hidden behind a green block",
+      "page": "/",
+      "what_happened": "The headline reads 'Your room near campus, minus the' and then an empty olive block where the last word should be.",
+      "expected": "The full headline readable.",
+      "steps": ["Open the homepage on a 1366x768 laptop"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-29T21-44-56-335Z.png"
+    }
+  ],
+  "liked": [
+    "The For landlords page explains the fee clearly, and transfer payments carry no fee",
+    "The dashboard sidebar is well organised (Requests, Leases, Maintenance, Transactions), which suits my reports to the owner",
+    "Generate lease from property data saved me typing a whole agreement",
+    "Photo upload was quick and the photos look good on the public page",
+    "There's a share link right after publishing"
+  ],
+  "quote": "It looks serious and the dashboard is what I need for the owner, but listing one room was a struggle, and it threw away the description I typed.",
+  "waiting_for": []
+}

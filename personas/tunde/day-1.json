@@ -1,0 +1,143 @@
+{
+  "tester": "tunde",
+  "day": 1,
+  "mood": 3,
+  "summary": "Signed up after a frustrating school picker, shortlisted two Akoka homes and messaged a landlord about power and hidden fees, but the listings lack the details I need and some numbers don't add up.",
+  "did": [
+    "Explored the homepage and searched for Akoka",
+    "Sorted homes by price low to high",
+    "Opened the Quiet studio listing (demo-prop-3) and read the details",
+    "Created a student account (on the second attempt at step 3)",
+    "Signed in and saw the student dashboard",
+    "Set currency to NGN in settings and saved",
+    "Saved the Quiet studio and the Shared duplex to my shortlist",
+    "Messaged landlord Grace Okafor about power, water, fees and rent frequency"
+  ],
+  "could_not": [
+    "Find UNILAG in the signup school list on the first try (it said 'No school found')",
+    "Add University of Lagos as a new school ('Failed to add school', twice)",
+    "Filter by power, generator, prepaid meter or water",
+    "See any caution fee, agreement fee, service charge or total move-in cost on a listing"
+  ],
+  "issues": [
+    {
+      "severity": "major",
+      "title": "Signup school list empty, search finds nothing, and Add School fails",
+      "page": "/auth/signup?type=student",
+      "what_happened": "At step 3 (Location & Contact) with Nigeria / Lagos selected, the School dropdown showed 'No school found' for an empty search, 'Lagos', 'UNILAG' and 'Port'. Clicking Add \"University of Lagos\" and submitting showed a red toast 'Failed to add school. Please try again.' twice. School is required, so I couldn't continue. Only after I restarted signup and waited did the list show UNIPORT, and later UNILAG, but typing 'Lagos' in the search still returned 'No school found' even though 'University of Lagos (UNILAG)' was in the list.",
+      "expected": "UNILAG listed straight away for Lagos, searching 'Lagos' or 'UNILAG' to find it, and Add School to work if my school were missing",
+      "steps": [
+        "Go to /auth/signup?type=student, choose Student, click Next",
+        "Fill in the account details and click Next",
+        "Choose Country Nigeria, State Lagos, then open School",
+        "See 'No school found'; type 'Lagos' or 'UNILAG', still nothing",
+        "Click Add, fill in the form and click Add School: 'Failed to add school'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-29T21-48-18-651Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Listing has no fees breakdown and no detail on power or water",
+      "page": "/properties/demo-prop-3",
+      "what_happened": "The studio shows only 'NGN 60,000 / month', 'All Utilities Included' and the words 'reliable power and water'. Nothing about caution deposit, agreement or legal fee, service charge, whether rent is monthly or yearly, hours of light, prepaid meter or generator, or water source. There is only one photo, and it is blurry.",
+      "expected": "A clear total move-in cost (rent plus any deposit or fees) and concrete power and water details, plus several real photos of the room",
+      "steps": [
+        "Open /properties/demo-prop-3",
+        "Scroll through About, What this home offers and the price card"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-29T21-46-13-086Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Home counts don't match the cards shown",
+      "page": "/student/properties",
+      "what_happened": "Logged in, the page says '6 homes available to rent right now' but shows only 4 cards. Logged out, /properties says '4 homes available near campus'.",
+      "expected": "The count to match the homes actually listed",
+      "steps": [
+        "Sign in as a student",
+        "Open Browse homes (/student/properties) and count the cards against the subtitle"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-29T21-52-14-268Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Price filter is in dollars and amenities don't fit Nigeria",
+      "page": "/properties",
+      "what_happened": "The Filters panel shows 'Max Price: $3,000' while every listing is in NGN. The amenities are Furnished, Wi-Fi, In-unit Laundry, Pet Friendly, Parking Spot and Gym Access, with no power or water options.",
+      "expected": "A price slider in naira, and filters for prepaid meter, generator or inverter, borehole water and security",
+      "steps": [
+        "Open /properties",
+        "Click Filters"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-29T21-45-35-961Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Homepage headline shows an empty green box",
+      "page": "/",
+      "what_happened": "The headline reads 'Your room near campus, minus the' followed by a blank olive block in both screenshots, so the key word never showed for me.",
+      "expected": "The full headline word ('paperwork') to show",
+      "steps": [
+        "Open / on a 1366x768 laptop"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-29T21-45-10-512Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Have to sign in again right after creating the account",
+      "page": "/auth/login",
+      "what_happened": "After 'Create Account' I landed on the sign-in page ('Account Created! Please sign in') and had to choose Student and enter my email and password again.",
+      "expected": "To be logged in straight away after signing up",
+      "steps": [
+        "Finish the 4-step signup and click Create Account"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "polish",
+      "title": "No confirmation when saving settings; notification badge stays after reading",
+      "page": "/student/account",
+      "what_happened": "Clicking Save changes only greyed out the button, with no 'Saved' message. The bell and sidebar still showed '1 unread' after I had opened the Welcome notification.",
+      "expected": "A short 'Changes saved' message, and the badge to clear once I've read the notification",
+      "steps": [
+        "Open Notifications, then go to Settings",
+        "Change Currency to NGN and click Save changes"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-29T21-51-45-525Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Message thread doesn't show which listing it's about",
+      "page": "/student/messages?conversationId=demo-landlord",
+      "what_happened": "'Ask a question' on the studio opened a plain chat with Grace Okafor, with no card or link showing the property.",
+      "expected": "The listing attached to the conversation, so the landlord knows which home I mean",
+      "steps": [
+        "Open /student/properties/demo-prop-3 and click Ask a question"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-29T21-53-09-353Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Help button covers the filter button and error toasts",
+      "page": "/properties",
+      "what_happened": "The round help button in the bottom right sits on top of 'Show 2 homes' in the Filters panel and on top of the red error toast during signup.",
+      "expected": "The help button not to overlap other buttons or messages",
+      "steps": [
+        "Open Filters on /properties and look at the bottom right"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-29T21-45-35-961Z.png"
+    }
+  ],
+  "liked": [
+    "No agent: 'Ask a question' goes straight to the landlord",
+    "Sorting by price worked instantly",
+    "The student dashboard is clean, with clear 5 steps from finding a home to moving in",
+    "Saving homes with the heart is quick, and the hearts stay filled",
+    "House rules (quiet hours 10pm to 7am) shown on the listing, which is good for my project work",
+    "Naira is available as a currency in settings"
+  ],
+  "quote": "No agent is a big plus, but they need to show the real fees and the light situation, and fix that signup before people give up.",
+  "waiting_for": [
+    "Grace Okafor's reply about power, water, fees and rent frequency for the Quiet studio at 7 Akoka Close"
+  ]
+}

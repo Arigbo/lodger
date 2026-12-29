@@ -1,0 +1,76 @@
+{"time":"2026-12-29T21:45:09.104Z","cmd":"open","args":["/"],"url":"/","shot":"day-1/ngozi/1798580707574-001.jpg","thought":"My friend Chioma said there's this site Lodger for finding rooms near campus. Let me see if it works on my phone without finishing my data."}
+{"time":"2026-12-29T21:45:24.704Z","cmd":"click","args":["42"],"url":"/","shot":"day-1/ngozi/1798580723739-002.jpg","thought":"Hmm, the big heading looks cut off, 'campus' is chopped at the bottom and there's an empty green block where a word should be. And the cookie box is covering half my small screen. Let me tap Got it."}
+{"time":"2026-12-29T21:45:34.684Z","cmd":"type","args":["3","Akoka"],"url":"/","shot":"day-1/ngozi/1798580733735-003.jpg","thought":"Okay the heading shows now but the green box is still empty, I can't read the word inside it. Anyway, the search box is clear. Let me search Akoka since that's where I want to be, near UNILAG."}
+{"time":"2026-12-29T21:45:40.443Z","cmd":"click","args":["4"],"url":"/properties","shot":"day-1/ngozi/1798580740415-004.jpg","thought":null}
+{"time":"2026-12-29T21:45:49.912Z","cmd":"click","args":["4"],"url":"/properties","shot":"day-1/ngozi/1798580749832-005.jpg","thought":"Only 2 homes in Akoka and both are single rooms. I need 2 bedrooms for me and Adaeze. Let me open the filter thing and see if I can set bedrooms and my budget of 120k."}
+{"time":"2026-12-29T21:46:00.128Z","cmd":"select","args":["12","2"],"url":"/properties","shot":"day-1/ngozi/1798580760096-006.jpg","thought":"Wait, Max Price is in dollars? $3,000? I'm in Lagos, rent is in naira. That's confusing, I don't know what that means for my 120k. Also the help bubble is sitting on top of the Show homes button. Let me at least set Beds to 2."}
+{"time":"2026-12-29T21:46:09.890Z","cmd":"click","args":["1"],"url":"/properties","shot":"day-1/ngozi/1798580769803-007.jpg","thought":"0 homes. And now it says 'Up to $3,000' as a filter even though I never touched the price. Let me remove Akoka and look at all of UNILAG, Yaba is close enough."}
+{"time":"2026-12-29T21:46:13.875Z","cmd":"click","args":["21"],"url":"/properties","shot":"day-1/ngozi/1798580773838-008.jpg","thought":null}
+{"time":"2026-12-29T21:46:14.580Z","cmd":"click","args":["4"],"url":"/properties","shot":"day-1/ngozi/1798580774553-009.jpg","thought":"There's the Yaba 2-bed for 120,000, exactly what me and Adaeze can afford together. Let me open it."}
+{"time":"2026-12-29T21:46:15.089Z","cmd":"look","args":[],"url":"/properties","shot":"day-1/ngozi/1798580775069-010.jpg","thought":null}
+{"time":"2026-12-29T21:46:18.573Z","cmd":"click","args":["22"],"url":"/properties","shot":"day-1/ngozi/1798580778550-011.jpg","thought":null}
+{"time":"2026-12-29T21:46:19.155Z","cmd":"click","args":["13"],"url":"/properties/demo-prop-2","shot":"day-1/ngozi/1798580779121-012.jpg","thought":null}
+{"time":"2026-12-29T21:46:23.629Z","cmd":"scroll","args":["down"],"url":"/properties/demo-prop-2","shot":"day-1/ngozi/1798580783588-013.jpg","thought":null}
+{"time":"2026-12-29T21:46:24.195Z","cmd":"scroll","args":["down"],"url":"/properties/demo-prop-2","shot":"day-1/ngozi/1798580784156-014.jpg","thought":null}
+{"time":"2026-12-29T21:46:39.183Z","cmd":"open","args":["/auth/signup?type=student"],"url":"/auth/signup","shot":"day-1/ngozi/1798580799167-015.jpg","thought":"The flat looks nice but there's only one photo, just a living room. I want to see the two bedrooms since Adaeze and I will each have one. The map is just grey, nothing loaded, maybe my data. And that round help button is covering the request button. Nothing here about sharing or splitting rent. Let me make an account so I can request."}
+{"time":"2026-12-29T21:46:48.699Z","cmd":"click","args":["4"],"url":"/auth/signup","shot":"day-1/ngozi/1798580808679-016.jpg","thought":null}
+{"time":"2026-12-29T21:47:02.383Z","cmd":"type","args":["1","Ngozi Eze"],"url":"/auth/signup","shot":"day-1/ngozi/1798580822368-017.jpg","thought":"Simple enough, Student is already picked. Four steps though, hope it's quick. Legal name for contracts, okay, I'll put my full name."}
+{"time":"2026-12-29T21:47:08.951Z","cmd":"type","args":["2","Ngozi Chiamaka Eze"],"url":"/auth/signup","shot":"day-1/ngozi/1798580828918-018.jpg","thought":null}
+{"time":"2026-12-29T21:47:15.498Z","cmd":"type","args":["3","ngozi.eze@testers.lodger"],"url":"/auth/signup","shot":"day-1/ngozi/1798580835472-019.jpg","thought":null}
+{"time":"2026-12-29T21:47:22.048Z","cmd":"type","args":["4","••••••"],"url":"/auth/signup","shot":"day-1/ngozi/1798580842019-020.jpg","thought":null}
+{"time":"2026-12-29T21:47:28.633Z","cmd":"type","args":["6","••••••"],"url":"/auth/signup","shot":"day-1/ngozi/1798580848614-021.jpg","thought":null}
+{"time":"2026-12-29T21:47:35.182Z","cmd":"click","args":["10"],"url":"/auth/signup","shot":"day-1/ngozi/1798580855161-022.jpg","thought":null}
+{"time":"2026-12-29T21:47:40.198Z","cmd":"select","args":["1","Nigeria"],"url":"/auth/signup","shot":"day-1/ngozi/1798580860166-023.jpg","thought":null}
+{"time":"2026-12-29T21:47:44.131Z","cmd":"select","args":["2","Lagos"],"url":"/auth/signup","shot":"day-1/ngozi/1798580864112-024.jpg","thought":null}
+{"time":"2026-12-29T21:47:55.108Z","cmd":"look","args":[],"url":"/auth/signup","shot":"day-1/ngozi/1798580875067-025.jpg","thought":null}
+{"time":"2026-12-29T21:47:58.265Z","cmd":"type","args":["12","Lagos"],"url":"/auth/signup","shot":"day-1/ngozi/1798580878237-026.jpg","thought":null}
+{"time":"2026-12-29T21:48:03.996Z","cmd":"wait","args":["3000"],"url":"/auth/signup","shot":"day-1/ngozi/1798580883969-027.jpg","thought":null}
+{"time":"2026-12-29T21:48:08.581Z","cmd":"type","args":["12","UNILAG"],"url":"/auth/signup","shot":"day-1/ngozi/1798580888563-028.jpg","thought":"No school found for Lagos?? The homepage literally says University of Lagos everywhere. Let me try UNILAG."}
+{"time":"2026-12-29T21:48:12.114Z","cmd":"wait","args":["3000"],"url":"/auth/signup","shot":"day-1/ngozi/1798580892087-029.jpg","thought":null}
+{"time":"2026-12-29T21:48:12.650Z","cmd":"type","args":["12","University"],"url":"/auth/signup","shot":"day-1/ngozi/1798580892627-030.jpg","thought":null}
+{"time":"2026-12-29T21:48:16.182Z","cmd":"wait","args":["3000"],"url":"/auth/signup","shot":"day-1/ngozi/1798580896152-031.jpg","thought":null}
+{"time":"2026-12-29T21:48:19.642Z","cmd":"look","args":[],"url":"/auth/signup","shot":"day-1/ngozi/1798580899582-032.jpg","thought":null}
+{"time":"2026-12-29T21:48:26.348Z","cmd":"type","args":["12","University of Lagos"],"url":"/auth/signup","shot":"day-1/ngozi/1798580906323-033.jpg","thought":"Only University of Port Harcourt shows up, and that's not even in Lagos state! Where is my school? The whole homepage is about UNILAG. I'll just add it myself I guess."}
+{"time":"2026-12-29T21:48:29.356Z","cmd":"wait","args":["2500"],"url":"/auth/signup","shot":"day-1/ngozi/1798580909339-034.jpg","thought":null}
+{"time":"2026-12-29T21:48:32.814Z","cmd":"click","args":["13"],"url":"/auth/signup","shot":"day-1/ngozi/1798580912789-035.jpg","thought":null}
+{"time":"2026-12-29T21:48:37.360Z","cmd":"select","args":["3","Nigeria"],"url":"/auth/signup","shot":"day-1/ngozi/1798580917260-036.jpg","thought":null}
+{"time":"2026-12-29T21:48:38.263Z","cmd":"select","args":["4","Lagos"],"url":"/auth/signup","shot":"day-1/ngozi/1798580918238-037.jpg","thought":null}
+{"time":"2026-12-29T21:48:38.797Z","cmd":"type","args":["5","Akoka, Lagos"],"url":"/auth/signup","shot":"day-1/ngozi/1798580918772-038.jpg","thought":null}
+{"time":"2026-12-29T21:48:39.464Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/ngozi/1798580919415-039.jpg","thought":"Annoying, it's asking me Country and State again even though I just picked them. Okay filled in."}
+{"time":"2026-12-29T21:48:46.612Z","cmd":"wait","args":["4000"],"url":"/auth/signup","shot":"day-1/ngozi/1798580926586-040.jpg","thought":null}
+{"time":"2026-12-29T21:48:56.291Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/ngozi/1798580936264-041.jpg","thought":"I pressed Add School, it said Adding... and then just went back to the same form. No message, nothing. Did it work? Let me try once more."}
+{"time":"2026-12-29T21:49:00.814Z","cmd":"wait","args":["4000"],"url":"/auth/signup","shot":"day-1/ngozi/1798580940787-042.jpg","thought":null}
+{"time":"2026-12-29T21:49:04.894Z","cmd":"click","args":["6"],"url":"/auth/signup","shot":"day-1/ngozi/1798580944875-043.jpg","thought":null}
+{"time":"2026-12-29T21:49:05.529Z","cmd":"type","args":["4","08031234567"],"url":"/auth/signup","shot":"day-1/ngozi/1798580945500-044.jpg","thought":"Same thing again. I'll cancel and skip the school, put my phone number and see if it lets me continue without it."}
+{"time":"2026-12-29T21:49:06.079Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/ngozi/1798580946062-045.jpg","thought":null}
+{"time":"2026-12-29T21:49:10.646Z","cmd":"click","args":["3"],"url":"/auth/signup","shot":"day-1/ngozi/1798580950620-046.jpg","thought":null}
+{"time":"2026-12-29T21:49:13.664Z","cmd":"wait","args":["2500"],"url":"/auth/signup","shot":"day-1/ngozi/1798580953633-047.jpg","thought":null}
+{"time":"2026-12-29T21:49:17.195Z","cmd":"type","args":["12","U"],"url":"/auth/signup","shot":"day-1/ngozi/1798580957173-048.jpg","thought":null}
+{"time":"2026-12-29T21:49:20.213Z","cmd":"wait","args":["2500"],"url":"/auth/signup","shot":"day-1/ngozi/1798580960195-049.jpg","thought":null}
+{"time":"2026-12-29T21:49:24.660Z","cmd":"look","args":[],"url":"/auth/signup","shot":"day-1/ngozi/1798580964632-050.jpg","thought":null}
+{"time":"2026-12-29T21:49:28.628Z","cmd":"click","args":["13"],"url":"/auth/signup","shot":"day-1/ngozi/1798580968600-051.jpg","thought":"Wait, NOW it shows University of Lagos (UNILAG) when I typed just 'U'? But typing 'Lagos' or 'UNILAG' said no school found. That's so strange. Picking it quickly before it disappears."}
+{"time":"2026-12-29T21:49:31.576Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/ngozi/1798580971551-052.jpg","thought":null}
+{"time":"2026-12-29T21:49:35.794Z","cmd":"click","args":["4"],"url":"/auth/signup","shot":"day-1/ngozi/1798580975769-053.jpg","thought":"Profile picture is optional and I only have room photos in my gallery right now, so I'll skip it. Create Account."}
+{"time":"2026-12-29T21:49:40.293Z","cmd":"wait","args":["4000"],"url":"/auth/login","shot":"day-1/ngozi/1798580980276-054.jpg","thought":null}
+{"time":"2026-12-29T21:49:44.193Z","cmd":"click","args":["1"],"url":"/auth/login","shot":"day-1/ngozi/1798580984165-055.jpg","thought":"Account created, but now I have to sign in again straight away? And it says Welcome Back like I've been here before. Okay, Student."}
+{"time":"2026-12-29T21:49:48.293Z","cmd":"type","args":["1","ngozi.eze@testers.lodger"],"url":"/auth/login","shot":"day-1/ngozi/1798580988276-056.jpg","thought":null}
+{"time":"2026-12-29T21:49:48.810Z","cmd":"type","args":["3","••••••"],"url":"/auth/login","shot":"day-1/ngozi/1798580988791-057.jpg","thought":null}
+{"time":"2026-12-29T21:49:49.369Z","cmd":"click","args":["4"],"url":"/auth/login","shot":"day-1/ngozi/1798580989343-058.jpg","thought":null}
+{"time":"2026-12-29T21:49:53.895Z","cmd":"wait","args":["4000"],"url":"/student","shot":"day-1/ngozi/1798580993875-059.jpg","thought":null}
+{"time":"2026-12-29T21:50:01.889Z","cmd":"click","args":["3"],"url":"/student","shot":"day-1/ngozi/1798581001860-060.jpg","thought":"This dashboard is nice and clean, the bottom menu is easy with my thumb. There's 1 notification, let me see."}
+{"time":"2026-12-29T21:50:04.846Z","cmd":"click","args":["2"],"url":"/student/account","shot":"day-1/ngozi/1798581004818-061.jpg","thought":null}
+{"time":"2026-12-29T21:50:09.496Z","cmd":"select","args":["17","NGN"],"url":"/student/account","shot":"day-1/ngozi/1798581009469-062.jpg","thought":"There's a Currency setting saying Choose. Maybe that's why the filter showed dollars. Let me set it to naira. I don't see anywhere to say I'm looking with a friend or a bio though."}
+{"time":"2026-12-29T21:50:12.615Z","cmd":"look","args":[],"url":"/student/account","shot":"day-1/ngozi/1798581012582-063.jpg","thought":null}
+{"time":"2026-12-29T21:50:16.278Z","cmd":"click","args":["19"],"url":"/student/account","shot":"day-1/ngozi/1798581016255-064.jpg","thought":null}
+{"time":"2026-12-29T21:50:18.801Z","cmd":"wait","args":["2000"],"url":"/student/account","shot":"day-1/ngozi/1798581018777-065.jpg","thought":null}
+{"time":"2026-12-29T21:50:25.283Z","cmd":"click","args":["27"],"url":"/student/properties","shot":"day-1/ngozi/1798581025256-066.jpg","thought":"Profile saved, good. Now let me browse homes while signed in and see if the price filter shows naira now."}
+{"time":"2026-12-29T21:50:28.227Z","cmd":"look","args":[],"url":"/student/properties","shot":"day-1/ngozi/1798581028181-067.jpg","thought":null}
+{"time":"2026-12-29T21:50:31.603Z","cmd":"click","args":["6"],"url":"/student/properties","shot":"day-1/ngozi/1798581031572-068.jpg","thought":null}
+{"time":"2026-12-29T21:50:43.637Z","cmd":"press","args":["Escape"],"url":"/student/properties","shot":"day-1/ngozi/1798581043599-069.jpg","thought":"Now it says Max Price NGN 3,000 with the slider all the way to the left, but still 4 homes match, and they all cost way more than 3,000. So the price filter doesn't really mean anything. I can't set my 120k budget. I'll just close it and go to the Yaba flat."}
+{"time":"2026-12-29T21:50:50.821Z","cmd":"open","args":["/student/properties/demo-prop-2"],"url":"/student/properties/demo-prop-2","shot":"day-1/ngozi/1798581050778-070.jpg","thought":null}
+{"time":"2026-12-29T21:51:00.599Z","cmd":"click","args":["7"],"url":"/student/properties/demo-prop-2","shot":"day-1/ngozi/1798581060574-071.jpg","thought":"There's a Save button and I can message the landlord, Grace. Let me save this one so I can show Adaeze later, then peek at the Request to rent form to see if I can add my friend."}
+{"time":"2026-12-29T21:51:07.216Z","cmd":"click","args":["22"],"url":"/student/properties/demo-prop-2","shot":"day-1/ngozi/1798581067183-072.jpg","thought":null}
+{"time":"2026-12-29T21:51:43.577Z","cmd":"type","args":["1","Hello ma, I'm Ngozi, 300-level Accounting at UNILAG. I'd like to rent this flat together with my friend Adaeze (also UNILAG), one room each, and we would split the 120,000 rent. Is that okay with you, and can both our names be on the lease? We'd like to move in from February. Could we arrange a viewing this week?"],"url":"/student/properties/demo-prop-2","shot":"day-1/ngozi/1798581103546-073.jpg","thought":"This form is simple and the quick message buttons are nice. But there's nowhere to add Adaeze as my flatmate, only me. I'll explain in the message and send it, so Grace knows it's two of us sharing."}
+{"time":"2026-12-29T21:51:50.156Z","cmd":"click","args":["6"],"url":"/student/properties/demo-prop-2","shot":"day-1/ngozi/1798581110118-074.jpg","thought":null}
+{"time":"2026-12-29T21:51:59.697Z","cmd":"wait","args":["3000"],"url":"/student/properties/demo-prop-2","shot":"day-1/ngozi/1798581119667-075.jpg","thought":null}
+{"time":"2026-12-29T21:52:09.458Z","cmd":"open","args":["/student/requests"],"url":"/student/requests","shot":"day-1/ngozi/1798581129437-076.jpg","thought":null}

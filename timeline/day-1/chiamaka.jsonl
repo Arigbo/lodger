@@ -1,0 +1,90 @@
+{"time":"2026-12-29T21:44:52.007Z","cmd":"open","args":["/"],"url":"/","shot":"day-1/chiamaka/1798580690673-001.jpg","thought":"My friend Ada said this Lodger thing helps you find rooms near campus. Make I check am quick, my hostel room is too crowded abeg."}
+{"time":"2026-12-29T21:45:07.616Z","cmd":"click","args":["42"],"url":"/","shot":"day-1/chiamaka/1798580705827-002.jpg","thought":"Hmm the big heading looks somehow, words cut off and one empty green box where text should be. And this cookie thing is covering half my screen. Let me tap Got it."}
+{"time":"2026-12-29T21:45:12.302Z","cmd":"wait","args":["2000"],"url":"/","shot":"day-1/chiamaka/1798580710628-003.jpg","thought":null}
+{"time":"2026-12-29T21:45:26.278Z","cmd":"wait","args":["4000"],"url":"/","shot":"day-1/chiamaka/1798580725167-004.jpg","thought":null}
+{"time":"2026-12-29T21:45:37.274Z","cmd":"type","args":["3","UNILAG"],"url":"/","shot":"day-1/chiamaka/1798580736839-005.jpg","thought":"Ah ok, the green box is changing words, I just caught it when e dey empty. Fine. Make I search UNILAG straight."}
+{"time":"2026-12-29T21:45:39.475Z","cmd":"click","args":["4"],"url":"/properties","shot":"day-1/chiamaka/1798580739450-006.jpg","thought":null}
+{"time":"2026-12-29T21:45:48.425Z","cmd":"type","args":["3","Akoka"],"url":"/properties","shot":"day-1/chiamaka/1798580748401-007.jpg","thought":"Wait o. Zero homes for UNILAG?? The search box itself said 'e.g. UNILAG' and the homepage showed rooms near University of Lagos. This one don confuse me."}
+{"time":"2026-12-29T21:45:48.953Z","cmd":"press","args":["Enter"],"url":"/properties","shot":"day-1/chiamaka/1798580748911-008.jpg","thought":null}
+{"time":"2026-12-29T21:45:53.363Z","cmd":"wait","args":["1500"],"url":"/properties","shot":"day-1/chiamaka/1798580753305-009.jpg","thought":null}
+{"time":"2026-12-29T21:45:57.773Z","cmd":"look","args":[],"url":"/properties","shot":"day-1/chiamaka/1798580757730-010.jpg","thought":"Akoka gives 2 homes but UNILAG gives zero? Funny. Anyway, NGN 30,000 budget room — that one is my size! Let me open it."}
+{"time":"2026-12-29T21:46:01.194Z","cmd":"click","args":["11"],"url":"/properties/demo-prop-5","shot":"day-1/chiamaka/1798580761161-011.jpg","thought":null}
+{"time":"2026-12-29T21:46:04.407Z","cmd":"look","args":[],"url":"/properties/demo-prop-5","shot":"day-1/chiamaka/1798580764379-012.jpg","thought":null}
+{"time":"2026-12-29T21:46:18.668Z","cmd":"open","args":["/auth/signup?type=student"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580778639-013.jpg","thought":"Room fine o, 30k is inside my budget. But only one photo, and that round help button is sitting on top of the 'Sign in to request' button, I can't even read it well. And price says '/ m...' cut off. Let me just create account."}
+{"time":"2026-12-29T21:46:27.941Z","cmd":"click","args":["4"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580787833-014.jpg","thought":null}
+{"time":"2026-12-29T21:46:41.819Z","cmd":"type","args":["1","Chiamaka"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580801791-015.jpg","thought":"4 steps?? Haba, Instagram signup no reach like this. Display name AND legal name... ok let me fill am sharp sharp."}
+{"time":"2026-12-29T21:46:48.349Z","cmd":"type","args":["2","Chiamaka Okafor"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580808334-016.jpg","thought":null}
+{"time":"2026-12-29T21:46:54.903Z","cmd":"type","args":["3","chiamaka.okafor@testers.lodger"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580814877-017.jpg","thought":null}
+{"time":"2026-12-29T21:47:01.450Z","cmd":"type","args":["4","••••••"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580821423-018.jpg","thought":null}
+{"time":"2026-12-29T21:47:07.984Z","cmd":"type","args":["6","••••••"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580827964-019.jpg","thought":null}
+{"time":"2026-12-29T21:47:13.532Z","cmd":"click","args":["10"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580833516-020.jpg","thought":null}
+{"time":"2026-12-29T21:47:16.704Z","cmd":"click","args":["1"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580836676-021.jpg","thought":null}
+{"time":"2026-12-29T21:47:20.119Z","cmd":"type","args":["12","Nigeria"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580840092-022.jpg","thought":"Full world list starting from Afghanistan, for a Nigerian student site? Let me type Nigeria."}
+{"time":"2026-12-29T21:47:23.119Z","cmd":"click","args":["13"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580843093-023.jpg","thought":null}
+{"time":"2026-12-29T21:47:23.733Z","cmd":"click","args":["2"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580843704-024.jpg","thought":null}
+{"time":"2026-12-29T21:47:26.638Z","cmd":"type","args":["12","Lagos"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580846615-025.jpg","thought":null}
+{"time":"2026-12-29T21:47:29.584Z","cmd":"click","args":["13"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580849562-026.jpg","thought":null}
+{"time":"2026-12-29T21:47:30.138Z","cmd":"click","args":["3"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580850109-027.jpg","thought":null}
+{"time":"2026-12-29T21:47:33.465Z","cmd":"type","args":["12","Lagos"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580853441-028.jpg","thought":null}
+{"time":"2026-12-29T21:47:39.492Z","cmd":"type","args":["12","UNILAG"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580859464-029.jpg","thought":"No school found for Lagos?! The whole homepage dey talk UNILAG UNILAG, and my school no dey the list. Let me try UNILAG."}
+{"time":"2026-12-29T21:47:40.036Z","cmd":"type","args":["12","University"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580860015-030.jpg","thought":null}
+{"time":"2026-12-29T21:47:44.483Z","cmd":"type","args":["12","University of Lagos (UNILAG)"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580864463-031.jpg","thought":"Only UNIPORT shows, and I even chose Lagos state. Where is UNILAG? Abeg let me just add it myself."}
+{"time":"2026-12-29T21:47:48.048Z","cmd":"click","args":["13"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580868020-032.jpg","thought":null}
+{"time":"2026-12-29T21:47:51.834Z","cmd":"click","args":["3"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580871814-033.jpg","thought":"Another form inside the form, and I have to pick Nigeria and Lagos AGAIN. I already chose them nah. Chai."}
+{"time":"2026-12-29T21:47:52.371Z","cmd":"look","args":[],"url":"/auth/signup","shot":"day-1/chiamaka/1798580872334-034.jpg","thought":null}
+{"time":"2026-12-29T21:47:55.965Z","cmd":"type","args":["9","Nigeria"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580875943-035.jpg","thought":null}
+{"time":"2026-12-29T21:47:56.481Z","cmd":"look","args":[],"url":"/auth/signup","shot":"day-1/chiamaka/1798580876451-036.jpg","thought":null}
+{"time":"2026-12-29T21:47:59.630Z","cmd":"click","args":["10"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580879613-037.jpg","thought":null}
+{"time":"2026-12-29T21:48:00.180Z","cmd":"click","args":["4"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580880158-038.jpg","thought":null}
+{"time":"2026-12-29T21:48:00.698Z","cmd":"type","args":["9","Lagos"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580880679-039.jpg","thought":null}
+{"time":"2026-12-29T21:48:04.880Z","cmd":"click","args":["10"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580884861-040.jpg","thought":null}
+{"time":"2026-12-29T21:48:05.400Z","cmd":"type","args":["5","Akoka"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580885381-041.jpg","thought":null}
+{"time":"2026-12-29T21:48:05.965Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580885940-042.jpg","thought":null}
+{"time":"2026-12-29T21:48:10.864Z","cmd":"wait","args":["2000"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580890848-043.jpg","thought":null}
+{"time":"2026-12-29T21:48:17.517Z","cmd":"look","args":[],"url":"/auth/signup","shot":"day-1/chiamaka/1798580897485-044.jpg","thought":"I tapped Add School and nothing happened. Button looks faded. Let me tap am once more."}
+{"time":"2026-12-29T21:48:20.718Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580900697-045.jpg","thought":null}
+{"time":"2026-12-29T21:48:24.248Z","cmd":"wait","args":["3000"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580904219-046.jpg","thought":null}
+{"time":"2026-12-29T21:48:29.774Z","cmd":"click","args":["6"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580909736-047.jpg","thought":"Twice now, Add School just dey hang. No error, nothing. I go cancel am, put my phone number and see if e go let me pass without school."}
+{"time":"2026-12-29T21:48:33.313Z","cmd":"type","args":["4","08031234567"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580913295-048.jpg","thought":null}
+{"time":"2026-12-29T21:48:33.880Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580913853-049.jpg","thought":null}
+{"time":"2026-12-29T21:48:37.633Z","cmd":"click","args":["3"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580917583-050.jpg","thought":null}
+{"time":"2026-12-29T21:48:38.182Z","cmd":"type","args":["12","Lagos"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580918160-051.jpg","thought":null}
+{"time":"2026-12-29T21:48:43.903Z","cmd":"type","args":["12","Port Harcourt"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580923876-052.jpg","thought":"School is required, but my school no dey, and adding it no work. I no fit stay here all day. I go just pick UNIPORT make I enter, I fit change am later abi? This one no make sense at all."}
+{"time":"2026-12-29T21:48:46.896Z","cmd":"type","args":["12","University"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580926864-053.jpg","thought":null}
+{"time":"2026-12-29T21:48:52.519Z","cmd":"click","args":["13"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580932476-054.jpg","thought":null}
+{"time":"2026-12-29T21:48:53.219Z","cmd":"click","args":["7"],"url":"/auth/signup","shot":"day-1/chiamaka/1798580933183-055.jpg","thought":null}
+{"time":"2026-12-29T21:48:57.094Z","cmd":"click","args":["4"],"url":"/auth/login","shot":"day-1/chiamaka/1798580937080-056.jpg","thought":"Profile picture optional, I no get fine selfie for gallery now, skip. Create Account!"}
+{"time":"2026-12-29T21:49:00.603Z","cmd":"wait","args":["3000"],"url":"/auth/login","shot":"day-1/chiamaka/1798580940575-057.jpg","thought":null}
+{"time":"2026-12-29T21:49:04.982Z","cmd":"click","args":["1"],"url":"/auth/login","shot":"day-1/chiamaka/1798580944963-058.jpg","thought":"Account created but now I must sign in again? Why e no just log me in. Ok."}
+{"time":"2026-12-29T21:49:08.461Z","cmd":"type","args":["1","chiamaka.okafor@testers.lodger"],"url":"/auth/login","shot":"day-1/chiamaka/1798580948436-059.jpg","thought":null}
+{"time":"2026-12-29T21:49:08.995Z","cmd":"type","args":["3","••••••"],"url":"/auth/login","shot":"day-1/chiamaka/1798580948968-060.jpg","thought":null}
+{"time":"2026-12-29T21:49:09.646Z","cmd":"click","args":["4"],"url":"/student","shot":"day-1/chiamaka/1798580949592-061.jpg","thought":null}
+{"time":"2026-12-29T21:49:13.164Z","cmd":"wait","args":["3000"],"url":"/student","shot":"day-1/chiamaka/1798580953134-062.jpg","thought":null}
+{"time":"2026-12-29T21:49:21.848Z","cmd":"click","args":["10"],"url":"/student/account","shot":"day-1/chiamaka/1798580961829-063.jpg","thought":"Ok this dashboard is clean, e resemble proper app, bottom tabs like Instagram. Now make I go change that UNIPORT nonsense to UNILAG in settings."}
+{"time":"2026-12-29T21:49:24.415Z","cmd":"look","args":[],"url":"/student/account","shot":"day-1/chiamaka/1798580964389-064.jpg","thought":null}
+{"time":"2026-12-29T21:49:27.517Z","cmd":"click","args":["14"],"url":"/student/account","shot":"day-1/chiamaka/1798580967489-065.jpg","thought":null}
+{"time":"2026-12-29T21:49:28.082Z","cmd":"look","args":[],"url":"/student/account","shot":"day-1/chiamaka/1798580968045-066.jpg","thought":null}
+{"time":"2026-12-29T21:49:32.549Z","cmd":"click","args":["32"],"url":"/student/account","shot":"day-1/chiamaka/1798580972519-067.jpg","thought":"Wait, UNILAG dey here now?! So that Add School thing worked but e no tell me, the box just hung there. Make I pick am and save."}
+{"time":"2026-12-29T21:49:33.082Z","cmd":"look","args":[],"url":"/student/account","shot":"day-1/chiamaka/1798580973047-068.jpg","thought":null}
+{"time":"2026-12-29T21:49:35.999Z","cmd":"look","args":[],"url":"/student/account","shot":"day-1/chiamaka/1798580975970-069.jpg","thought":null}
+{"time":"2026-12-29T21:49:40.882Z","cmd":"click","args":["19"],"url":"/student/account","shot":"day-1/chiamaka/1798580980854-070.jpg","thought":null}
+{"time":"2026-12-29T21:49:42.883Z","cmd":"wait","args":["1500"],"url":"/student/account","shot":"day-1/chiamaka/1798580982861-071.jpg","thought":null}
+{"time":"2026-12-29T21:49:55.631Z","cmd":"open","args":["/student/properties"],"url":"/student/properties","shot":"day-1/chiamaka/1798580995599-072.jpg","thought":"Profile saved, school now UNILAG. Sharp. Now make I browse rooms properly, I want see under 45k."}
+{"time":"2026-12-29T21:50:05.396Z","cmd":"click","args":["6"],"url":"/student/properties","shot":"day-1/chiamaka/1798581005374-073.jpg","thought":null}
+{"time":"2026-12-29T21:50:19.350Z","cmd":"look","args":[],"url":"/student/properties","shot":"day-1/chiamaka/1798581019313-074.jpg","thought":"Max Price: $3,000?? Dollar? All the rooms are in naira. How I go use this slider to set 45k naira? And no option for light or water, but Gym Access and Pet Friendly. Na America app?"}
+{"time":"2026-12-29T21:50:28.479Z","cmd":"click","args":["4"],"url":"/student/properties","shot":"day-1/chiamaka/1798581028418-075.jpg","thought":null}
+{"time":"2026-12-29T21:50:35.021Z","cmd":"look","args":[],"url":"/student/properties","shot":"day-1/chiamaka/1798581034984-076.jpg","thought":null}
+{"time":"2026-12-29T21:50:44.084Z","cmd":"click","args":["19"],"url":"/student/properties","shot":"day-1/chiamaka/1798581044045-077.jpg","thought":null}
+{"time":"2026-12-29T21:50:50.613Z","cmd":"look","args":[],"url":"/student/properties","shot":"day-1/chiamaka/1798581050592-078.jpg","thought":null}
+{"time":"2026-12-29T21:51:01.535Z","cmd":"click","args":["15"],"url":"/student/properties","shot":"day-1/chiamaka/1798581061493-079.jpg","thought":"Choose UNILAG under school and it says 0 homes match. But every single listing write 'Near University of Lagos'! Same wahala like the search before. I go clear am."}
+{"time":"2026-12-29T21:51:08.062Z","cmd":"look","args":[],"url":"/student/properties","shot":"day-1/chiamaka/1798581068030-080.jpg","thought":null}
+{"time":"2026-12-29T21:51:27.076Z","cmd":"click","args":["17"],"url":"/student/properties","shot":"day-1/chiamaka/1798581087031-081.jpg","thought":null}
+{"time":"2026-12-29T21:51:33.642Z","cmd":"click","args":["13"],"url":"/student/properties","shot":"day-1/chiamaka/1798581093613-082.jpg","thought":null}
+{"time":"2026-12-29T21:51:42.623Z","cmd":"look","args":[],"url":"/student/properties","shot":"day-1/chiamaka/1798581102585-083.jpg","thought":null}
+{"time":"2026-12-29T21:51:52.542Z","cmd":"click","args":["12"],"url":"/student/properties/demo-prop-5","shot":"day-1/chiamaka/1798581112520-084.jpg","thought":"Saved the 30k room, heart works. Now I wan ask landlord about light and water before anything. Let me open am."}
+{"time":"2026-12-29T21:52:01.741Z","cmd":"click","args":["14"],"url":"/student/messages","shot":"day-1/chiamaka/1798581121721-085.jpg","thought":null}
+{"time":"2026-12-29T21:52:13.396Z","cmd":"type","args":["7","Good evening ma, I saw your room at St. Finbarr's Road (the 30k self contain). Please is the light constant and is there running water? And is the 30k monthly or you collect one year upfront? Thank you"],"url":"/student/messages","shot":"day-1/chiamaka/1798581133371-086.jpg","thought":null}
+{"time":"2026-12-29T21:52:19.987Z","cmd":"click","args":["8"],"url":"/student/messages","shot":"day-1/chiamaka/1798581139943-087.jpg","thought":null}
+{"time":"2026-12-29T21:52:28.043Z","cmd":"wait","args":["1500"],"url":"/student/messages","shot":"day-1/chiamaka/1798581148020-088.jpg","thought":null}
+{"time":"2026-12-29T21:52:40.790Z","cmd":"click","args":["3"],"url":"/student/messages","shot":"day-1/chiamaka/1798581160760-089.jpg","thought":"This chat page fine, e resemble WhatsApp small. Message don go. Make I check that 1 notification before I sleep."}
+{"time":"2026-12-29T21:52:50.874Z","cmd":"wait","args":["1000"],"url":"/student/messages","shot":"day-1/chiamaka/1798581170849-090.jpg","thought":null}

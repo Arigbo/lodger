@@ -1,0 +1,150 @@
+{
+  "tester": "ngozi",
+  "day": 1,
+  "mood": 3,
+  "summary": "Found a 2-bed in Yaba at exactly our budget and sent a request, but signing up nearly failed because my school wouldn't show up, and the price filter is useless.",
+  "did": [
+    "Explored the homepage and searched for Akoka",
+    "Used the filters to find 2-bedroom homes",
+    "Viewed the Modern 2-bed flat in Yaba (NGN 120,000)",
+    "Created a student account (after struggling with the school picker)",
+    "Signed in, saved profile and set currency to NGN",
+    "Saved the Yaba flat to my shortlist",
+    "Sent a request to Grace Okafor explaining I want to share with my friend Adaeze"
+  ],
+  "could_not": [
+    "Find University of Lagos by searching 'Lagos', 'UNILAG' or 'University of Lagos' in the sign-up school picker",
+    "Add my school with 'Add New School' (pressed it twice, nothing happened, no message)",
+    "Set a max price of NGN 120,000 in filters",
+    "Add my flatmate Adaeze to the request or lease",
+    "See photos of the bedrooms in the Yaba flat"
+  ],
+  "issues": [
+    {
+      "severity": "major",
+      "title": "School search in sign-up can't find University of Lagos; Add New School fails silently",
+      "page": "/auth/signup?type=student",
+      "what_happened": "On step 3 School is required. Searching 'Lagos', 'UNILAG' and 'University of Lagos' all said 'No school found'. 'University' showed only University of Port Harcourt, even with Lagos state picked. Pressing 'Add New School' showed 'Adding...' then went back to the same form with no message, twice. University of Lagos (UNILAG) only appeared when I typed just 'U'.",
+      "expected": "Typing Lagos or UNILAG shows University of Lagos (UNILAG) straight away, since the whole site is about UNILAG. If adding a school fails, tell me why.",
+      "steps": [
+        "Go to /auth/signup?type=student, choose Student, fill details, Next",
+        "Pick Nigeria and Lagos",
+        "Open School and type 'Lagos' or 'UNILAG': 'No school found'",
+        "Click Add, fill the form, press Add School: nothing happens",
+        "Type only 'U': University of Lagos (UNILAG) appears"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-29T21-48-19-746Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Max price filter shows dollars and doesn't filter anything",
+      "page": "/properties",
+      "what_happened": "Signed out, the filter said 'Max Price: $3,000' and added an 'Up to $3,000' chip I never set. Signed in with currency NGN, it said 'Max Price: NGN 3,000' with the slider all the way left, yet '4 homes match' (all of them cost NGN 30,000 to 120,000).",
+      "expected": "Prices in naira with a sensible range (for example up to NGN 500,000) so I can set my NGN 120,000 budget, and the results actually follow it.",
+      "steps": [
+        "Open /properties (signed out), tap the filter button: Max Price $3,000",
+        "Sign in as a student with currency NGN, open /student/properties and the filter: Max Price NGN 3,000, 4 homes match"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-29T21-50-35-273Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "No way to rent with a flatmate",
+      "page": "/student/properties/demo-prop-2",
+      "what_happened": "The Request to rent form only has me. There's nothing to add a co-tenant or split rent, and nothing on the listing about sharing.",
+      "expected": "A way to invite my friend so we both appear on the request and the lease, or at least some info on how shared leases work.",
+      "steps": [
+        "Sign in as a student, open a 2-bed listing, tap Request to rent"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-29T21-51-20-525Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Floating help button covers main buttons",
+      "page": "/properties/demo-prop-2",
+      "what_happened": "On my small screen the round help button sits on top of 'Sign in to request' on the listing and 'Show 2 homes' in the filters. The price also gets cut to 'NGN 120,000 / ...'.",
+      "expected": "Main buttons fully visible and tappable.",
+      "steps": [
+        "Open /properties/demo-prop-2 on a 360px-wide phone while signed out"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-29T21-46-22-998Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Listing has only one photo, no bedrooms",
+      "page": "/properties/demo-prop-2",
+      "what_happened": "The 2-bed flat has 1 photo (a living room). The homepage promises photos of the rooms.",
+      "expected": "Photos of each bedroom, kitchen and bathroom.",
+      "steps": [
+        "Open /properties/demo-prop-2"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-29T21-46-22-998Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Have to sign in again right after creating an account",
+      "page": "/auth/login",
+      "what_happened": "After 'Create Account' I was sent to a 'Welcome Back' sign-in page and had to choose Student and type my email and password again.",
+      "expected": "Be signed in straight away after sign-up.",
+      "steps": [
+        "Complete sign-up on /auth/signup"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Add New School asks for country and state again",
+      "page": "/auth/signup?type=student",
+      "what_happened": "I had already picked Nigeria and Lagos but the Add New School box asked for them again.",
+      "expected": "Fill them in from what I already chose.",
+      "steps": [
+        "On sign-up step 3, pick Nigeria and Lagos, then try to add a school"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-29T21-48-50-087Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Homepage heading has an empty green box and clipped text",
+      "page": "/",
+      "what_happened": "In 'Your room near campus, minus the ___' the word inside the green box was invisible both times I looked, and on first load 'campus' was cut off at the bottom.",
+      "expected": "The word is readable.",
+      "steps": [
+        "Open / on a small phone"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-29T21-45-24-889Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Search page counts don't agree, and '1 homes match'",
+      "page": "/properties?q=Akoka",
+      "what_happened": "The heading says '4 homes available near campus' while the results say '2 homes'. The filter header said '1 homes match'.",
+      "expected": "One clear count, and '1 home match(es)'.",
+      "steps": [
+        "Search Akoka from the homepage, open filters, set Beds 2 and remove Akoka"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-29T21-45-43-641Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Map showed only grey",
+      "page": "/properties/demo-prop-2",
+      "what_happened": "The 'Where you'll live' map was blank grey with just a pin. Could be my connection.",
+      "expected": "Streets around the flat.",
+      "steps": [
+        "Open /properties/demo-prop-2 and scroll to 'Where you'll live'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-29T21-46-24-287Z.png"
+    }
+  ],
+  "liked": [
+    "The student dashboard is clean, with a bottom menu that's easy to use with one thumb",
+    "Prices on listings are in naira and clear",
+    "The request form is short and has handy quick-message buttons",
+    "My requests clearly shows Pending and 'Waiting for Grace Okafor to reply'",
+    "The cookie notice says no ads or tracking cookies"
+  ],
+  "quote": "It found me a 2-bed at exactly our budget, but signing up and the price filter nearly made me give up.",
+  "waiting_for": [
+    "Grace Okafor to reply to my request for the Modern 2-bed flat in Yaba, about sharing with Adaeze, both names on the lease, and a viewing"
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "tester": "ibrahim",
+  "day": 1,
+  "mood": 2,
+  "summary": "I read the privacy and terms pages, struggled through sign-up because my university wasn't listed and adding it 'failed', then found no homes at all near UNIPORT.",
+  "did": [
+    "Read the homepage, privacy policy, terms of service and FAQ",
+    "Created a student account (ibrahim.musa@testers.lodger)",
+    "Added University of Port Harcourt (UNIPORT) as my school (it showed an error but appeared after I restarted the form)",
+    "Signed in and checked the dashboard and the welcome notification",
+    "Set my currency to NGN in Settings",
+    "Browsed homes, filtered by Studio, opened 'Quiet studio for postgraduates'",
+    "Saved that studio to my shortlist"
+  ],
+  "could_not": [
+    "Pick my university from the school list (the list was empty for Rivers and Lagos)",
+    "Add my school without getting an error",
+    "Find any home in Port Harcourt / Choba / Aluu",
+    "Find out whether a rental request can be withdrawn, or what happens if a landlord never replies"
+  ],
+  "issues": [
+    {
+      "severity": "blocker",
+      "title": "School list is empty and 'Add school' says it failed, but School is required",
+      "page": "/auth/signup",
+      "what_happened": "At step 3 of sign-up, the School dropdown showed 'No school found' for every search (Port Harcourt, Uni, Lagos), even for University of Lagos. 'Add New School' showed a red 'Failed to add school. Please try again.' twice. Next showed 'School is required.' so I could not continue. Only after restarting the whole form did my typed school appear in the list.",
+      "expected": "UNIPORT and UNILAG listed already (the homepage says you are starting there), and if I add a school, a clear success or a real failure, not a false error.",
+      "steps": [
+        "Go to /auth/signup, choose Student, fill step 2",
+        "At step 3 choose Nigeria and Rivers, open School and search 'Port Harcourt'",
+        "See 'No school found'; click Add, fill in the dialog, click Add School",
+        "See 'Failed to add school'; cancel, enter phone, click Next: 'School is required.'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-29T21-47-25-696Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Sign-up accepts passwords that don't match",
+      "page": "/auth/signup",
+      "what_happened": "At step 2 I typed Tester#2026 as the password and Tester#2025 as the confirmation. Next took me to step 3 with no warning.",
+      "expected": "A 'Passwords do not match' message before I move on.",
+      "steps": [
+        "Go to /auth/signup, choose Student, Next",
+        "Enter different values in Password and Confirm Password",
+        "Click Next: you go to step 3"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-29T21-46-41-254Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Browse page is blank because of a hidden Rivers filter, while the header says '4 homes available'",
+      "page": "/student/properties",
+      "what_happened": "On first opening Browse homes, the page said '4 homes available to rent right now' but showed no cards and no 'no results' message. Only when I tapped 'Studio' did a 'Rivers' filter chip appear, with '0 homes'. I never set that filter.",
+      "expected": "Either show all homes, or clearly show the location filter from my profile with a 'No homes in Rivers yet' message and an easy way to remove it.",
+      "steps": [
+        "Sign up as a student with State = Rivers",
+        "Open Browse homes",
+        "See the header count but an empty page; tap Studio to reveal the Rivers chip"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-29T21-49-51-997Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "No listings near UNIPORT although the site says it is starting there",
+      "page": "/student/properties",
+      "what_happened": "All 4 homes are near University of Lagos. Nothing in Choba, Aluu or Port Harcourt, though the homepage says 'From Akoka to Choba' and the company is based in Port Harcourt.",
+      "expected": "At least some UNIPORT listings, or an honest 'coming soon to Port Harcourt' note with a way to be told when homes appear.",
+      "steps": ["Open /properties or /student/properties", "Search 'Choba' or filter by Rivers"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-29T21-50-01-954Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Listing lacks deposit, lease length and enough photos",
+      "page": "/student/properties/demo-prop-3",
+      "what_happened": "The studio listing has one photo (a sitting room with a sofa; no bed, kitchen or bathroom) and says nothing about caution fee, deposit, agency or legal fees, or minimum lease length.",
+      "expected": "Several photos of every room and the full upfront costs and lease term before I request.",
+      "steps": ["Open /student/properties/demo-prop-3"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-29T21-50-21-246Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "After creating an account I'm sent to sign in again",
+      "page": "/auth/login",
+      "what_happened": "After 'Account Created!' I had to choose Student and type my email and password again.",
+      "expected": "To be signed in straight away after creating the account.",
+      "steps": ["Finish sign-up", "You land on the sign-in page"],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Add School dialog asks for country and state again",
+      "page": "/auth/signup",
+      "what_happened": "I had already chosen Nigeria and Rivers, but the Add New School dialog started empty and asked for both again.",
+      "expected": "The dialog filled in with what I had already chosen.",
+      "steps": ["At sign-up step 3 choose Nigeria and Rivers", "Open School, click Add"],
+      "screenshot": ""
+    },
+    {
+      "severity": "polish",
+      "title": "Homepage headline missing a word, and cookie notice covers the search box",
+      "page": "/",
+      "what_happened": "The headline read 'Your room near campus, minus the' and then an empty olive box (the page text says 'paperwork'). On my 1366x768 laptop the cookie notice covered the search box.",
+      "expected": "The full headline visible, and the cookie notice not covering the main search.",
+      "steps": ["Open / on a 1366x768 screen"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-29T21-44-56-201Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Notification badge stays at 1 after reading it, and no 'saved' confirmation in Settings",
+      "page": "/student/notifications",
+      "what_happened": "After I opened Notifications, the sidebar still said '1 new'. Saving my currency in Settings gave no confirmation I could see; the button just went grey.",
+      "expected": "The badge clears once I've seen it, and a short 'Saved' message.",
+      "steps": ["Open /student/notifications and check the sidebar", "Change Currency in /student/account and click Save changes"],
+      "screenshot": ""
+    },
+    {
+      "severity": "polish",
+      "title": "Profile has no bio or WhatsApp field, though the privacy policy mentions them",
+      "page": "/student/account",
+      "what_happened": "The privacy policy lists a short bio and WhatsApp or X links as profile details, but Settings has no fields for them.",
+      "expected": "Either the fields exist, or the policy matches what I can actually enter.",
+      "steps": ["Open /student/account"],
+      "screenshot": ""
+    }
+  ],
+  "liked": [
+    "The privacy policy and terms are clear and specific: NDPA, Stripe, who sees my phone number and when",
+    "The cookie notice: essential cookies only, no advertising or analytics",
+    "Separate display name and legal name for contracts",
+    "A clean dashboard with the 5-step journey laid out",
+    "The delete-account text is honest about what is kept",
+    "The listing page clearly states house rules (quiet hours) and 'requesting is free, you only pay after you sign'",
+    "The FAQ says nothing is binding until you sign the lease"
+  ],
+  "quote": "It looks serious and the paperwork is well thought out, but right now there is nothing in Choba, and sign-up almost wouldn't let me in.",
+  "waiting_for": []
+}

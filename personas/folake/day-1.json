@@ -1,0 +1,176 @@
+{
+  "tester": "folake",
+  "day": 1,
+  "mood": 2,
+  "summary": "I opened a landlord account and went through all seven steps to list my first self-contain, but Publish did nothing, the draft lost my photos, description and lease, and my room is still not live.",
+  "did": [
+    "Read the For landlords page and understood the fees (transfer: no fee, card: 20%)",
+    "Created a landlord account (folake.adeyemi@testers.lodger) and signed in",
+    "Filled all 7 steps of Add a property for one self-contain at 50,000 naira a month",
+    "Added University of Lagos (UNILAG) myself because it was missing from the list",
+    "Generated a lease, uploaded 4 photos, wrote my own description",
+    "Saved the listing as a draft"
+  ],
+  "could_not": [
+    "Publish my listing: the Publish listing button did nothing",
+    "Put the pin on the map: the map stayed grey and Use my location did nothing",
+    "Keep my photos, description and lease in the draft: they were gone when I reopened it",
+    "List my other two self-contains (I stopped after the first one failed)"
+  ],
+  "issues": [
+    {
+      "severity": "blocker",
+      "title": "Publish listing does nothing and shows no message when the map pin was not set",
+      "page": "/landlord/properties/new",
+      "what_happened": "On step 7 the screen said 'Audit Passed' and 'Ready to publish'. I pressed Publish listing twice and nothing happened: no success message, no error, the page stayed the same. The test tool also printed a console error: 'Publish failed: FirebaseError: Function setDoc() called with invalid data. Unsupported field value: undefined (found in field location.lat ...)'. I had left Latitude and Longitude empty because the map was grey, and step 2 let me continue without them.",
+      "expected": "Either my listing goes live with a clear 'Your listing is live' message, or step 2 stops me and tells me in plain words that I must put the pin on the map.",
+      "steps": [
+        "Sign up as a landlord and open Add property",
+        "Step 2: type an address and pick a university, leave the map pin and Latitude/Longitude empty, press Continue",
+        "Finish steps 3 to 6 (3 or more photos)",
+        "Step 7: press Publish listing"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-29T21-53-07-637Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Draft loses photos, description and generated lease without warning",
+      "page": "/landlord/properties",
+      "what_happened": "I saved a draft on step 4 and then went on through steps 5 to 7 (photos, description, review). Publish failed, so I tapped Properties in the bottom bar. Nothing warned me about unsaved changes. The draft showed 'Step 4 of 7 · 43% complete'. When I reopened it, the lease box was empty, and my photos and description were not kept.",
+      "expected": "The form saves as I go, as the landlord page promises ('Drafts save as you go'), or at least warns me before I leave with unsaved changes.",
+      "steps": [
+        "Start Add property, press Save draft on step 4 after Generate from Property Data",
+        "Go on to add photos (step 5) and a description (step 6)",
+        "On step 7 tap Properties in the bottom bar",
+        "Open the draft with Continue"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "major",
+      "title": "University of Lagos missing from the university list",
+      "page": "/landlord/properties/new",
+      "what_happened": "In step 2, under 'Academic Proximity', the list showed only University of Port Harcourt (UNIPORT). Typing 'Lagos' or 'UNILAG' found nothing, so I had to add the school myself through an 'Add New School' form.",
+      "expected": "UNILAG is in the list, because the home page says Lodger is starting near UNILAG and shows listings 'Near University of Lagos'.",
+      "steps": [
+        "Add property, go to step 2",
+        "Open Select university",
+        "Type 'UNILAG' or 'Lagos'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-29T21-47-58-412Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Map stays grey and Use my location does nothing",
+      "page": "/landlord/properties/new",
+      "what_happened": "On step 2 the map was a plain grey box with a blue pin and no streets. Pressing Use my location filled nothing, and the Latitude and Longitude boxes stayed empty. I don't know those numbers myself.",
+      "expected": "A map of my area to tap on, or the site finds the spot from the address I typed.",
+      "steps": [
+        "Add property, step 2",
+        "Look at the map and press Use my location"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-29T21-54-55-875Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Fee message on rent step contradicts the landlord page",
+      "page": "/landlord/properties/new",
+      "what_happened": "Step 1 says '20% of the total amount will be deducted as commission. You will receive the remaining 80%.' The For landlords page says rent paid to me directly by transfer has no fee.",
+      "expected": "The same message in both places: 20% only when the student pays by card, no fee for a transfer.",
+      "steps": [
+        "Read the cost table on /landlords",
+        "Open Add property and look under Monthly rent"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-29T21-45-37-365Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Generated lease says 'Landlord: Nill' and leaves {{BRACKETS}}",
+      "page": "/landlord/properties/new",
+      "what_happened": "Generate from Property Data made a lease with 'Landlord: Nill' even though I am signed in as Folake Adeyemi. It also left {{DATE_TODAY}}, {{PROPERTY_ZIP}} and {{SECURITY_DEPOSIT}} in the text, but the form never asked me for a deposit. The rules line ends with two full stops. The note 'Variables in {{DOUBLE_BRACES}} will be replaced' means nothing to me.",
+      "expected": "My name in the lease, a question about the deposit, and plain words instead of codes.",
+      "steps": [
+        "Add property, step 4",
+        "Press Generate from Property Data"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-29T21-50-20-130Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Amenities don't fit Nigerian student housing",
+      "page": "/landlord/properties/new",
+      "what_happened": "Step 3 offers Dishwasher, Gym Access, Rooftop Access, In-unit Laundry and Pet Friendly, but nothing for generator, prepaid meter, borehole water or a gateman, which are what students ask about.",
+      "expected": "Options like Generator, Prepaid meter, Borehole/running water, Gateman/security, Kitchen.",
+      "steps": [
+        "Add property, step 3"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-29T21-49-46-603Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Dashboard shows rent in dollars",
+      "page": "/landlord",
+      "what_happened": "'Monthly rent roll' on my dashboard says $0, but my rent is in naira.",
+      "expected": "₦0",
+      "steps": [
+        "Sign in as a new landlord and look at the Home dashboard"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-29T21-46-34-936Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Too many hard words in the listing form",
+      "page": "/landlord/properties/new",
+      "what_happened": "I saw: 'Nation', 'Municipality (City)', 'Registry (Postal Code)' with 'ZIP code' inside, 'Academic Proximity', 'Strategic placement near educational hubs increases conversion by 40%', and on review 'Listing Authority', 'Monthly Valuation', 'Location Hub', 'Proxied:', 'Legal Framework', '1242 characters of legal protection' and '4 Assets'. My description is not shown on the review page.",
+      "expected": "Plain words like Country, Area/City, Nearest university, Rent per month, Your lease, Photos.",
+      "steps": [
+        "Go through Add property steps 2 and 7"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-29T21-52-40-353Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Sign-up asks for a 'WhatsApp URL' and makes me sign in again afterwards",
+      "page": "/auth/signup?type=landlord",
+      "what_happened": "Step 3 asks for a 'WhatsApp URL' with an example 'https://wa.me/11234567890' (not a Nigerian number). After Create Account I was sent to a sign-in page that says 'Welcome Back' and had to type my email and password again.",
+      "expected": "Ask for my WhatsApp number (or a 'same as phone' tick), and sign me in straight away after I create the account.",
+      "steps": [
+        "Sign up as a landlord through to step 3, then Create Account"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-29T21-46-08-657Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Photo thumbnails blank on review page",
+      "page": "/landlord/properties/new",
+      "what_happened": "On step 7 the four photo boxes beside '4 Assets' were empty grey squares, and the top of the listing card was a grey strip. On step 5 my photos showed fine.",
+      "expected": "Small pictures of my photos.",
+      "steps": [
+        "Upload photos on step 5 and go on to step 7"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-29T21-53-07-637Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Empty green box in the home page headline; help button covers Back",
+      "page": "/",
+      "what_happened": "The headline reads 'minus the' and then a big green box with nothing inside it on my screen. On sign-up step 3 the round green help button sits on top of the Back button.",
+      "expected": "The word shows inside the box, and the help button does not cover other buttons.",
+      "steps": [
+        "Open / on a 390px phone",
+        "Open /auth/signup?type=landlord and go to step 3"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-29T21-44-55-810Z.png"
+    }
+  ],
+  "liked": [
+    "The cost table on the For landlords page is clear, with big readable writing",
+    "Uploading photos was easy, and I could see each picture after adding it",
+    "The dashboard looks clean and tidy",
+    "'Save draft' and 'Step X of 7' told me where I was"
+  ],
+  "quote": "It looks fine and the photos part is easy, but after seven steps my room still did not go up, and it is full of big grammar and dollars. I will try again with my son.",
+  "waiting_for": [
+    "Nothing from other people yet. My listing is not published, so no student can request it."
+  ]
+}
