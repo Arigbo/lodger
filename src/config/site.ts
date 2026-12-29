@@ -23,7 +23,7 @@ export const siteConfig = {
     'list property for students',
   ],
   blogUrl: 'https://lodger-blog.vercel.app/',
-  supportEmail: 'support@lodger.com',
+  supportEmail: 'jesse.arigbo.aedeveloper@gmail.com',
   /**
    * Who runs Lodger, as named in the privacy policy and terms. Replace with the
    * CAC-registered company name, RC number and registered address once they exist.
@@ -32,7 +32,7 @@ export const siteConfig = {
     entity: 'Lodger',
     address: 'Port Harcourt, Rivers State, Nigeria',
     /** Where privacy requests and complaints go. Must be an inbox the team reads. */
-    privacyEmail: 'support@lodger.com',
+    privacyEmail: 'jesse.arigbo.aedeveloper@gmail.com',
     lastUpdated: 'December 29, 2026',
   },
   /** Share of each rent payment Lodger keeps; shown to landlords when they set a price. */
