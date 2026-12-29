@@ -55,6 +55,9 @@ async function serve() {
   const { chromium } = createRequire(import.meta.url)('playwright');
   const browser = await chromium.launch();
   const tabs = new Map(); // tester id -> { context, page, events }
+  for (const signal of ['SIGTERM', 'SIGINT']) {
+    process.on(signal, async () => { await browser.close().catch(() => {}); process.exit(0); });
+  }
 
   async function tab(id) {
     if (tabs.has(id)) return tabs.get(id);
@@ -172,7 +175,8 @@ async function serve() {
       };
     });
     const events = t.events.splice(0);
-    await t.context.storageState({ path: t.sessionFile }).catch(() => {});
+    // IndexedDB holds the Firebase login, so include it or testers are signed out every day.
+    await t.context.storageState({ path: t.sessionFile, indexedDB: true }).catch(() => {});
     return [
       `PAGE: ${info.title} (${info.url}), scrolled ${info.scrolled}`,
       info.dialog ? `DIALOG OPEN: ${info.dialog}` : null,

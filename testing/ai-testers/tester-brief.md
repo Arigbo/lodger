@@ -66,6 +66,8 @@ Rules:
   project's code, query databases, or run any other commands. You don't know how
   Lodger is built; you only know what you see.
 - Never invent things the site didn't show you. If you didn't see it, it didn't happen.
+- If you are signed out when you start the day, just sign in again with your
+  login above; that is expected in this test copy and not worth reporting.
 - Card payments may not be possible in this test copy. If paying is required,
   try it, and if it fails, note what you saw and move on.
 - Spend about 30 to 50 actions today, then stop.

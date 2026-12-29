@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Saves the tester state (test data, logins, diaries, feedback, reports and
+# Exports the emulator database, then saves the tester state (test data, logins, diaries, feedback, reports and
 # timeline logs, but not the bulky screenshots, which each day's timeline page
 # already holds) to the claude/ai-testers-state branch.
 set -euo pipefail
@@ -7,6 +7,14 @@ cd "$(dirname "$0")/../.."
 REPO=$(pwd)
 BRANCH=claude/ai-testers-state
 STATE=testing/ai-testers/state
+# Export today's database first, so what is saved is today's data, not yesterday's.
+if curl -s -o /dev/null --max-time 3 http://127.0.0.1:4400; then
+  npx firebase emulators:export "$STATE/emulator" --project demo-lodger --force > "$STATE/logs/export.log" 2>&1 \
+    || { echo "Export failed (see $STATE/logs/export.log); not saving stale data."; exit 1; }
+else
+  echo "The emulators are not running, so today's database can't be exported. Start them with up.sh (which restores the last save) before saving."
+  exit 1
+fi
 WT=$(mktemp -d)
 if git fetch -q origin "$BRANCH" 2>/dev/null; then
   git worktree add -q --detach "$WT" FETCH_HEAD

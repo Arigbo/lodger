@@ -26,7 +26,7 @@ Run from the repository root, on the latest code branch.
 7. Write `state/reports/day-N.md` from the testers' `day-N.json` files: what
    happened, issues ranked by severity and how many testers hit each, what was
    fixed, what is pending for tomorrow.
-8. `testing/ai-testers/save-state.sh`, then `testing/ai-testers/down.sh`.
+8. `testing/ai-testers/save-state.sh` (exports today's database and saves everything; it refuses to save if the export fails), then `testing/ai-testers/down.sh`.
 
 On day 10, also write `state/reports/final.md`: the top problems across all ten
 days with evidence, each persona's story, what worked, and recommended fixes in
