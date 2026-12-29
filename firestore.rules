@@ -21,7 +21,7 @@ service cloud.firestore {
     function isAdmin() {
       return signedIn() && (
         // Only a verified email counts: anyone can create an unverified account with any address.
-        (request.auth.token.email == 'admin@lodger.com' && request.auth.token.email_verified == true) ||
+        (request.auth.token.get('email', '') == 'admin@lodger.com' && request.auth.token.get('email_verified', false) == true) ||
         exists(/databases/$(database)/documents/admin_users/$(request.auth.uid))
       );
     }
