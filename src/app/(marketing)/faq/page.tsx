@@ -27,7 +27,8 @@ export default function FaqPage() {
           ]),
         ]}
       />
-      <PageHero eyebrow="Help" title="Questions, answered" description="Everything people usually ask about renting and letting with Lodger." />
+      <PageHero eyebrow="Help"
+        image="/images/marketing/student-glasses.webp" title="Questions, answered" description="Everything people usually ask about renting and letting with Lodger." />
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[200px_1fr] lg:px-8">
         <nav aria-label="FAQ sections" className="lg:sticky lg:top-24 lg:self-start">

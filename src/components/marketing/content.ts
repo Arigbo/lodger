@@ -25,32 +25,48 @@ export const commissionPercent = Math.round(siteConfig.platformCommissionRate * 
  * actually does.
  */
 
-export type Step = { title: string; body: string; icon: LucideIcon; detail: string[] };
+export type Step = {
+  title: string;
+  body: string;
+  icon: LucideIcon;
+  detail: string[];
+  /** Illustrative photo for the step (public/images/marketing). */
+  image: string;
+  imageAlt: string;
+};
 
 export const studentSteps: Step[] = [
   {
     title: "Find a home",
-    body: "Search by university, area or price. Every listing shows real photos, the rent, the rooms and where it is on a map.",
+    body: "Search by school, area or budget. Every listing shows photos of the rooms, the rent and exactly where it is on a map.",
     icon: Search,
     detail: ["Filter by price, rooms and amenities", "Save homes to a shortlist", "Message the landlord with questions"],
+    image: "/images/marketing/student-sofa.webp",
+    imageAlt: "A young woman browsing on her laptop at home",
   },
   {
     title: "Send a request",
-    body: "Tell the landlord a bit about yourself. Requesting is free, and you can request more than one home while you decide.",
+    body: "Like a place? Tell the landlord a bit about yourself. Requesting is free, and you can request a few homes while you decide.",
     icon: Send,
     detail: ["Your profile goes with the request", "Track every request in one place", "Get notified the moment they reply"],
+    image: "/images/marketing/student-laptop.webp",
+    imageAlt: "A student working on a laptop",
   },
   {
     title: "Sign the lease",
-    body: "When a landlord accepts, the lease arrives in your dashboard. Read it, then sign it online. No printing, no office visits.",
+    body: "When the landlord says yes, the lease lands in your dashboard. Read every line, then sign on your phone. No printing, no running around.",
     icon: FileSignature,
     detail: ["Read the full agreement before you sign", "Both signatures recorded with the date", "Download or print a copy any time"],
+    image: "/images/marketing/student-writing.webp",
+    imageAlt: "A young man writing at a desk",
   },
   {
     title: "Pay and move in",
     body: "Pay your first rent by card, or record a bank transfer for the landlord to confirm. Your tenancy starts as soon as it's paid.",
     icon: KeyRound,
     detail: ["Card payments through Stripe", "Every payment kept in your history", "Report repairs from your tenancy page"],
+    image: "/images/marketing/friends-hangout.webp",
+    imageAlt: "Friends laughing together on a sofa",
   },
 ];
 
@@ -60,24 +76,32 @@ export const landlordSteps: Step[] = [
     body: "Add photos, rent, rooms, amenities and house rules. Save a draft and come back whenever you like.",
     icon: Home,
     detail: ["Guided, step-by-step listing", "Drafts save as you go", "Generate a lease template from your details"],
+    image: "/images/marketing/apartment-building.webp",
+    imageAlt: "A modern apartment building",
   },
   {
     title: "Review requests",
     body: "Students send requests with their profile. Accept the one you want, decline the rest, or message them first.",
     icon: MessageSquare,
     detail: ["See each student's university and message", "Chat before you decide", "Everyone hears back automatically"],
+    image: "/images/marketing/students-together.webp",
+    imageAlt: "Two students looking at a screen together",
   },
   {
     title: "Sign the lease",
     body: "Accepting sends your lease to the student. Both of you sign online, and you each keep a copy.",
     icon: FileSignature,
     detail: ["Your template, filled in for each tenant", "Signatures recorded with the date", "No paperwork to chase"],
+    image: "/images/marketing/agreement.webp",
+    imageAlt: "Two women going over notes together",
   },
   {
     title: "Collect rent",
     body: `Tenants pay by card through Stripe and you receive the rent minus Lodger's ${commissionPercent}% service fee, or they pay you directly by transfer and you confirm it.`,
     icon: Wallet,
     detail: ["Payouts to your own bank account", "Confirm bank transfers in one tap", "Payment history for every tenant"],
+    image: "/images/marketing/apartment-block.webp",
+    imageAlt: "A row of apartment blocks under a blue sky",
   },
 ];
 

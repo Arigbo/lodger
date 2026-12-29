@@ -69,27 +69,27 @@ export function HomeHero({ showcase, quickSearches }: HeroProps) {
         <div>
           <div data-hero-fade className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-primary-light" />
-            <ShinyText text="Free for students · Leases signed online" color="rgba(255,255,255,0.75)" shineColor="#ffffff" speed={3} />
+            <ShinyText text="Free for students · No agent in the middle" color="rgba(255,255,255,0.75)" shineColor="#ffffff" speed={3} />
           </div>
 
           <h1 className="font-headline text-[2.6rem] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
-            <SplitText text="Student housing," tag="span" textAlign="left" splitType="chars" delay={30} duration={1} trigger="load" className="block" />
+            <SplitText text="Your room near campus," tag="span" textAlign="left" splitType="chars" delay={30} duration={1} trigger="load" className="block" />
             <span className="mt-1 flex flex-wrap items-baseline gap-x-3">
-              <span data-hero-fade>made</span>
+              <span data-hero-fade>minus the</span>
               <RotatingText
-                texts={["simple.", "honest.", "paperless.", "yours."]}
+                texts={["agent wahala.", "guesswork.", "paperwork.", "stress."]}
                 rotationInterval={2400}
                 staggerDuration={0.02}
                 staggerFrom="last"
                 mainClassName="overflow-hidden rounded-2xl bg-primary px-3 pb-1 text-primary-foreground sm:px-4"
                 splitLevelClassName="overflow-hidden"
-                aria-label="simple, honest, paperless, yours"
+                aria-label="agent wahala, guesswork, paperwork, stress"
               />
             </span>
           </h1>
 
           <BlurText
-            text="Find a room near your university, message the landlord, sign your lease and pay rent, all in one place."
+            text="See photos of the actual rooms, chat with the landlord directly, then sign your lease and pay rent from your phone. Lodger is free for students."
             className="mt-6 max-w-xl text-lg leading-relaxed text-white/75 sm:text-xl"
             delay={35}
             animateBy="words"
@@ -113,7 +113,7 @@ export function HomeHero({ showcase, quickSearches }: HeroProps) {
                 id="hero-search"
                 name="q"
                 type="search"
-                placeholder="University, city or area"
+                placeholder="Your school or area, e.g. UNILAG, Choba"
                 className="h-12 w-full rounded-xl bg-transparent pl-12 pr-4 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
               />
             </div>
@@ -138,7 +138,21 @@ export function HomeHero({ showcase, quickSearches }: HeroProps) {
           )}
         </div>
 
-        {showcase.length > 0 && (
+        {showcase.length < 2 && (
+          // Not enough live listings to show yet: students instead of an empty space.
+          <div aria-hidden className="relative mx-auto hidden h-[540px] w-full max-w-lg lg:block">
+            {[
+              { src: "/images/marketing/student-ankara.webp", cls: "left-0 top-0 h-[400px] w-64 -rotate-3" },
+              { src: "/images/marketing/student-campus.webp", cls: "bottom-0 right-0 h-64 w-72 rotate-2" },
+            ].map((photo) => (
+              <div key={photo.src} data-hero-card className={`absolute overflow-hidden rounded-3xl shadow-2xl shadow-black/50 ring-1 ring-white/10 ${photo.cls}`}>
+                <Image src={photo.src} alt="" fill priority sizes="300px" className="object-cover" />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {showcase.length >= 2 && (
           <div aria-hidden className="relative mx-auto hidden h-[540px] w-full max-w-lg lg:block">
             {showcase.slice(0, 3).map((p, i) => (
               <div

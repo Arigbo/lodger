@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Building2, GraduationCap, Heart, MapPin } from "lucide-react";
 import { optimizedImageProps } from "@/config/images";
+import { listingCover } from "@/lib/listing-images";
 import { setPropertyBookmarked, useFirestore, useUser } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { cn, formatPrice } from "@/lib/utils";
@@ -33,9 +34,12 @@ export default function PropertyCard({ property, as = "link", className, priorit
       ? `/student/properties/${property.id}`
       : `/properties/${property.id}`;
 
-  const image = property.images?.[0];
+  const onLandlordPages = pathname.startsWith("/landlord");
+  // Students get a labelled example photo; landlords see the gap so they fill it.
+  const cover = listingCover(property);
+  const image = cover.isFallback && onLandlordPages ? null : cover.src;
   const saved = !!profile?.bookmarkedPropertyIds?.includes(property.id);
-  const canSave = !pathname.startsWith("/landlord") && profile?.role !== "landlord";
+  const canSave = !onLandlordPages && profile?.role !== "landlord";
   const let_ = property.status !== "available";
   const facts = [
     `${property.bedrooms} bed`,
@@ -77,9 +81,16 @@ export default function PropertyCard({ property, as = "link", className, priorit
             className={cn("object-cover transition-transform duration-500 group-hover:scale-[1.04]", let_ && "grayscale-[40%]")}
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-muted-foreground">
+          <div className="flex h-full flex-col items-center justify-center gap-1 text-muted-foreground">
             <Building2 aria-hidden className="h-10 w-10 opacity-30" />
+            <span className="text-xs font-medium">No photos yet</span>
           </div>
+        )}
+
+        {image && cover.isFallback && (
+          <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
+            Example photo
+          </span>
         )}
 
         <span className="absolute left-3 top-3 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium shadow-sm backdrop-blur">

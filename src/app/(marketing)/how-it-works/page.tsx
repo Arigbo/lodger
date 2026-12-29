@@ -43,8 +43,9 @@ export default function HowItWorksPage() {
       />
       <PageHero
         eyebrow="For students"
-        title="How renting with Lodger works"
-        description="Four steps from your first search to moving in. Free for students, with everything in writing."
+        image="/images/marketing/student-campus.webp"
+        title="Find your room. Skip the agent."
+        description="Four steps from your first search to collecting your keys. Free for students, done on your phone, with everything in writing."
       >
         <Button asChild size="lg" className="h-12 rounded-xl px-6">
           <Link href="/properties">Browse homes</Link>
@@ -58,7 +59,7 @@ export default function HowItWorksPage() {
 
       <FeatureGrid
         eyebrow="What you get"
-        title="Built for the way students rent"
+        title="Built for how Nigerian students actually rent"
         set="students"
         tone="dark"
       />
@@ -99,7 +100,7 @@ export default function HowItWorksPage() {
       </section>
 
       <CtaBand
-        title="Ready to find your place?"
+        title="Your next room is one search away"
         body="Search homes near your university and send your first request in minutes."
         primary={{ href: "/properties", label: "Browse homes" }}
         secondary={{ href: "/auth/signup", label: "Create a free account" }}

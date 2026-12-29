@@ -49,7 +49,7 @@ export function FeaturedRail({ properties }: { properties: Property[] }) {
         <div>
           <p className="text-sm font-semibold text-primary">Available now</p>
           <h2 id="featured-title" className="mt-2 font-headline text-3xl font-bold tracking-tight sm:text-5xl">
-            Homes you can request today
+            Rooms near campus you can request today
           </h2>
         </div>
         <Button asChild variant="outline" className="w-fit rounded-xl">

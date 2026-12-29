@@ -35,6 +35,7 @@ import { useCollection, useDoc, useFirestore, useMemoFirebase, useUser } from "@
 import { useAsyncResult } from "@/hooks/use-async-result";
 import { AMENITY_ICONS, DEFAULT_ICON } from "@/lib/amenity-icons";
 import { fetchDocsByIds } from "@/lib/firestore-batch";
+import { MIN_LISTING_PHOTOS } from "@/lib/listing-images";
 import { cn, formatPrice } from "@/lib/utils";
 import type { Property, PropertyReview, RentalApplication, UserProfile } from "@/types";
 
@@ -46,7 +47,13 @@ const PropertyMap = dynamic(() => import("@/components/properties/property-map")
 /** What a listing needs to attract (and be able to accept) tenants. */
 function listingChecklist(property: Property) {
   return [
-    { label: "At least 5 photos", done: (property.images?.length ?? 0) >= 5, hint: "Listings with more photos get more requests." },
+    {
+      label: `At least ${Math.max(5, MIN_LISTING_PHOTOS)} photos`,
+      done: (property.images?.length ?? 0) >= Math.max(5, MIN_LISTING_PHOTOS),
+      hint: (property.images?.length ?? 0) < MIN_LISTING_PHOTOS
+        ? `Required: students see an example photo until you add ${MIN_LISTING_PHOTOS}.`
+        : "Listings with more photos get more requests.",
+    },
     { label: "Lease template", done: !!property.leaseTemplate?.trim(), hint: "Needed before you can accept a request." },
     { label: "Detailed description", done: (property.description?.length ?? 0) >= 120, hint: "Describe the rooms, area and transport." },
     { label: "Map location", done: !!(property.location?.lat && property.location?.lng), hint: "Helps students judge the commute." },

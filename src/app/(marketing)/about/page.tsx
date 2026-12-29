@@ -97,6 +97,7 @@ export default function AboutPage() {
       />
       <PageHero
         eyebrow="About Lodger"
+        image="/images/marketing/students-together.webp"
         title="We're making student renting simple and fair"
         description="Lodger brings the search, the lease, rent and repairs into one place, so students and landlords can rent with confidence."
       />

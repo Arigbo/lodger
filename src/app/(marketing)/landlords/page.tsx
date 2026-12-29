@@ -43,7 +43,8 @@ export default function LandlordsPage() {
       />
       <PageHero
         eyebrow="For landlords"
-        title="Let your property to students, without the paperwork"
+        image="/images/marketing/lagos.webp"
+        title="Students need rooms every session. Let them find yours."
         description="List for free, pick the tenant you want, sign the lease online and track every payment, all from one dashboard."
       >
         <Button asChild size="lg" className="h-12 rounded-xl px-6">
@@ -106,7 +107,7 @@ export default function LandlordsPage() {
       </section>
 
       <CtaBand
-        title="List your first property today"
+        title="Your next tenant is already looking"
         body="It's free, and you can save a draft and finish it later."
         points={["Guided listing with drafts", "Lease template generated for you", "Requests from students near you"]}
         primary={{ href: "/auth/signup?type=landlord", label: "Start listing for free" }}

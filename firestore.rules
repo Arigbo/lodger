@@ -97,10 +97,16 @@ service cloud.firestore {
     match /properties/{propertyId} {
       // Listings are public (public pages and real-time listeners).
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.landlordId == request.auth.uid;
-      // Landlord can edit; the current tenant may only release the property.
+      // A new listing needs at least 3 photos (MIN_LISTING_PHOTOS in src/lib/listing-images.ts).
+      allow create: if signedIn() && request.resource.data.landlordId == request.auth.uid
+        && request.resource.data.images is list && request.resource.data.images.size() >= 3;
+      // Landlord can edit (without dropping below 3 photos, though older
+      // listings with fewer may still add to theirs); the current tenant may
+      // only release the property.
       allow update: if signedIn() && (
-        (resource.data.landlordId == request.auth.uid && request.resource.data.landlordId == request.auth.uid) ||
+        (resource.data.landlordId == request.auth.uid && request.resource.data.landlordId == request.auth.uid &&
+          (request.resource.data.get('images', []).size() >= 3 ||
+           request.resource.data.get('images', []).size() >= resource.data.get('images', []).size())) ||
         (resource.data.currentTenantId == request.auth.uid &&
           request.resource.data.status == 'available' &&
           request.resource.data.currentTenantId == null &&

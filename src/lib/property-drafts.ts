@@ -12,6 +12,17 @@ export const MEDIA_SLOTS = [
 ] as const;
 
 export type MediaSlotKey = (typeof MEDIA_SLOTS)[number]['key'];
+
+/**
+ * How many photo slots (not the video) have a photo: either a file chosen in
+ * this session or one already saved with the draft.
+ */
+export function countListingPhotos(values: Partial<Record<string, unknown>>, saved: Partial<Record<string, string>>): number {
+  return MEDIA_SLOTS.filter(({ key }) => key !== 'video').filter(({ field, key }) => {
+    const chosen = values[field] as { length?: number } | null | undefined;
+    return (chosen?.length ?? 0) > 0 || !!saved[key];
+  }).length;
+}
 export type MediaFieldName = (typeof MEDIA_SLOTS)[number]['field'];
 export type SavedMedia = Partial<Record<MediaSlotKey, string>>;
 

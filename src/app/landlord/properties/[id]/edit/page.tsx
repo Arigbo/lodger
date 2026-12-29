@@ -21,6 +21,7 @@ import { deleteMedia, uploadMedia } from "@/lib/media/upload-media";
 import { formatPrice } from "@/lib/utils";
 import type { Property } from "@/types";
 import { generateLeaseTextForTemplate } from "@/app/landlord/properties/new/utils";
+import { MIN_LISTING_PHOTOS } from "@/lib/listing-images";
 import { DEFAULT_EDIT_VALUES } from "./edit-constants";
 import { editFormSchema, type EditFormValues } from "./edit-schemas";
 import { convertPrice, parseRules } from "./edit-utils";
@@ -133,7 +134,16 @@ export default function EditPropertyPage() {
   }
 
   async function handleRemoveImage(url: string) {
-    if (!property || !propertyRef || !window.confirm("Remove this photo from the listing?")) return;
+    if (!property || !propertyRef) return;
+    if ((property.images?.length ?? 0) <= MIN_LISTING_PHOTOS) {
+      toast({
+        variant: "destructive",
+        title: `Listings need at least ${MIN_LISTING_PHOTOS} photos`,
+        description: "Add another photo first, then remove this one.",
+      });
+      return;
+    }
+    if (!window.confirm("Remove this photo from the listing?")) return;
     await updateDoc(propertyRef, { images: property.images.filter((u) => u !== url) });
     void deleteMedia(url);
     toast({ title: "Photo removed" });
@@ -275,7 +285,18 @@ export default function EditPropertyPage() {
             <SpecificationSection form={form} />
           </SettingsSection>
 
-          <SettingsSection id="media" title="Photos and videos" description="Uploads and removals save straight away. Bright, wide photos of every room work best.">
+          <SettingsSection
+            id="media"
+            title="Photos and videos"
+            description={`Uploads and removals save straight away. Listings need at least ${MIN_LISTING_PHOTOS} photos; bright, wide photos of every room work best.`}
+          >
+            {(property.images?.length ?? 0) < MIN_LISTING_PHOTOS && (
+              <p className="mb-5 flex gap-2 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-sm text-amber-900">
+                <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+                This listing has {property.images?.length ?? 0} of the {MIN_LISTING_PHOTOS} photos students expect. Until you add more, students see an
+                example photo instead.
+              </p>
+            )}
             <MediaSection
               property={property}
               isUploading={isUploading}

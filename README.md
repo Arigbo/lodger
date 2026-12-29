@@ -91,6 +91,22 @@ If you upgrade to Blaze later, `apphosting.yaml` already maps the secrets for Fi
 
 `npm run migrate:private-fields` moves private fields off existing public profiles (dry run by default; add `-- --write` to apply, and `-- --project <id>` for a real project). See the header of `scripts/migrate-private-user-fields.mjs`.
 
+### Deploying
+
+Production deploys run from GitHub Actions (`.github/workflows/deploy.yml`): every push to `main` builds with the Vercel CLI and deploys to production, and pull requests from this repo get a preview. Each deploy appears under the repo's **Environments** on GitHub. The build uses the environment variables saved in your Vercel project, so manage those in Vercel as usual.
+
+One-time setup, in GitHub → Settings → Secrets and variables → Actions → **New repository secret**:
+
+| Secret | Where to find it |
+| --- | --- |
+| `VERCEL_TOKEN` | Vercel → Account Settings → Tokens → Create. Scope it to the team that owns the project. |
+| `VERCEL_ORG_ID` | Vercel → your team → Settings → General → Team ID (for a personal account, Account Settings → General → Vercel ID). |
+| `VERCEL_PROJECT_ID` | Vercel → the Lodger project → Settings → General → Project ID. |
+
+Running `npx vercel link` in the project folder also writes both IDs to `.vercel/project.json`.
+
+Then run the workflow once from Actions → **Deploy** → **Run workflow**, or push to `main`. If Vercel's own Git integration is also connected, it will deploy every push a second time; turn it off in the Vercel project under Settings → Git, or leave only one of the two in place.
+
 ### Admins
 
 Admin access is granted out-of-band: create a document at `admin_users/{uid}` in the Firebase console, or list the email in `ADMIN_EMAILS`. Clients can no longer create admin records or change their own `role`.
