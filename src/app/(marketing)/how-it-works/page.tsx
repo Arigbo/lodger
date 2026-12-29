@@ -43,6 +43,7 @@ export default function HowItWorksPage() {
       />
       <PageHero
         eyebrow="For students"
+        image="/images/marketing/lecture.webp"
         title="How renting with Lodger works"
         description="Four steps from your first search to moving in. Free for students, with everything in writing."
       >

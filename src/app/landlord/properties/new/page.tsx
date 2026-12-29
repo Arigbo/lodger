@@ -25,7 +25,8 @@ import { Progress } from '@/components/ui/progress';
 import { describeUploadError, getErrorCode } from '@/lib/errors';
 import { toDate } from '@/lib/dates';
 import { uploadMedia } from '@/lib/media/upload-media';
-import { MEDIA_SLOTS, toDraftValues, type PropertyDraft, type SavedMedia } from '@/lib/property-drafts';
+import { MEDIA_SLOTS, countListingPhotos, toDraftValues, type PropertyDraft, type SavedMedia } from '@/lib/property-drafts';
+import { MIN_LISTING_PHOTOS } from '@/lib/listing-images';
 
 // Hooks & Firebase
 import { useFirestore, useUser, useDoc, useMemoFirebase } from '@/firebase';
@@ -54,6 +55,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
     const [currentStep, setCurrentStep] = useState(draft?.step ?? 1);
     const [draftId, setDraftId] = useState<string | null>(draft?.id ?? null);
     const [savedMedia, setSavedMedia] = useState<SavedMedia>(draft?.media ?? {});
+    const [showPhotoError, setShowPhotoError] = useState(false);
     const [lastSavedAt, setLastSavedAt] = useState<Date | null>(draft ? toDate(draft.updatedAt) : null);
     const [isSavingDraft, setIsSavingDraft] = useState(false);
     const totalSteps = steps.length;
@@ -172,6 +174,20 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
         if (fields && fields.length > 0) {
             const isValid = await form.trigger(fields as (keyof FormValues)[]);
             if (!isValid) return;
+        }
+        // Photos can't be skipped: students rarely request a home they can't see.
+        if (currentStep === MEDIA_STEP) {
+            const added = countListingPhotos(form.getValues(), savedMedia);
+            if (added < MIN_LISTING_PHOTOS) {
+                setShowPhotoError(true);
+                toast({
+                    variant: 'destructive',
+                    title: `Add ${MIN_LISTING_PHOTOS - added} more photo${MIN_LISTING_PHOTOS - added === 1 ? '' : 's'}`,
+                    description: `Listings need at least ${MIN_LISTING_PHOTOS} photos so students can see the home.`,
+                });
+                document.getElementById('photo-count')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
         }
 
         if (currentStep < totalSteps) {
@@ -294,6 +310,12 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
 
     const handleFinalSubmit = async (values: FormValues) => {
         if (!user) return;
+        if (countListingPhotos(values, savedMedia) < MIN_LISTING_PHOTOS) {
+            setShowPhotoError(true);
+            setCurrentStep(MEDIA_STEP);
+            toast({ variant: 'destructive', title: `Add at least ${MIN_LISTING_PHOTOS} photos`, description: 'Students need to see the home before they request it.' });
+            return;
+        }
         setIsSubmitting(true);
 
         try {
@@ -399,6 +421,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
                                             setImageAnalysis={setImageAnalysis}
                                             savedMedia={savedMedia}
                                             onRemoveSaved={(key) => setSavedMedia(({ [key]: _removed, ...rest }) => rest)}
+                                            showPhotoError={showPhotoError}
                                         />
                                     )}
                                     {currentStep === 6 && <AIStep form={form} isGeneratingDescription={isGeneratingDescription} generateAIDescription={generateAIDescription} />}
@@ -471,6 +494,9 @@ function DraftLoader() {
     }
     return <PropertyWizard key={draft?.id ?? 'new'} draft={draft ?? null} />;
 }
+
+/** The wizard step that collects photos (see constants.ts). */
+const MEDIA_STEP = steps.findIndex((s) => s.name === 'Media') + 1;
 
 export default function AddPropertyPage() {
     return (

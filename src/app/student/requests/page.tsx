@@ -22,6 +22,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { optimizedImageProps } from '@/config/images';
+import { listingCover } from '@/lib/listing-images';
 import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { useAsyncResult } from '@/hooks/use-async-result';
 import { useToast } from '@/hooks/use-toast';
@@ -164,7 +165,7 @@ export default function StudentRequestsPage() {
       ) : (
         <ul className="space-y-3">
           {visible.map(({ request, landlord, property }) => {
-            const image = property?.images?.[0];
+            const cover = property ? listingCover(property) : null;
             const next =
               request.status === 'pending'
                 ? { text: `Waiting for ${landlord?.name ?? 'the landlord'} to reply.`, tone: 'text-amber-700' }
@@ -178,8 +179,13 @@ export default function StudentRequestsPage() {
                     href={`/student/properties/${request.propertyId}`}
                     className="relative aspect-[16/9] w-full shrink-0 bg-muted sm:aspect-auto sm:w-48"
                   >
-                    {image ? (
-                      <Image {...optimizedImageProps(image)} alt={property?.title ?? ''} fill sizes="(max-width: 640px) 100vw, 192px" className="object-cover" />
+                    {cover ? (
+                      <>
+                        <Image {...optimizedImageProps(cover.src)} alt={cover.isFallback ? '' : property?.title ?? ''} fill sizes="(max-width: 640px) 100vw, 192px" className="object-cover" />
+                        {cover.isFallback && (
+                          <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white">Example photo</span>
+                        )}
+                      </>
                     ) : (
                       <Home aria-hidden className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 text-muted-foreground" />
                     )}

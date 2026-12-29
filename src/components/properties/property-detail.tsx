@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
@@ -50,6 +51,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { AMENITY_ICONS, DEFAULT_ICON } from "@/lib/amenity-icons";
 import { convertCurrency, getCurrencyByCountry } from "@/lib/currencies";
+import { fallbackListingImage } from "@/lib/listing-images";
 import { cn, formatPrice } from "@/lib/utils";
 import type { Property, PropertyReview, UserProfile } from "@/types";
 
@@ -123,12 +125,15 @@ export default function PropertyDetail({
   const { data: live, isLoading } = useDoc<Property>(propertyRef);
   const property = live || initialProperty;
 
+  // Profiles are readable only when signed in (firestore.rules), so signed-out
+  // visitors on the public listing page skip the landlord card.
+  const { user } = useUser();
   const landlordRef = useMemoFirebase(
     () =>
-      property?.landlordId
+      user && property?.landlordId
         ? doc(firestore, "users", property.landlordId)
         : null,
-    [firestore, property?.landlordId],
+    [firestore, user, property?.landlordId],
   );
   const { data: landlord } = useDoc<UserProfile>(landlordRef);
 
@@ -378,12 +383,22 @@ function PropertyView({
         </div>
       </header>
 
+      {property.images?.length || property.videos?.length ? (
       <PropertyGallery
-        className="mt-6"
-        images={property.images ?? []}
-        videos={property.videos}
-        title={property.title}
-      />
+          className="mt-6"
+          images={property.images ?? []}
+          videos={property.videos}
+          title={property.title}
+        />
+      ) : (
+        <div className="relative mt-6 aspect-[2/1] overflow-hidden rounded-2xl bg-muted">
+          <Image src={fallbackListingImage(property.id)} alt="" fill sizes="(min-width: 1280px) 1200px, 100vw" className="object-cover" priority />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 text-sm text-white sm:p-6">
+            <p className="font-semibold">Example photo</p>
+            <p className="text-white/80">The landlord hasn&apos;t added photos of this home yet. Ask them for some before you request it.</p>
+          </div>
+        </div>
+      )}
 
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-3">
         <div className="min-w-0 space-y-8 lg:col-span-2">

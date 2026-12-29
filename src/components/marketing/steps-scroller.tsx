@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import { Check } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -101,26 +102,41 @@ export function StepsScroller({ eyebrow, title, description, set, id }: StepsScr
 
         <div className="relative">
           <div aria-hidden className="absolute -inset-8 rounded-[3rem] bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.18),transparent_70%)]" />
-          <div className="relative overflow-hidden rounded-[2rem] border bg-card p-8 shadow-xl">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-muted-foreground">
-                Step {active + 1} of {steps.length}
-              </span>
-              <span className="flex gap-1.5">
-                {steps.map((_, i) => (
-                  <span key={i} className={cn("h-1.5 rounded-full transition-all duration-500", i === active ? "w-8 bg-primary" : "w-1.5 bg-border")} />
-                ))}
-              </span>
+          <div className="relative overflow-hidden rounded-[2rem] border bg-card shadow-xl">
+            <div className="relative aspect-[16/9] bg-muted">
+              {/* Every step's photo is rendered once and cross-faded, so switching steps never waits on a download. */}
+              {steps.map((s, i) => (
+                <Image
+                  key={s.image}
+                  src={s.image}
+                  alt={i === active ? s.imageAlt : ""}
+                  fill
+                  sizes="(min-width: 1280px) 600px, 50vw"
+                  className={cn("object-cover transition-opacity duration-700", i === active ? "opacity-100" : "opacity-0")}
+                />
+              ))}
+              <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/55 to-transparent p-5 text-white">
+                <span className="text-sm font-medium">
+                  Step {active + 1} of {steps.length}
+                </span>
+                <span className="flex gap-1.5">
+                  {steps.map((_, i) => (
+                    <span key={i} className={cn("h-1.5 rounded-full transition-all duration-500", i === active ? "w-8 bg-white" : "w-1.5 bg-white/50")} />
+                  ))}
+                </span>
+              </div>
             </div>
-            <div key={active} className="mt-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-                <step.icon className="h-7 w-7" />
-              </span>
-              <h3 className="mt-6 font-headline text-3xl font-bold tracking-tight">{step.title}</h3>
+            <div key={active} className="p-7 animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <step.icon className="h-5 w-5" />
+                </span>
+                <h3 className="font-headline text-2xl font-bold tracking-tight">{step.title}</h3>
+              </div>
               <p className="mt-3 text-muted-foreground">{step.body}</p>
-              <ul className="mt-8 space-y-3">
+              <ul className="mt-5 space-y-2">
                 {step.detail.map((d) => (
-                  <li key={d} className="flex items-center gap-3 rounded-xl border bg-background px-4 py-3 text-sm">
+                  <li key={d} className="flex items-center gap-2.5 text-sm">
                     <Check className="h-4 w-4 shrink-0 text-primary" /> {d}
                   </li>
                 ))}
@@ -137,7 +153,11 @@ export function StepsScroller({ eyebrow, title, description, set, id }: StepsScr
         {description && <p className="mt-3 text-muted-foreground">{description}</p>}
         <ol className="mt-10 space-y-4">
           {steps.map((s, i) => (
-            <li key={s.title} className="rounded-2xl border bg-card p-5">
+            <li key={s.title} className="overflow-hidden rounded-2xl border bg-card">
+              <div className="relative aspect-[16/9] bg-muted">
+                <Image src={s.image} alt={s.imageAlt} fill sizes="(min-width: 640px) 640px, 100vw" className="object-cover" />
+              </div>
+              <div className="p-5">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                   <s.icon className="h-5 w-5" />
@@ -146,6 +166,7 @@ export function StepsScroller({ eyebrow, title, description, set, id }: StepsScr
               </div>
               <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{s.body}</p>
+              </div>
             </li>
           ))}
         </ol>

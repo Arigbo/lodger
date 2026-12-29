@@ -43,6 +43,7 @@ export default function LandlordsPage() {
       />
       <PageHero
         eyebrow="For landlords"
+        image="/images/marketing/students-group.webp"
         title="Let your property to students, without the paperwork"
         description="List for free, pick the tenant you want, sign the lease online and track every payment, all from one dashboard."
       >

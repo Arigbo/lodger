@@ -11,6 +11,7 @@ import { FeaturedRail } from "@/components/marketing/home/featured-rail";
 import { HomeHero } from "@/components/marketing/home/hero";
 import { Numbers, type Stat } from "@/components/marketing/home/numbers";
 import { Statement } from "@/components/marketing/home/statement";
+import { StudentLife } from "@/components/marketing/home/student-life";
 import { Reveal } from "@/components/marketing/reveal";
 import { StepsScroller } from "@/components/marketing/steps-scroller";
 import { getAvailableProperties } from "@/lib/data/properties";
@@ -51,6 +52,8 @@ export default async function HomePage() {
         Looking for a place shouldn&apos;t mean endless calls, surprise fees and stacks of paper. Lodger puts the whole journey, from search to
         lease to rent, in one place.
       </Statement>
+
+      <StudentLife />
 
       <StepsScroller
         id="how-it-works"

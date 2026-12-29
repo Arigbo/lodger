@@ -62,6 +62,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
     <>
       <PageHero
         eyebrow="The Lodger blog"
+        image="/images/marketing/writing-notes.webp"
         title="Guides for renting as a student"
         description="Practical advice on finding a place, reading a lease, budgeting for rent and settling in."
       >
