@@ -29,7 +29,7 @@ const FOCUS = {
     'Final visit. Check on everything, then reflect honestly: would you use Lodger for real and recommend it? Why or why not?',
   ],
   landlord: [
-    'Discover Lodger as if you just heard about it. Look around, sign up, and list your property (or properties) with photos.',
+    'Discover Lodger as if you just heard about it. Look around, sign up, and list your property (or properties) with photos. (If you already have an account and listings, sign in, check your listings and answer anything waiting for you.)',
     'Check how your listing looks to students, improve it, and look for any requests or messages.',
     'Respond to rental requests and messages from students.',
     'Accept or decline requests and send leases to the students you want.',

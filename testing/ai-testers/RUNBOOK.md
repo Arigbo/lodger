@@ -1,26 +1,32 @@
 # AI tester group: daily runbook
 
-Eight AI personas (5 students, 3 landlords, see `personas.json`) use a private
+Nine AI personas (5 students, 4 landlords, see `personas.json`) use a private
 copy of Lodger once a day for 10 days and report what they experience. The copy
 runs on the Firebase emulators; data carries over from day to day. Nothing
 touches the live site or its database.
 
 ## Each day
 
-1. Restore the saved state into `testing/ai-testers/state/` (see "State" below)
-   and write the day number to `state/day.txt`.
-2. `testing/ai-testers/up.sh` starts the emulators (restoring yesterday's data),
-   builds and starts the app on :3000, and starts the browser driver on :4555.
-3. Run each persona as its own agent, with `tester-brief.md` filled in:
-   `{{journal}}` from `state/personas/<id>/journal.md` (or "This is your first
-   day."), `{{focus}}` from the plan below, `{{state}}` as the absolute state path.
-   Run them in parallel; landlords and students interact through the site.
-4. `node testing/ai-testers/timeline.mjs <day>` builds the visual timeline
-   (`state/timeline/day-N/index.html`): every tester's screenshots in order with
-   their thoughts and issues.
-5. Write `state/reports/day-N.md`: what happened, the issues ranked by severity
-   and how many testers hit them, quotes, and what's pending.
-6. `testing/ai-testers/down.sh` saves the data and stops everything; save the state.
+Run from the repository root, on the latest code branch.
+
+1. `npm ci` if `node_modules` is missing (a fresh container).
+2. `testing/ai-testers/restore-state.sh` restores yesterday's state from the
+   `claude/ai-testers-state` branch. Today is the saved day + 1: write it to
+   `testing/ai-testers/state/day.txt`.
+3. `testing/ai-testers/up.sh` starts the emulators with the saved data, builds
+   and starts the app on :3000, and starts the browser driver on :4555.
+4. Run every persona in `personas.json` as its own background agent, all at
+   once, each told to run `node testing/ai-testers/brief.mjs <id> <day>` and
+   follow that brief. Landlords and students interact through the site.
+5. While they run, `node testing/ai-testers/live.mjs` makes a snapshot of every
+   tester's current screen.
+6. When all have finished: `node testing/ai-testers/timeline.mjs <day>` builds
+   the visual timeline page (`state/timeline/day-N/index.html`); publish it and
+   add its link to `state/links.json`.
+7. Write `state/reports/day-N.md` from the testers' `day-N.json` files: what
+   happened, issues ranked by severity and how many testers hit each, what was
+   fixed, what is pending for tomorrow.
+8. `testing/ai-testers/save-state.sh`, then `testing/ai-testers/down.sh`.
 
 On day 10, also write `state/reports/final.md`: the top problems across all ten
 days with evidence, each persona's story, what worked, and recommended fixes in
@@ -44,5 +50,7 @@ order.
 ## State
 
 `testing/ai-testers/state/` (git-ignored) holds the emulator export, browser
-sessions, journals, daily feedback, screenshots and reports. Between days it is
-kept on a separate branch so the next day's run can restore it.
+sessions, journals, daily feedback, screenshots and reports. Between days
+`save-state.sh` keeps all of it except the screenshots (each day's timeline
+page holds those) on the `claude/ai-testers-state` branch, and
+`restore-state.sh` brings it back. That branch is data, never merged.
