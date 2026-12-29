@@ -450,7 +450,7 @@ export default function SignupPage() {
                               school: "",
                             });
                           }}
-                          defaultValue={field.value}
+                          value={field.value}
                           className="grid grid-cols-2 gap-4"
                         >
                           <FormItem>
