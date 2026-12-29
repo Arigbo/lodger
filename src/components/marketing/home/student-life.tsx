@@ -9,15 +9,15 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const photos = [
-  { src: "/images/marketing/students-group.webp", alt: "A group of students sitting together outside, smiling", speed: -12 },
-  { src: "/images/marketing/study-group.webp", alt: "Students gathered around a laptop", speed: 10 },
-  { src: "/images/marketing/graduation.webp", alt: "Graduates throwing their caps in the air", speed: -6 },
+  { src: "/images/marketing/student-ankara.webp", alt: "A young woman in an ankara skirt", speed: -12 },
+  { src: "/images/marketing/student-glasses.webp", alt: "A young woman with glasses, laughing", speed: 10 },
+  { src: "/images/marketing/student-smile.webp", alt: "A young man smiling outdoors", speed: -6 },
 ];
 
 const points = [
-  { value: "Near campus", label: "Search by your university, not just a postcode" },
-  { value: "On your phone", label: "Request, sign and pay between lectures" },
-  { value: "In writing", label: "Every agreement and payment on record" },
+  { value: "Close to lectures", label: "Search by your school or area: UNILAG, UNIPORT, Akoka, Choba" },
+  { value: "Fits your budget", label: "Filter by rent, rooms and what's included" },
+  { value: "Done on your phone", label: "Request, sign and pay between lectures" },
 ];
 
 /** Photos of student life with gentle parallax, and why Lodger fits it. */
@@ -49,12 +49,13 @@ export function StudentLife() {
     <section ref={root} aria-labelledby="student-life" className="overflow-hidden bg-background py-20 sm:py-28">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
         <div>
-          <p className="text-sm font-semibold text-primary">Made for student life</p>
+          <p className="text-sm font-semibold text-primary">From Akoka to Choba</p>
           <h2 id="student-life" className="mt-2 font-headline text-3xl font-bold tracking-tight sm:text-5xl">
-            A home that fits your timetable and your budget
+            Spend your time on campus, not chasing a room
           </h2>
           <p className="mt-4 max-w-md text-lg text-muted-foreground">
-            Lectures, exams, part-time work: finding a place shouldn&apos;t take over your week. Lodger keeps it simple and in one place.
+            Lectures, practicals, exams, the side hustle. You already have enough on. We&apos;re starting near UNILAG and UNIPORT, so finding a
+            place close to class is the easy part of your year.
           </p>
           <dl className="mt-8 grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
             {points.map((p) => (

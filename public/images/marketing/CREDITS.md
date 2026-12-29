@@ -7,16 +7,22 @@ needed). Source photo IDs, as served from images.unsplash.com:
 
 | File | Unsplash photo |
 | --- | --- |
-| marketing/students-group.webp | photo-1517486808906-6ca8b3f04846 |
-| marketing/students-laptops.webp | photo-1522202176988-66273c2fd55f |
-| marketing/study-group.webp | photo-1531545514256-b1400bc00f31 |
-| marketing/friends-laptop.webp | photo-1543269865-cbf427effbad |
-| marketing/lecture.webp | photo-1571260899304-425eee4c7efc |
-| marketing/graduation.webp | photo-1541339907198-e08756dedf3f |
-| marketing/friends-together.webp | photo-1529156069898-49953e39b3ac |
+| marketing/student-campus.webp | photo-1546525848-3ce03ca516f6 |
+| marketing/student-laptop.webp | photo-1541178735493-479c1a27ed24 |
+| marketing/students-together.webp | photo-1531482615713-2afd69097998 |
+| marketing/friends-hangout.webp | photo-1670272505284-8faba1c31f7d |
+| marketing/student-ankara.webp | photo-1523824921871-d6f1a15151f1 |
+| marketing/student-smile.webp | photo-1522529599102-193c0d76b5b6 |
+| marketing/student-glasses.webp | photo-1507152832244-10d45c7eda57 |
+| marketing/student-city.webp | photo-1589156280159-27698a70f29e |
+| marketing/student-sofa.webp | photo-1573166953836-06864dc70a21 |
+| marketing/student-portrait.webp | photo-1611432579699-484f7990b127 |
+| marketing/lagos.webp | photo-1618828665011-0abd973f7bb8 |
+| marketing/landlord-smile.webp | photo-1504199367641-aba8151af406 |
+| marketing/agreement.webp | photo-1573496267526-08a69e46a409 |
+| marketing/student-writing.webp | photo-1507537297725-24a1c029d3ca |
 | marketing/study-desk.webp | photo-1501504905252-473c47e087f8 |
 | marketing/writing-notes.webp | photo-1434030216411-0b793f4b4173 |
-| marketing/handshake.webp | photo-1521791136064-7986c2920216 |
 | marketing/apartment-building.webp | photo-1515263487990-61b07816b324 |
 | marketing/apartment-block.webp | photo-1516501312919-d0cb0b7b60b8 |
 | fallback/room-1.webp | photo-1486304873000-235643847519 |

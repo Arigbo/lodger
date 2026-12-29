@@ -54,7 +54,7 @@ export default function ContactPage() {
         ])}
       />
       <PageHero eyebrow="Support"
-        image="/images/marketing/friends-laptop.webp" title="We're here to help" description="Questions about a listing, a lease or a payment? Reach the Lodger team the way that suits you." />
+        image="/images/marketing/student-portrait.webp" title="We're here to help" description="Questions about a listing, a lease or a payment? Reach the Lodger team the way that suits you." />
 
       <section aria-label="Ways to contact us" className="bg-background py-16 sm:py-20">
         <Reveal stagger={0.08} className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 sm:px-6 md:grid-cols-3 lg:px-8">

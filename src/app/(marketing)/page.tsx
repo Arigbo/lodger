@@ -5,13 +5,15 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { commissionPercent, faqs } from "@/components/marketing/content";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { FaqList } from "@/components/marketing/faq-list";
-import { FeatureGrid } from "@/components/marketing/feature-grid";
 import { CampusMarquee } from "@/components/marketing/home/campus-marquee";
 import { FeaturedRail } from "@/components/marketing/home/featured-rail";
+import { FinalCall } from "@/components/marketing/home/final-call";
+import { ForSponsors } from "@/components/marketing/home/for-sponsors";
 import { HomeHero } from "@/components/marketing/home/hero";
 import { Numbers, type Stat } from "@/components/marketing/home/numbers";
 import { Statement } from "@/components/marketing/home/statement";
 import { StudentLife } from "@/components/marketing/home/student-life";
+import { TheHunt } from "@/components/marketing/home/the-hunt";
 import { Reveal } from "@/components/marketing/reveal";
 import { StepsScroller } from "@/components/marketing/steps-scroller";
 import { getAvailableProperties } from "@/lib/data/properties";
@@ -49,9 +51,11 @@ export default async function HomePage() {
       <CampusMarquee schools={schools} areas={areas} />
 
       <Statement>
-        Looking for a place shouldn&apos;t mean endless calls, surprise fees and stacks of paper. Lodger puts the whole journey, from search to
-        lease to rent, in one place.
+        Finding a room near campus shouldn&apos;t cost you an agent&apos;s fee, a week of phone calls and your peace of mind. So we built
+        Lodger.
       </Statement>
+
+      <TheHunt />
 
       <StudentLife />
 
@@ -59,18 +63,13 @@ export default async function HomePage() {
         id="how-it-works"
         eyebrow="How it works"
         title="From search to keys in four steps"
-        description="No agents to chase and nothing to print. Everything happens in your Lodger dashboard."
+        description="No agent to chase, nothing to print. You can do all of it from your phone, between lectures."
         set="students"
       />
 
       <FeaturedRail properties={featured} />
 
-      <FeatureGrid
-        eyebrow="Why students use Lodger"
-        title="Everything you need to rent, nothing you don't"
-        description="Built around how students actually look for a place: on a phone, between lectures, on a budget."
-        set="students"
-      />
+      <ForSponsors />
 
       <Numbers stats={stats} />
 
@@ -79,8 +78,9 @@ export default async function HomePage() {
           <Reveal>
             <p className="text-sm font-semibold text-primary">Questions</p>
             <h2 id="home-faq" className="mt-2 font-headline text-3xl font-bold tracking-tight sm:text-4xl">
-              Good to know before you start
+              Still wondering?
             </h2>
+            <p className="mt-3 max-w-sm text-muted-foreground">The questions students ask us most. Anything else, message us on WhatsApp.</p>
             <Link href="/faq" className="mt-6 inline-flex items-center gap-1 font-medium text-primary hover:underline">
               Read all questions <ArrowRight className="h-4 w-4" />
             </Link>
@@ -91,9 +91,11 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <FinalCall />
+
       <CtaBand
-        eyebrow="For landlords"
-        title="Fill your rooms with student tenants"
+        eyebrow="Got a property near campus?"
+        title="Students are looking for your rooms"
         body="List for free, choose your tenant, sign the lease online and collect rent, all from one dashboard."
         points={["No listing fee", `A clear ${commissionPercent}% service fee on rent paid through Lodger`, "Leases signed online by both sides", "Requests, tenants and repairs in one place"]}
         primary={{ href: "/landlords", label: "How it works for landlords" }}
