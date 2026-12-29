@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFirestore, useUser } from "@/firebase";
+import { NIGERIAN_UNIVERSITIES, schoolMatches } from "@/data/nigerian-universities";
 import { convertCurrency, getCurrencyByCountry } from "@/lib/currencies";
 import { cn, formatPrice, haversineDistance } from "@/lib/utils";
 import type { Property } from "@/types";
@@ -125,8 +126,12 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
 
     const term = searchQuery.trim().toLowerCase();
     if (term) {
-      list = list.filter((p) =>
-        [p.title, p.location.address, p.location.city, p.location.state, p.location.school, p.type].some((v) => v?.toLowerCase().includes(term)),
+      // "UNILAG", "uniport" or "Choba" also find homes near the university they stand for.
+      const schools = new Set(NIGERIAN_UNIVERSITIES.filter((u) => schoolMatches(u, term)).map((u) => u.name.toLowerCase()));
+      list = list.filter(
+        (p) =>
+          [p.title, p.location.address, p.location.city, p.location.state, p.location.school, p.type].some((v) => v?.toLowerCase().includes(term)) ||
+          (!!p.location.school && schools.has(p.location.school.toLowerCase())),
       );
     }
 
