@@ -68,7 +68,8 @@ for (const p of personas) {
 }
 
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lodger AI testers · Day ${day}</title><style>
+<title>Lodger AI testers · Day ${day}</title>
+<meta name="claude:search" content="A visual replay of one day of an AI user test of a student-housing website. Each tester's screenshots run in order in a sideways strip, with their thoughts above each screen, plus their mood, what they managed, and the problems they reported. Similar to a usability-test highlight reel or session replay."><style>
 :root{--ink:#101828;--muted:#475467;--line:#e4e7ec;--bg:#f9fafb;--accent:#0e7a5f}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
 .top{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line);padding:12px 20px}
