@@ -29,6 +29,7 @@ import { AmenitiesSection } from "./sections/AmenitiesSection";
 import { GeographySection } from "./sections/GeographySection";
 import { IdentitySection } from "./sections/IdentitySection";
 import { MediaSection } from "./sections/MediaSection";
+import { refreshPublicListings } from "@/lib/api-client";
 import { RulesSection } from "./sections/RulesSection";
 import { SpecificationSection } from "./sections/SpecificationSection";
 
@@ -202,6 +203,7 @@ export default function EditPropertyPage() {
         rules: parseRules(values.rules || ""),
         leaseTemplate: values.leaseTemplate ?? "",
       });
+      refreshPublicListings();
       // Existing leases keep the terms they were sent with; changes apply to new ones.
       form.reset(values);
       toast({ title: "Listing updated", description: "Students now see your changes." });

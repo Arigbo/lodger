@@ -108,9 +108,12 @@ function Section({
 
 export default function PropertyDetail({
   initialProperty,
+  initialSimilar,
   propertyId,
 }: {
   initialProperty: Property | null;
+  /** Similar homes from the server's shared cache; skips a Firestore query per visit. */
+  initialSimilar?: Property[];
   propertyId: string;
 }) {
   const firestore = useFirestore();
@@ -150,7 +153,7 @@ export default function PropertyDetail({
   const city = property?.location?.city;
   const similarQuery = useMemoFirebase(
     () =>
-      city
+      city && !initialSimilar
         ? query(
             collection(firestore, "properties"),
             where("status", "==", "available"),
@@ -158,9 +161,10 @@ export default function PropertyDetail({
             limit(4),
           )
         : null,
-    [firestore, city],
+    [firestore, city, initialSimilar],
   );
-  const { data: cityHomes } = useCollection<Property>(similarQuery);
+  const { data: fetchedCityHomes } = useCollection<Property>(similarQuery);
+  const cityHomes = initialSimilar ?? fetchedCityHomes;
 
   if (!property && isLoading) {
     return (

@@ -5,6 +5,11 @@
  *   npm run emulators            # in one terminal
  *   node scripts/load-test.mjs --users 1000 --landlords 100 --concurrency 200
  *
+ * Add --app-url http://localhost:3000 (a production build run against the
+ * emulators) to load pages from the website as a browser would: listings then
+ * come from the server's shared cache, and only the reads the browser still
+ * makes itself are counted.
+ *
  * Landlords sign up and publish listings; students sign up, browse, open
  * listings, save one and send a rental request, using the same queries and
  * writes as the app. It reports timings, failures, and how many Firestore
@@ -27,6 +32,8 @@ const LANDLORDS = arg('landlords', Math.round(TOTAL / 10));
 const STUDENTS = TOTAL - LANDLORDS;
 const LISTINGS_PER_LANDLORD = arg('listings', 2);
 const CONCURRENCY = arg('concurrency', 200);
+const appUrlIndex = process.argv.indexOf('--app-url');
+const APP_URL = appUrlIndex > -1 ? process.argv[appUrlIndex + 1].replace(/\/$/, '') : null;
 const FS_HOST = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
 const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099';
 const PROJECT = 'demo-lodger'; // "demo-" projects can only ever reach the emulators.
@@ -102,6 +109,15 @@ async function landlordJourney(i) {
         });
         countWrite();
       });
+      if (APP_URL) {
+        // As the wizard does after publishing: ask the site to show the new listing now.
+        await timed('refresh public listings', async () => {
+          const res = await fetch(`${APP_URL}/api/properties/refresh`, {
+            method: 'POST', headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        });
+      }
     }
   });
 }
@@ -110,38 +126,58 @@ async function studentJourney(i) {
   return session(`student-${i}`, async ({ auth, db }) => {
     const user = await signUp(auth, db, i, 'student');
 
-    // Browse page: the app loads every available listing (property-browser.tsx).
-    const listings = await timed('browse (all listings)', async () => {
-      const snap = await getDocs(query(collection(db, 'properties'), where('status', '==', 'available')));
+    // Browse page.
+    const listingIds = await timed('browse (all listings)', async () => {
+      if (APP_URL) {
+        // The page arrives with listings from the server's shared cache; the browser reads nothing.
+        const res = await fetch(`${APP_URL}/properties`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const html = await res.text();
+        return [...new Set([...html.matchAll(/\/properties\/([A-Za-z0-9_-]{8,})/g)].map((m) => m[1]))];
+      }
+      // Without the website: the browser's own fallback query.
+      const snap = await getDocs(query(collection(db, 'properties'), where('status', '==', 'available'), limit(500)));
       countRead(snap.size);
-      return snap.docs;
+      return snap.docs.map((d) => d.id);
     });
-    if (!listings.length) throw new Error('no listings to browse');
+    if (!listingIds.length) throw new Error('no listings to browse');
 
-    // Open three listings: the listing, its landlord, similar homes in the city.
-    const opened = [0, 1, 2].map((k) => listings[(i * 13 + k * 31) % listings.length]);
-    for (const listing of opened) {
+    // Open three listings, with the reads the listing page makes in the browser.
+    const opened = [0, 1, 2].map((k) => listingIds[(i * 13 + k * 31) % listingIds.length]);
+    const openedData = [];
+    for (const id of opened) {
       await timed('open listing', async () => {
-        const data = (await getDoc(doc(db, 'properties', listing.id))).data();
+        if (APP_URL) {
+          const res = await fetch(`${APP_URL}/properties/${id}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          await res.text();
+        }
+        const data = (await getDoc(doc(db, 'properties', id))).data(); // live listing (status changes)
         countRead(1);
+        openedData.push(data);
         await getDoc(doc(db, 'users', data.landlordId)); countRead(1);
-        const similar = await getDocs(query(collection(db, 'properties'), where('status', '==', 'available'),
-          where('location.city', '==', data.location.city), limit(4)));
-        countRead(similar.size);
+        const reviews = await getDocs(query(collection(db, 'propertyReviews'), where('propertyId', '==', id)));
+        countRead(reviews.size);
+        if (!APP_URL) {
+          // Similar homes come with the page when the website serves it.
+          const similar = await getDocs(query(collection(db, 'properties'), where('status', '==', 'available'),
+            where('location.city', '==', data.location.city), limit(4)));
+          countRead(similar.size);
+        }
         const existing = await getDocs(query(collection(db, 'rentalApplications'),
-          where('tenantId', '==', user.uid), where('propertyId', '==', listing.id)));
+          where('tenantId', '==', user.uid), where('propertyId', '==', id)));
         countRead(existing.size);
       });
     }
 
     // Save one home to the shortlist (private details).
     await timed('save home', async () => {
-      await setDoc(doc(db, 'users', user.uid, 'private', 'details'), { bookmarkedPropertyIds: [opened[0].id] }, { merge: true });
+      await setDoc(doc(db, 'users', user.uid, 'private', 'details'), { bookmarkedPropertyIds: [opened[0]] }, { merge: true });
       countWrite();
     });
 
     // Send a rental request, exactly like request-to-rent.tsx.
-    const target = opened[0].data();
+    const target = openedData[0];
     await timed('send request', async () => {
       const text = `Hi, I'm interested in renting ${target.title}.`;
       const ref = await addDoc(collection(db, 'rentalApplications'), {
@@ -185,7 +221,7 @@ if (!/^(127\.0\.0\.1|localhost):/.test(FS_HOST)) {
   process.exit(1);
 }
 
-console.log(`Load test ${RUN}: ${LANDLORDS} landlords (${LISTINGS_PER_LANDLORD} listings each), ${STUDENTS} students, ${CONCURRENCY} at a time\n`);
+console.log(`Load test ${RUN}: ${LANDLORDS} landlords (${LISTINGS_PER_LANDLORD} listings each), ${STUDENTS} students, ${CONCURRENCY} at a time${APP_URL ? `, pages from ${APP_URL}` : ''}\n`);
 const t0 = performance.now();
 const landlords = await pool(LANDLORDS, landlordJourney);
 const t1 = performance.now();

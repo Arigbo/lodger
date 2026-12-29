@@ -49,7 +49,7 @@ import { ReviewStep } from '@/app/landlord/properties/new/components/steps/Revie
 // Types
 import type { Property, UserProfile } from '@/types';
 import type { ImageAnalysisMap } from './types';
-import { authHeaders } from "@/lib/api-client";
+import { authHeaders, refreshPublicListings } from "@/lib/api-client";
 
 function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
     const [currentStep, setCurrentStep] = useState(draft?.step ?? 1);
@@ -354,6 +354,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
             };
 
             await setDoc(propertyRef, propertyData);
+            refreshPublicListings();
             if (draftId) await deleteDoc(doc(firestore, 'propertyDrafts', draftId)).catch(() => undefined);
             form.reset(form.getValues()); // clean, so the leave-page warning doesn't fire
             

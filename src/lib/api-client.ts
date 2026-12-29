@@ -40,3 +40,11 @@ export async function apiPost<T = unknown>(path: string, body?: unknown): Promis
   }
   return data as T;
 }
+
+/**
+ * Asks the server to show the latest listings on public pages now. Fire and
+ * forget: if it fails, the shared cache refreshes on its own within minutes.
+ */
+export function refreshPublicListings(): void {
+  void apiPost('/api/properties/refresh').catch(() => {});
+}

@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Home as HomeIcon, Search, SlidersHorizontal, X } from "lucide-react";
-import { collection, query, where } from "firebase/firestore";
+import { collection, getDocs, limit, query, where } from "firebase/firestore";
 import { EmptyState, PageHeader } from "@/components/dashboard";
 import PropertyCard from "@/components/properties/property-card";
 import SearchFilters, { type FilterState } from "@/components/properties/search-filters";
@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase";
+import { useFirestore, useUser } from "@/firebase";
 import { convertCurrency, getCurrencyByCountry } from "@/lib/currencies";
 import { cn, formatPrice, haversineDistance } from "@/lib/utils";
 import type { Property } from "@/types";
@@ -28,6 +28,8 @@ const SORTS = [
 /** Below this many listings, curated rows just repeat the same homes, so show one grid instead. */
 const MIN_FOR_SECTIONS = 7;
 const SECTION_SIZE = 8;
+/** Cards shown at first and added per "Show more": keeps the page light on phones and mobile data. */
+const PAGE_SIZE = 24;
 const EMPTY_FILTERS: FilterState = { useCurrentLocation: false, amenities: [] };
 
 /** "2", "4+" or "3+" → a predicate on a room count. */
@@ -39,7 +41,12 @@ function roomMatcher(value?: string) {
 }
 
 type PropertyBrowserProps = {
-  /** Server-rendered listings shown until the live query resolves. */
+  /**
+   * Listings from the server's shared cache. When given, the browser makes no
+   * Firestore reads of its own: a live query here cost every visitor one read
+   * per listing, which a 1,000-user load test showed would exhaust the free
+   * plan's daily quota after about 200 students.
+   */
   initialProperties?: Property[];
   /** Pre-fills the search box (e.g. from `?q=`). */
   initialQuery?: string;
@@ -50,9 +57,24 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
   const firestore = useFirestore();
   const inDashboard = usePathname().startsWith("/student");
 
-  const propertiesQuery = useMemoFirebase(() => query(collection(firestore, "properties"), where("status", "==", "available")), [firestore]);
-  const { data: liveProperties, isLoading: arePropertiesLoading } = useCollection<Property>(propertiesQuery);
-  const allProperties = liveProperties ?? initialProperties ?? null;
+  // Fallback only when the server couldn't read (no admin credentials): one capped fetch, no live listener.
+  const [fetchedProperties, setFetchedProperties] = useState<Property[] | null>(null);
+  const needsFetch = !initialProperties;
+  useEffect(() => {
+    if (!needsFetch) return;
+    let cancelled = false;
+    getDocs(query(collection(firestore, "properties"), where("status", "==", "available"), limit(500)))
+      .then((snap) => !cancelled && setFetchedProperties(snap.docs.map((d) => ({ ...(d.data() as Property), id: d.id }))))
+      .catch((error) => {
+        console.error("Loading listings failed:", error);
+        if (!cancelled) setFetchedProperties([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [firestore, needsFetch]);
+  const arePropertiesLoading = needsFetch && fetchedProperties === null;
+  const allProperties = initialProperties ?? fetchedProperties;
 
   const [filters, setFilters] = useState<FilterState>({ useCurrentLocation: false });
   const [currentLocation, setCurrentLocation] = useState<{ lat: number; lng: number } | null>(null);
@@ -216,6 +238,9 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
       .map((s) => ({ ...s, items: s.items.slice(0, SECTION_SIZE), seeAll: s.items.length > SECTION_SIZE || s.id === "near-school" ? seeAll[s.id] : undefined }));
   }, [allProperties, school, userCurrency]);
 
+  // A new search, filter or sort starts again from the first page of results.
+  const resultsKey = `${results.length}:${results[0]?.id ?? ""}:${results.at(-1)?.id ?? ""}`;
+
   const loading = (isUserLoading || arePropertiesLoading) && !initialProperties;
   if (loading) return <BrowserSkeleton inDashboard={inDashboard} />;
 
@@ -348,7 +373,7 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
             )}
           </div>
           {results.length ? (
-            <ResultsGrid properties={results} />
+            <ResultsGrid key={resultsKey} properties={results} />
           ) : (
             <EmptyState
               icon={Search}
@@ -393,25 +418,36 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
             <h2 id="row-all" className="mb-3 font-headline text-lg font-bold tracking-tight sm:text-xl">
               All homes
             </h2>
-            <ResultsGrid properties={results} />
+            <ResultsGrid key={resultsKey} properties={results} />
           </section>
         </div>
       ) : (
-        <ResultsGrid properties={results} />
+        <ResultsGrid key={resultsKey} properties={results} />
       )}
     </div>
   );
 }
 
 function ResultsGrid({ properties }: { properties: Property[] }) {
+  const [shown, setShown] = useState(PAGE_SIZE);
+  const left = properties.length - shown;
   return (
-    <ul className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {properties.map((p, i) => (
-        <li key={p.id}>
-          <PropertyCard property={p} priority={i < 4} />
-        </li>
-      ))}
-    </ul>
+    <div className="space-y-8">
+      <ul className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {properties.slice(0, shown).map((p, i) => (
+          <li key={p.id}>
+            <PropertyCard property={p} priority={i < 4} />
+          </li>
+        ))}
+      </ul>
+      {left > 0 && (
+        <div className="flex justify-center">
+          <Button variant="outline" className="rounded-xl" onClick={() => setShown((n) => n + PAGE_SIZE)}>
+            Show {Math.min(left, PAGE_SIZE)} more ({left} left)
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 
