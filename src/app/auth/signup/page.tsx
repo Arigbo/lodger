@@ -12,8 +12,7 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  } from "@/components/ui/card";
 import {
   FormControl,
   FormField,
@@ -398,9 +397,9 @@ export default function SignupPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <Card className="w-full max-w-lg">
         <CardHeader className="text-center">
-          <CardTitle className="font-headline text-3xl">
+          <h1 className="font-headline text-3xl font-semibold leading-none tracking-tight">
             Create an Account
-          </CardTitle>
+          </h1>
           <CardDescription>
             Join our community of students and landlords.
           </CardDescription>

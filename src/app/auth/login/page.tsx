@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
@@ -209,7 +209,7 @@ export default function LoginPage() {
             <div className="flex min-h-screen items-center justify-center bg-background px-4">
                 <Card className="w-full max-w-md">
                     <CardHeader className="text-center">
-                        <CardTitle className="font-headline text-3xl">Welcome Back</CardTitle>
+                        <h1 className="font-headline text-3xl font-semibold leading-none tracking-tight">Welcome Back</h1>
                         <CardDescription>Select your account type to continue</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -244,9 +244,9 @@ export default function LoginPage() {
         <div className="flex min-h-screen items-center justify-center bg-background px-4">
             <Card className="w-full max-w-md">
                 <CardHeader className="text-center">
-                    <CardTitle className="font-headline text-3xl">
+                    <h1 className="font-headline text-3xl font-semibold leading-none tracking-tight">
                         {userType === 'student' ? 'Student Login' : 'Landlord Login'}
-                    </CardTitle>
+                    </h1>
                     <CardDescription>Sign in to continue to Lodger</CardDescription>
                 </CardHeader>
                 <CardContent>
