@@ -41,6 +41,7 @@ import { StepNavigation } from '@/app/landlord/properties/new/components/step-na
 import { BasicInfoStep } from '@/app/landlord/properties/new/components/steps/BasicInfoStep';
 import { LocationStep } from '@/app/landlord/properties/new/components/steps/LocationStep';
 import { AmenitiesStep } from '@/app/landlord/properties/new/components/steps/AmenitiesStep';
+import { parseRules } from '@/app/landlord/properties/[id]/edit/edit-utils';
 import { LeaseTemplateStep } from '@/app/landlord/properties/new/components/steps/LeaseTemplateStep';
 import { MediaUploadStep } from '@/app/landlord/properties/new/components/steps/MediaUploadStep';
 import { AIStep } from '@/app/landlord/properties/new/components/steps/AIStep';
@@ -49,13 +50,14 @@ import { ReviewStep } from '@/app/landlord/properties/new/components/steps/Revie
 // Types
 import type { Property, UserProfile } from '@/types';
 import type { ImageAnalysisMap } from './types';
-import { authHeaders } from "@/lib/api-client";
+import { authHeaders, refreshPublicListings } from "@/lib/api-client";
 
 function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
     const [currentStep, setCurrentStep] = useState(draft?.step ?? 1);
     const [draftId, setDraftId] = useState<string | null>(draft?.id ?? null);
     const [savedMedia, setSavedMedia] = useState<SavedMedia>(draft?.media ?? {});
     const [showPhotoError, setShowPhotoError] = useState(false);
+    const [showPinError, setShowPinError] = useState(false);
     const [lastSavedAt, setLastSavedAt] = useState<Date | null>(draft ? toDate(draft.updatedAt) : null);
     const [isSavingDraft, setIsSavingDraft] = useState(false);
     const totalSteps = steps.length;
@@ -100,7 +102,10 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
             amenities: [],
             rules: '',
             leaseTemplate: '',
-            currency: 'USD',
+            currency: 'NGN',
+            rentPeriod: 'year',
+            cautionFee: '',
+            leaseMonths: 12,
             // Empty strings (not undefined) keep the coordinate inputs controlled.
             lat: '',
             lng: '',
@@ -175,6 +180,20 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
             const isValid = await form.trigger(fields as (keyof FormValues)[]);
             if (!isValid) return;
         }
+        // A home without a pin can't be shown on the map or found by distance.
+        if (currentStep === LOCATION_STEP) {
+            const { lat, lng } = form.getValues();
+            if (!Number(lat) || !Number(lng)) {
+                setShowPinError(true);
+                toast({
+                    variant: 'destructive',
+                    title: 'Set the pin on the map',
+                    description: 'Search the address or tap the map where the house is.',
+                });
+                document.getElementById('location-map')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+        }
         // Photos can't be skipped: students rarely request a home they can't see.
         if (currentStep === MEDIA_STEP) {
             const added = countListingPhotos(form.getValues(), savedMedia);
@@ -191,8 +210,11 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
         }
 
         if (currentStep < totalSteps) {
-            setCurrentStep(s => s + 1);
+            const next = currentStep + 1;
+            setCurrentStep(next);
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            // Save as they go, so closing the page never loses photos or text.
+            if (form.getValues('title')?.trim()) void saveDraft({ silent: true, step: next });
         } else {
             form.handleSubmit(onPreSubmit)();
         }
@@ -208,6 +230,8 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
     // --- Logic ---
 
     const generateAIDescription = async () => {
+        // Never overwrite what the landlord wrote without asking.
+        if (form.getValues('description')?.trim() && !window.confirm('Replace your description with a new suggested one?')) return;
         setIsGeneratingDescription(true);
         try {
             const formData = form.getValues();
@@ -229,7 +253,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
 
             if (!response.ok) throw new Error('Generation failed');
             const { description } = await response.json();
-            form.setValue('description', description);
+            form.setValue('description', description, { shouldDirty: true });
             toast({ title: "Draft ready", description: "Review and personalise the description before publishing." });
         } catch (error) {
             toast({ variant: "destructive", title: "Could not draft a description", description: "Please write one manually or try again." });
@@ -250,8 +274,12 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
         return media;
     };
 
-    const saveDraft = async () => {
-        if (!user) return;
+    /**
+     * Saves the draft (and uploads any photos chosen since the last save).
+     * `silent` is the automatic save when moving between steps.
+     */
+    const saveDraft = async ({ silent = false, step = currentStep }: { silent?: boolean; step?: number } = {}) => {
+        if (!user || isSavingDraft) return;
         setIsSavingDraft(true);
         try {
             const values = form.getValues();
@@ -264,7 +292,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
                     id,
                     landlordId: user.uid,
                     title: values.title?.trim() || 'Untitled listing',
-                    step: currentStep,
+                    step,
                     values: toDraftValues(values),
                     media,
                     updatedAt: now,
@@ -282,13 +310,15 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
                 setDraftId(id);
                 window.history.replaceState(null, '', `/landlord/properties/new?draft=${id}`);
             }
-            toast({ title: 'Draft saved', description: 'Find it any time under Properties → Drafts.' });
+            if (!silent) toast({ title: 'Draft saved', description: 'Find it any time under Properties → Drafts.' });
         } catch (error) {
             console.error('Save draft failed:', error);
             const isStorage = getErrorCode(error)?.startsWith('storage/');
             toast({
                 variant: 'destructive',
-                ...(isStorage ? describeUploadError(error) : { title: 'Could not save draft', description: 'Please try again.' }),
+                ...(isStorage
+                    ? describeUploadError(error)
+                    : { title: silent ? "Couldn't save your progress" : 'Could not save draft', description: 'Check your connection, then press Save draft.' }),
             });
         } finally {
             setIsSavingDraft(false);
@@ -335,8 +365,11 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
                 bedrooms: values.bedrooms,
                 bathrooms: values.bathrooms,
                 amenities: values.amenities,
-                rules: values.rules ? values.rules.split(',').map(r => r.trim()).filter(Boolean) : [],
+                rules: parseRules(values.rules || ''),
                 leaseTemplate: values.leaseTemplate,
+                rentPeriod: values.rentPeriod,
+                cautionFee: Number(values.cautionFee) || null,
+                leaseMonths: values.leaseMonths || 12,
                 location: {
                     address: values.address,
                     city: values.city,
@@ -344,8 +377,9 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
                     country: values.country,
                     zip: values.zip ?? "",
                     school: values.school,
-                    lat: values.lat || undefined,
-                    lng: values.lng || undefined,
+                    // Firestore rejects undefined, which made publishing fail without a pin.
+                    lat: Number(values.lat) || null,
+                    lng: Number(values.lng) || null,
                 },
                 images,
                 videos: videoUrl ? [videoUrl] : [],
@@ -354,6 +388,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
             };
 
             await setDoc(propertyRef, propertyData);
+            refreshPublicListings(propertyRef.id);
             if (draftId) await deleteDoc(doc(firestore, 'propertyDrafts', draftId)).catch(() => undefined);
             form.reset(form.getValues()); // clean, so the leave-page warning doesn't fire
             
@@ -391,7 +426,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
                     </span>
                 }
                 actions={
-                    <Button type="button" variant="outline" className="rounded-xl" onClick={saveDraft} disabled={isSavingDraft || isSubmitting}>
+                    <Button type="button" variant="outline" className="rounded-xl" onClick={() => void saveDraft()} disabled={isSavingDraft || isSubmitting}>
                         {isSavingDraft ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Save className="mr-1.5 h-4 w-4" />}
                         Save draft
                     </Button>
@@ -412,7 +447,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
                             <AnimatePresence mode="wait">
                                 <section key={currentStep}>
                                     {currentStep === 1 && <BasicInfoStep form={form} />}
-                                    {currentStep === 2 && <LocationStep form={form} />}
+                                    {currentStep === 2 && <LocationStep form={form} showPinError={showPinError} />}
                                     {currentStep === 3 && <AmenitiesStep form={form} />}
                                     {currentStep === 4 && <LeaseTemplateStep form={form} />}
                                     {currentStep === 5 && (
@@ -425,7 +460,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
                                         />
                                     )}
                                     {currentStep === 6 && <AIStep form={form} isGeneratingDescription={isGeneratingDescription} generateAIDescription={generateAIDescription} />}
-                                    {currentStep === 7 && <ReviewStep form={form} imageAnalysis={imageAnalysis} onEditMedia={() => setCurrentStep(5)} />}
+                                    {currentStep === 7 && <ReviewStep form={form} imageAnalysis={imageAnalysis} savedMedia={savedMedia} onEditMedia={() => setCurrentStep(5)} />}
                                 </section>
                             </AnimatePresence>
 
@@ -443,7 +478,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
                                     <Button
                                         type="button"
                                         variant="outline"
-                                        onClick={saveDraft}
+                                        onClick={() => void saveDraft()}
                                         disabled={isSavingDraft || isSubmitting}
                                         className="rounded-xl sm:hidden"
                                         aria-label="Save draft"
@@ -497,6 +532,7 @@ function DraftLoader() {
 
 /** The wizard step that collects photos (see constants.ts). */
 const MEDIA_STEP = steps.findIndex((s) => s.name === 'Media') + 1;
+const LOCATION_STEP = steps.findIndex((s) => s.name === 'Location') + 1;
 
 export default function AddPropertyPage() {
     return (

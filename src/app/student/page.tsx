@@ -1,5 +1,6 @@
 "use client";
 
+import { perPeriod } from "@/lib/rent";
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import { ArrowRight, Heart, Home, KeyRound, MessageSquare, PenLine, Search, Send, Wallet, Wrench } from "lucide-react";
@@ -192,7 +193,7 @@ export default function StudentHomePage() {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">{property?.title ?? "Loading…"}</span>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {property ? `${formatPrice(property.price, property.currency)}/mo · ` : ""}
+                          {property ? `${formatPrice(property.price, property.currency)}${perPeriod(property)} · ` : ""}
                           Sent {formatDistanceToNow(new Date(request.applicationDate), { addSuffix: true })}
                         </span>
                       </span>

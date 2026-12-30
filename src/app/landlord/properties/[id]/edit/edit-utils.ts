@@ -12,11 +12,9 @@ export const convertPrice = (
   return Math.round((currentPrice / rateFrom) * rateTo);
 };
 
-export const parseRules = (rulesString: string): string[] => {
-  return rulesString
-    ? rulesString
-        .split(',')
-        .map((r) => r.trim())
-        .filter(Boolean)
-    : [];
-};
+/** One rule per line. Commas stay inside a rule ("Quiet hours 10pm-6am, weekdays"). */
+export const parseRules = (rulesString: string): string[] =>
+  (rulesString || '')
+    .split(/\r?\n/)
+    .map((r) => r.replace(/^[-•*]\s*/, '').trim())
+    .filter(Boolean);

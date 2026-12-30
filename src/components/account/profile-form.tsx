@@ -67,7 +67,7 @@ export function ProfileForm({ profile }: { profile: OwnUserProfile }) {
         phone: values.phone,
         country: values.country,
         state: values.state,
-        currency: values.currency || "USD",
+        currency: values.currency || "NGN",
         ...(isStudent ? { school: values.school } : { bio: values.bio }),
       };
       // Phone and legal name go to the private details; the rest to the public profile.
@@ -208,7 +208,7 @@ export function ProfileForm({ profile }: { profile: OwnUserProfile }) {
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>Currency</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value || undefined}>
+                <Select onValueChange={(v) => v && field.onChange(v)} /* Radix sends "" when the form resets */ value={field.value || undefined}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Choose" />

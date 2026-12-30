@@ -115,7 +115,7 @@ export function PropertyGallery({ images, videos = [], title, className }: Prope
 
       <Dialog open={open !== null} onOpenChange={(next) => !next && setOpen(null)}>
         <DialogContent
-          className="h-[100dvh] max-w-none gap-0 rounded-none border-none bg-black p-0 text-white sm:h-[90vh] sm:max-w-6xl sm:rounded-2xl [&>button:last-child]:hidden"
+          className="h-[100dvh] w-screen max-w-none gap-0 rounded-none border-none bg-black p-0 text-white sm:h-[90vh] sm:max-w-6xl sm:rounded-2xl [&>button:last-child]:hidden"
           onKeyDown={(e) => {
             if (e.key === "ArrowRight") go(1);
             if (e.key === "ArrowLeft") go(-1);
@@ -123,14 +123,15 @@ export function PropertyGallery({ images, videos = [], title, className }: Prope
         >
           <DialogTitle className="sr-only">{title}</DialogTitle>
           <DialogDescription className="sr-only">Use the arrow keys to move between photos.</DialogDescription>
-          <div className="flex h-full flex-col">
-            <header className="flex items-center justify-between px-4 py-3 text-sm">
-              <span className="truncate pr-4 text-white/80">{title}</span>
-              <span className="flex items-center gap-3">
+          <div className="flex h-full w-full min-w-0 flex-col overflow-hidden">
+            <header className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+              {/* min-w-0 lets a long title shrink instead of pushing Close off small screens. */}
+              <span className="min-w-0 flex-1 truncate text-white/80">{title}</span>
+              <span className="flex shrink-0 items-center gap-2">
                 <span className="tabular-nums text-white/70">
                   {(open ?? 0) + 1} / {media.length}
                 </span>
-                <button type="button" onClick={() => setOpen(null)} className="rounded-full p-2 hover:bg-white/10" aria-label="Close">
+                <button type="button" onClick={() => setOpen(null)} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 hover:bg-white/25" aria-label="Close">
                   <X className="h-5 w-5" />
                 </button>
               </span>
@@ -148,7 +149,7 @@ export function PropertyGallery({ images, videos = [], title, className }: Prope
                   <button
                     type="button"
                     onClick={() => go(-1)}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2.5 backdrop-blur hover:bg-white/20"
+                    className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/60 hover:bg-black/80"
                     aria-label="Previous"
                   >
                     <ChevronLeft className="h-5 w-5" />
@@ -156,7 +157,7 @@ export function PropertyGallery({ images, videos = [], title, className }: Prope
                   <button
                     type="button"
                     onClick={() => go(1)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2.5 backdrop-blur hover:bg-white/20"
+                    className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/60 hover:bg-black/80"
                     aria-label="Next"
                   >
                     <ChevronRight className="h-5 w-5" />

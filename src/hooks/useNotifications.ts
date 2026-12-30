@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
     collection,
     query,
@@ -49,7 +49,7 @@ export function useNotifications(userId: string | null) {
     const notifications = userId && result?.userId === userId ? result.items : EMPTY;
     const loading = !!userId && result?.userId !== userId;
 
-    const markAsRead = async (notificationId: string) => {
+    const markAsRead = useCallback(async (notificationId: string) => {
         if (!firestore) return;
         try {
             const notificationRef = doc(firestore, 'notifications', notificationId);
@@ -59,9 +59,9 @@ export function useNotifications(userId: string | null) {
         } catch (error) {
             console.error("Error marking notification as read:", error);
         }
-    };
+    }, [firestore]);
 
-    const markAllAsRead = async () => {
+    const markAllAsRead = useCallback(async () => {
         if (!firestore || !userId) return;
         try {
             const batch = writeBatch(firestore);
@@ -78,7 +78,7 @@ export function useNotifications(userId: string | null) {
         } catch (error) {
             console.error("Error marking all as read:", error);
         }
-    };
+    }, [firestore, userId, notifications]);
 
     const unreadCount = notifications.filter(n => !n.read).length;
 

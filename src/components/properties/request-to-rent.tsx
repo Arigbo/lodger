@@ -8,6 +8,8 @@ import { addDoc, collection, query, serverTimestamp, updateDoc, where } from "fi
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase";
@@ -74,12 +76,24 @@ export function RequestToRent({ property, landlord, state, compact }: RequestToR
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
+  const [withFriend, setWithFriend] = useState(false);
+  const [friendName, setFriendName] = useState("");
+  const [friendPhone, setFriendPhone] = useState("");
+  const [friendError, setFriendError] = useState<string | null>(null);
   const loginHref = `/auth/login?redirect=${encodeURIComponent(`/student/properties/${property.id}`)}`;
   const size = compact ? "default" : "lg";
   const full = compact ? "" : "w-full";
 
   const send = async () => {
     if (!user || !landlord) return;
+    const coName = friendName.trim().replace(/\s+/g, " ");
+    if (withFriend && coName.split(" ").length < 2) {
+      // Shown under the field: a toast can sit hidden behind the dialog.
+      setFriendError("Add your friend's surname too, as it should appear on the lease (for example, Adaeze Obi).");
+      document.getElementById("friend-name")?.focus();
+      return;
+    }
+    setFriendError(null);
     setSending(true);
     const text = message.trim() || `Hi, I'm interested in renting ${property.title}.`;
     try {
@@ -90,6 +104,7 @@ export function RequestToRent({ property, landlord, state, compact }: RequestToR
         messageToLandlord: text,
         applicationDate: new Date().toISOString(),
         status: "pending" as const,
+        ...(withFriend ? { coTenant: { name: coName, ...(friendPhone.trim() ? { phone: friendPhone.trim() } : {}) } } : {}),
       });
       await updateDoc(ref, { id: ref.id });
       await addDoc(collection(firestore, "messages"), {
@@ -111,6 +126,9 @@ export function RequestToRent({ property, landlord, state, compact }: RequestToR
       toast({ title: "Request sent", description: `${landlord.name.split(" ")[0]} usually replies within a few days. We'll notify you.` });
       setOpen(false);
       setMessage("");
+      setWithFriend(false);
+      setFriendName("");
+      setFriendPhone("");
     } catch (error) {
       console.error("Sending rental request failed:", error);
       toast({ variant: "destructive", title: "Could not send your request", description: "Please try again." });
@@ -241,6 +259,47 @@ export function RequestToRent({ property, landlord, state, compact }: RequestToR
                 );
               })}
             </div>
+          </div>
+
+          <div className="space-y-3 rounded-xl border p-3">
+            <label className="flex items-start gap-2.5 text-sm">
+              <Checkbox checked={withFriend} onCheckedChange={(v) => setWithFriend(v === true)} className="mt-0.5" />
+              <span>
+                <span className="font-medium">I&apos;m renting with a friend</span>
+                <span className="block text-xs text-muted-foreground">
+                  You&apos;ll both be named on the lease as joint tenants, so you&apos;re both responsible for the whole rent; how you split it is up to you. You sign in Lodger; your friend signs the printed copy, because they don&apos;t have a Lodger account.
+                </span>
+              </span>
+            </label>
+            {withFriend && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="friend-name">Friend&apos;s first name and surname</Label>
+                  <Input
+                    id="friend-name"
+                    value={friendName}
+                    onChange={(e) => {
+                      setFriendName(e.target.value);
+                      if (friendError) setFriendError(null);
+                    }}
+                    placeholder="e.g. Adaeze Obi"
+                    autoComplete="off"
+                    maxLength={80}
+                    aria-invalid={!!friendError}
+                    aria-describedby={friendError ? "friend-name-error" : undefined}
+                  />
+                  {friendError && (
+                    <p id="friend-name-error" role="alert" className="text-xs font-medium text-destructive">
+                      {friendError}
+                    </p>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="friend-phone">Their phone (optional)</Label>
+                  <Input id="friend-phone" type="tel" inputMode="tel" value={friendPhone} onChange={(e) => setFriendPhone(e.target.value)} placeholder="0803 000 0000" maxLength={20} />
+                </div>
+              </div>
+            )}
           </div>
 
           <DialogFooter>

@@ -12,6 +12,7 @@ import {
   Building2,
   CheckCircle2,
   ExternalLink,
+  Eye,
   Flag,
   Inbox,
   MapPin,
@@ -37,6 +38,8 @@ import { AMENITY_ICONS, DEFAULT_ICON } from "@/lib/amenity-icons";
 import { fetchDocsByIds } from "@/lib/firestore-batch";
 import { MIN_LISTING_PHOTOS } from "@/lib/listing-images";
 import { cn, formatPrice } from "@/lib/utils";
+import { perPeriod } from "@/lib/rent";
+import { STATS_COLLECTION } from "@/lib/property-views";
 import type { Property, PropertyReview, RentalApplication, UserProfile } from "@/types";
 
 const PropertyMap = dynamic(() => import("@/components/properties/property-map"), {
@@ -51,7 +54,7 @@ function listingChecklist(property: Property) {
       label: `At least ${Math.max(5, MIN_LISTING_PHOTOS)} photos`,
       done: (property.images?.length ?? 0) >= Math.max(5, MIN_LISTING_PHOTOS),
       hint: (property.images?.length ?? 0) < MIN_LISTING_PHOTOS
-        ? `Required: students see an example photo until you add ${MIN_LISTING_PHOTOS}.`
+        ? `Required: add at least ${MIN_LISTING_PHOTOS} (kitchen, bathroom, bedroom).`
         : "Listings with more photos get more requests.",
     },
     { label: "Lease template", done: !!property.leaseTemplate?.trim(), hint: "Needed before you can accept a request." },
@@ -77,6 +80,12 @@ export default function LandlordPropertyDetailPage() {
 
   const propertyRef = useMemoFirebase(() => (id ? doc(firestore, "properties", id) : null), [firestore, id]);
   const { data: property, isLoading: isPropertyLoading } = useDoc<Property>(propertyRef);
+  const ownsProperty = !!user && property?.landlordId === user.uid;
+  const statsRef = useMemoFirebase(
+    () => (id && ownsProperty ? doc(firestore, STATS_COLLECTION, id) : null),
+    [firestore, id, ownsProperty],
+  );
+  const { data: stats } = useDoc<{ views?: number }>(statsRef);
   const tenantRef = useMemoFirebase(
     () => (property?.currentTenantId ? doc(firestore, "users", property.currentTenantId) : null),
     [firestore, property?.currentTenantId],
@@ -147,7 +156,7 @@ export default function LandlordPropertyDetailPage() {
               <Share2 className="mr-1.5 h-4 w-4" /> Share
             </Button>
             <Button asChild variant="outline" className="rounded-xl">
-              <Link href={`/properties/${property.id}`} target="_blank">
+              <Link href={`/properties/${property.id}`}>
                 <ExternalLink className="mr-1.5 h-4 w-4" /> Public page
               </Link>
             </Button>
@@ -160,8 +169,14 @@ export default function LandlordPropertyDetailPage() {
         }
       />
 
-      <StatGrid>
-        <StatCard label="Monthly rent" value={formatPrice(property.price, property.currency)} icon={Wallet} />
+      <StatGrid className="sm:grid-cols-3 lg:grid-cols-5">
+        <StatCard label="Rent" value={formatPrice(property.price, property.currency)} icon={Wallet} hint={perPeriod(property).replace(/^\//, "per ")} />
+        <StatCard
+          label="Views"
+          value={(stats?.views ?? 0).toLocaleString("en-NG")}
+          icon={Eye}
+          hint="Visits, once a day per person"
+        />
         <StatCard
           label="Requests"
           value={pendingCount}
@@ -440,7 +455,7 @@ export default function LandlordPropertyDetailPage() {
       {tenant && (
         <ReportUserDialog isOpen={reportOpen} onClose={() => setReportOpen(false)} reportedUserId={tenant.id} reportedUserName={tenant.name} />
       )}
-      <SharePropertyModal isOpen={showShare} onClose={() => setShowShare(false)} propertyId={property.id} propertyTitle={property.title} />
+      <SharePropertyModal isOpen={showShare} onClose={() => setShowShare(false)} propertyId={property.id} propertyTitle={property.title} justPublished={searchParams.get("new") === "true"} />
     </div>
   );
 }

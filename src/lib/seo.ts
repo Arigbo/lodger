@@ -105,12 +105,12 @@ export function propertyJsonLd(property: Property) {
     offers: {
       '@type': 'Offer',
       price: property.price,
-      priceCurrency: property.currency || 'USD',
+      priceCurrency: property.currency || 'NGN',
       availability: property.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
       priceSpecification: {
         '@type': 'UnitPriceSpecification',
         price: property.price,
-        priceCurrency: property.currency || 'USD',
+        priceCurrency: property.currency || 'NGN',
         unitText: 'MONTH',
       },
     },

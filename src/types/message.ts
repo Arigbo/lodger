@@ -18,4 +18,7 @@ export type Message = {
     timestamp: Timestamp | null;
     read: boolean;
     participantIds: string[];
+    /** The listing the conversation started from, shown above the message. */
+    propertyId?: string;
+    propertyTitle?: string;
 };

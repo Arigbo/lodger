@@ -55,7 +55,7 @@ export default function PaymentDialog({
   tenantId,
   landlordId,
   propertyId,
-  currency = 'USD',
+  currency = 'NGN',
   acceptsCardPayments = false,
   metadata = {},
 }: PaymentDialogProps) {

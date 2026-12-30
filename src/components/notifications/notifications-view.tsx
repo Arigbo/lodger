@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/dashboard";
 import { NotificationItem } from "@/components/notifications/notification-item";
@@ -11,6 +12,16 @@ import { useNotifications } from "@/hooks/useNotifications";
 export function NotificationsView() {
   const { user } = useUser();
   const { notifications, loading, unreadCount, markAsRead, markAllAsRead } = useNotifications(user?.uid || null);
+
+  // Opening this page counts as seeing everything on it: clear the bell, but keep
+  // today's new ones highlighted while the page is open.
+  const [newIds, setNewIds] = useState<Set<string> | null>(null);
+  if (!loading && newIds === null) setNewIds(new Set(notifications.filter((n) => !n.read).map((n) => n.id)));
+  useEffect(() => {
+    if (loading || unreadCount === 0) return;
+    const timer = setTimeout(() => void markAllAsRead(), 1500);
+    return () => clearTimeout(timer);
+  }, [loading, unreadCount, markAllAsRead]);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -41,7 +52,11 @@ export function NotificationsView() {
       ) : (
         <div className="divide-y overflow-hidden rounded-2xl border bg-card">
           {notifications.map((notification) => (
-            <NotificationItem key={notification.id} notification={notification} onMarkAsRead={markAsRead} />
+            <NotificationItem
+              key={notification.id}
+              notification={newIds?.has(notification.id) ? { ...notification, read: false } : notification}
+              onMarkAsRead={markAsRead}
+            />
           ))}
         </div>
       )}

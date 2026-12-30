@@ -1,5 +1,6 @@
 'use client';
 
+import { signLease } from '@/lib/lease';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -133,13 +134,7 @@ export default function StudentLeasePage() {
     setIsSigning(true);
     try {
       const signedName = ownProfile?.legalName || tenant?.name || 'Tenant';
-      const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-      let updatedLeaseText = lease.leaseText.replace(/Tenant:\s*Nill/g, `Tenant: ${signedName}`);
-      updatedLeaseText = updatedLeaseText.replace(/(Tenant:[^\n]*\n\s*Date:\s*)Nill/g, `$1${dateStr}`);
-      // Older templates have no placeholder; append a signature line instead.
-      if (!updatedLeaseText.includes(`Tenant: ${signedName}`)) {
-        updatedLeaseText += `\n\nDigitally Signed by Tenant: ${signedName} on ${new Date().toLocaleString()}`;
-      }
+      const updatedLeaseText = signLease(lease.leaseText, 'Tenant', signedName);
       // The lease stays pending until the first rent is paid.
       await updateDoc(leaseRef, { tenantSigned: true, leaseText: updatedLeaseText });
       toast({ title: 'Lease signed', description: 'One last step: pay your first rent.' });

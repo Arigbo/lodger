@@ -1,5 +1,6 @@
 "use client";
 
+import { perPeriod } from "@/lib/rent";
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -11,6 +12,7 @@ import { toDate, toMillis } from '@/lib/dates';
 import { deleteMedia } from '@/lib/media/upload-media';
 import { draftProgress, type PropertyDraft } from '@/lib/property-drafts';
 import { collection, deleteDoc, doc, getDocs, query, where } from 'firebase/firestore';
+import { refreshPublicListings } from '@/lib/api-client';
 import { EmptyState, PageHeader, PageSkeleton, SectionCard, StatusBadge } from '@/components/dashboard';
 import {
   AlertDialog,
@@ -110,6 +112,7 @@ export default function LandlordPropertiesPage() {
 
       await Promise.all(notificationPromises);
       await deleteDoc(doc(firestore, 'properties', propertyToDelete));
+      refreshPublicListings(propertyToDelete);
 
       toast({
         title: "Property deleted",
@@ -306,7 +309,7 @@ export default function LandlordPropertiesPage() {
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem asChild>
-                              <Link href={`/properties/${property.id}`} target="_blank">
+                              <Link href={`/properties/${property.id}`}>
                                 <ExternalLink className="mr-2 h-4 w-4" /> View public page
                               </Link>
                             </DropdownMenuItem>
@@ -326,7 +329,7 @@ export default function LandlordPropertiesPage() {
                         <span className="flex items-center gap-1"><Bath aria-hidden className="h-4 w-4" /> {property.bathrooms}</span>
                         <span className="ml-auto font-semibold text-foreground">
                           {formatPrice(property.price, property.currency)}
-                          <span className="font-normal text-muted-foreground">/mo</span>
+                          <span className="font-normal text-muted-foreground">{perPeriod(property)}</span>
                         </span>
                       </div>
 

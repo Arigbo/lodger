@@ -14,6 +14,12 @@
 import { firebaseConfig } from '../firebase/config';
 
 const isDev = process.env.NODE_ENV !== 'production';
+/**
+ * Local Firebase emulators: in development, and in a production build made to
+ * run against them (e.g. the AI tester copy in testing/ai-testers). Never set
+ * NEXT_PUBLIC_USE_FIREBASE_EMULATORS for a real deployment.
+ */
+const usesEmulators = isDev || process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === 'true';
 const firebaseAuthDomain = firebaseConfig.authDomain;
 
 const directives: Record<string, string[]> = {
@@ -27,7 +33,7 @@ const directives: Record<string, string[]> = {
     'https://apis.google.com', // Firebase Auth (Google sign-in popup)
   ],
   'style-src': ["'self'", "'unsafe-inline'"],
-  'img-src': ["'self'", 'data:', 'blob:', 'https:', ...(isDev ? ['http://127.0.0.1:9199'] : [])], // listing/blog images may live on any HTTPS host
+  'img-src': ["'self'", 'data:', 'blob:', 'https:', ...(usesEmulators ? ['http://127.0.0.1:9199'] : [])], // listing/blog images may live on any HTTPS host
   'media-src': ["'self'", 'blob:', 'https:'],
   'font-src': ["'self'", 'data:'],
   'connect-src': [
@@ -36,7 +42,9 @@ const directives: Record<string, string[]> = {
     'https://api.stripe.com',
     'https://api.cloudinary.com', // signed media uploads (default provider)
     'https://maps.googleapis.com',
-    ...(isDev ? ['ws:', 'wss:', 'http://127.0.0.1:9099', 'http://127.0.0.1:8080', 'http://127.0.0.1:9199'] : []),
+    'https://api.mapbox.com', // address search (map tiles load as images)
+    ...(isDev ? ['ws:', 'wss:'] : []),
+    ...(usesEmulators ? ['http://127.0.0.1:9099', 'http://127.0.0.1:8080', 'http://127.0.0.1:9199'] : []),
   ],
   'frame-src': [
     "'self'",
@@ -45,7 +53,7 @@ const directives: Record<string, string[]> = {
     'https://hooks.stripe.com',
     `https://${firebaseAuthDomain}`,
     'https://accounts.google.com',
-    ...(isDev ? ['http://127.0.0.1:9099'] : []),
+    ...(usesEmulators ? ['http://127.0.0.1:9099'] : []),
   ],
   'worker-src': ["'self'", 'blob:'],
   'object-src': ["'none'"],
@@ -65,7 +73,8 @@ export function buildContentSecurityPolicy(extraFrameAncestors: string[] = []): 
   const policy = Object.entries(directives).map(([name, values]) =>
     [name, ...values, ...(name === 'frame-ancestors' ? extraFrameAncestors : [])].join(' '),
   );
-  if (!isDev) policy.push('upgrade-insecure-requests');
+  // The emulators speak plain http, so don't upgrade requests when using them.
+  if (!usesEmulators) policy.push('upgrade-insecure-requests');
   return policy.join('; ');
 }
 

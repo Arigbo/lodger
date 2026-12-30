@@ -2,10 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PropertyDetail from "@/components/properties/property-detail";
 import { JsonLd } from "@/components/shared/json-ld";
-import { canReadOnServer, getPropertyById } from "@/lib/data/properties";
+import { canReadOnServer, getPropertyById, getSimilarProperties } from "@/lib/data/properties";
 import { breadcrumbJsonLd, propertyJsonLd, propertyMetadata, propertyPath } from "@/lib/seo";
 
 export const revalidate = 300;
+
+// Each listing page is built on its first visit, then served from cache and
+// refreshed every 5 minutes or when a landlord publishes or edits.
+export const dynamicParams = true;
+export async function generateStaticParams() {
+  return [];
+}
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -20,6 +27,7 @@ export default async function PublicPropertyPage({ params }: Params) {
   // Without Admin credentials (e.g. local dev) fall back to client-side loading.
   if (!canReadOnServer()) return <PropertyDetail initialProperty={null} propertyId={id} />;
   if (!property) notFound();
+  const similar = await getSimilarProperties(property);
 
   return (
     <div className="pt-6">
@@ -33,7 +41,7 @@ export default async function PublicPropertyPage({ params }: Params) {
           ]),
         ]}
       />
-      <PropertyDetail initialProperty={property} propertyId={id} />
+      <PropertyDetail initialProperty={property} initialSimilar={similar} propertyId={id} />
     </div>
   );
 }

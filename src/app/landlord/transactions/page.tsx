@@ -80,7 +80,7 @@ export default function TransactionsPage() {
     .filter(t => t.transaction.status === 'Pending')
     .reduce((sum, t) => sum + t.transaction.amount, 0);
 
-  const displayCurrency = filteredTransactions[0]?.transaction.currency || 'USD';
+  const displayCurrency = filteredTransactions[0]?.transaction.currency || 'NGN';
 
   const exportTransactions = () => {
     const rows = filteredTransactions.map(({ transaction: t, tenant, property }) => [

@@ -17,16 +17,19 @@ import { HelpCircle, Phone, MessageSquare } from "lucide-react";
 export function SupportBubble() {
     const pathname = usePathname();
     if (pathname.startsWith("/student") || pathname.startsWith("/landlord")) return null;
+    // Listing pages have a bar of action buttons along the bottom on phones; don't cover it.
+    const hasBottomBar = /^\/properties\/[^/]+$/.test(pathname);
 
     return (
         <Dialog>
             <DialogTrigger asChild>
                 <Button
                     size="icon"
-                    className="fixed bottom-4 right-4 h-14 w-14 rounded-full shadow-2xl z-[100] hover:scale-110 active:scale-95 transition-transform duration-200 sm:bottom-6 sm:right-6"
+                    // Below sheets and dialogs (z-50), so it never sits on their buttons.
+                    className={`fixed bottom-4 right-4 z-40 h-12 w-12 rounded-full shadow-lg transition-transform duration-200 hover:scale-105 active:scale-95 sm:bottom-6 sm:right-6 ${hasBottomBar ? "hidden lg:inline-flex" : ""}`}
                     aria-label="Contact Support"
                 >
-                    <HelpCircle className="h-7 w-7" />
+                    <HelpCircle className="h-6 w-6" />
                 </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">

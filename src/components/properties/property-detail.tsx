@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { leaseLengthText, moveInCost, perPeriod, rentPeriodOf, rentText } from "@/lib/rent";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -19,6 +20,7 @@ import {
   Share2,
   ShieldCheck,
   Star,
+  Flag,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import {
@@ -37,6 +39,8 @@ import {
 } from "@/components/properties/request-to-rent";
 import { ReviewDialog } from "@/components/properties/review-dialog";
 import { SharePropertyModal } from "@/components/properties/share-property-modal";
+import { ReportUserDialog } from "@/components/shared/report-user-dialog";
+import { recordPropertyView } from "@/lib/property-views";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -108,9 +112,12 @@ function Section({
 
 export default function PropertyDetail({
   initialProperty,
+  initialSimilar,
   propertyId,
 }: {
   initialProperty: Property | null;
+  /** Similar homes from the server's shared cache; skips a Firestore query per visit. */
+  initialSimilar?: Property[];
   propertyId: string;
 }) {
   const firestore = useFirestore();
@@ -150,7 +157,7 @@ export default function PropertyDetail({
   const city = property?.location?.city;
   const similarQuery = useMemoFirebase(
     () =>
-      city
+      city && !initialSimilar
         ? query(
             collection(firestore, "properties"),
             where("status", "==", "available"),
@@ -158,9 +165,10 @@ export default function PropertyDetail({
             limit(4),
           )
         : null,
-    [firestore, city],
+    [firestore, city, initialSimilar],
   );
-  const { data: cityHomes } = useCollection<Property>(similarQuery);
+  const { data: fetchedCityHomes } = useCollection<Property>(similarQuery);
+  const cityHomes = initialSimilar ?? fetchedCityHomes;
 
   if (!property && isLoading) {
     return (
@@ -226,10 +234,19 @@ function PropertyView({
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
-  const { user, profile } = useUser();
+  const { user, profile, isUserLoading } = useUser();
   const [shareOpen, setShareOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [showAllAmenities, setShowAllAmenities] = useState(false);
   const rentState = useRentState(property);
+
+  // Count the visit for the landlord's view counter (not their own visits).
+  useEffect(() => {
+    if (isUserLoading || user?.uid === property.landlordId) return;
+    recordPropertyView(firestore, property.id).catch(() => {
+      // A missed view isn't worth bothering the visitor about.
+    });
+  }, [firestore, property.id, property.landlordId, user?.uid, isUserLoading]);
   const isStudent = profile?.role === "student";
   const saved = !!profile?.bookmarkedPropertyIds?.includes(property.id);
   const rating = reviews.length
@@ -286,7 +303,9 @@ function PropertyView({
   const messageLandlord = () => {
     if (!user) return router.push(loginHref);
     if (landlord)
-      router.push(`/student/messages?conversationId=${landlord.id}`);
+      router.push(
+        `/student/messages?${new URLSearchParams({ conversationId: landlord.id, about: property.id, aboutTitle: property.title })}`,
+      );
   };
 
   const price = (
@@ -294,7 +313,7 @@ function PropertyView({
       <span className="text-2xl font-bold tracking-tight">
         {formatPrice(property.price, property.currency)}
       </span>
-      <span className="text-sm text-muted-foreground"> / month</span>
+      <span className="text-sm text-muted-foreground"> {perPeriod(property)}</span>
     </>
   );
 
@@ -426,6 +445,28 @@ function PropertyView({
               </li>
             ))}
           </ul>
+
+          <Section title="Costs and lease">
+            <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+              {[
+                { label: rentPeriodOf(property) === "year" ? "Rent, paid yearly" : "Rent, paid monthly", value: rentText(property) },
+                {
+                  label: "Caution fee",
+                  value: property.cautionFee ? `${formatPrice(property.cautionFee, property.currency)}, refundable` : "None",
+                },
+                { label: "To move in", value: `${formatPrice(moveInCost(property), property.currency)} (first rent${property.cautionFee ? " + caution fee" : ""})` },
+                { label: "Lease length", value: leaseLengthText(property) },
+              ].map((row) => (
+                <div key={row.label} className="rounded-xl border p-3">
+                  <dt className="text-muted-foreground">{row.label}</dt>
+                  <dd className="mt-0.5 font-semibold">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Lodger charges you nothing on top. Ask the landlord whether the rent covers service charge, electricity and water before you request.
+            </p>
+          </Section>
 
           {property.description && (
             <Section title="About this home">
@@ -621,6 +662,19 @@ function PropertyView({
               </p>
             </Section>
           )}
+
+          {user?.uid !== property.landlordId && (
+            <p className="border-t pt-6 text-sm text-muted-foreground">
+              Something wrong with this listing?{" "}
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-2"
+                onClick={() => (user ? setReportOpen(true) : router.push(loginHref))}
+              >
+                <Flag aria-hidden className="h-3.5 w-3.5" /> Report it
+              </button>
+            </p>
+          )}
         </div>
 
         {/* Booking card */}
@@ -630,7 +684,7 @@ function PropertyView({
               <p>{price}</p>
               {converted && (
                 <p className="text-xs text-muted-foreground">
-                  About {converted} / month
+                  About {converted} {perPeriod(property)}
                 </p>
               )}
             </div>
@@ -712,8 +766,9 @@ function PropertyView({
             : "bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
         )}
       >
-        <div className="min-w-0">
-          <p className="truncate">{price}</p>
+        {/* The price never gets cut off; the button text can wrap instead. */}
+        <div className="shrink-0">
+          <p className="whitespace-nowrap">{price}</p>
           {converted && (
             <p className="truncate text-xs text-muted-foreground">
               About {converted}
@@ -727,6 +782,16 @@ function PropertyView({
           compact
         />
       </div>
+
+      {user && (
+        <ReportUserDialog
+          isOpen={reportOpen}
+          onClose={() => setReportOpen(false)}
+          reportedUserId={property.landlordId}
+          reportedUserName={landlord?.name ?? "the landlord"}
+          property={{ id: property.id, title: property.title }}
+        />
+      )}
 
       <SharePropertyModal
         isOpen={shareOpen}

@@ -19,6 +19,8 @@ export function PayoutsCard({ profile }: { profile: OwnUserProfile }) {
   const searchParams = useSearchParams();
   const [result, setResult] = useState<{ accountId: string; value: StatusResult } | null>(null);
   const [busy, setBusy] = useState<"connect" | "dashboard" | null>(null);
+  // Kept on screen (a toast is easy to miss) until they try again.
+  const [connectError, setConnectError] = useState<string | null>(null);
   const accountId = profile.stripeAccountId;
 
   // Returning from Stripe onboarding (the server already saved the account ID).
@@ -42,12 +44,15 @@ export function PayoutsCard({ profile }: { profile: OwnUserProfile }) {
 
   const open = async (kind: "connect" | "dashboard") => {
     setBusy(kind);
+    setConnectError(null);
     try {
       const { url } = await apiPost<{ url: string }>(`/api/stripe/${kind}`, {});
       if (kind === "connect") window.location.href = url;
       else window.open(url, "_blank", "noopener");
     } catch (error) {
-      toast({ variant: "destructive", title: "Stripe is unavailable", description: getErrorMessage(error) });
+      const message = getErrorMessage(error, "Stripe didn't respond.");
+      setConnectError(message);
+      toast({ variant: "destructive", title: "Couldn't open Stripe", description: message });
     } finally {
       setBusy(null);
     }
@@ -127,8 +132,17 @@ export function PayoutsCard({ profile }: { profile: OwnUserProfile }) {
         </div>
       </div>
       <Button className="rounded-lg" onClick={() => open("connect")} disabled={busy !== null}>
-        {busy === "connect" && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />} Connect with Stripe
+        {busy === "connect" ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
+        {busy === "connect" ? "Opening Stripe…" : "Connect with Stripe"}
       </Button>
+      {connectError && (
+        <p role="alert" className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-900">
+          <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            Couldn&apos;t open Stripe: {connectError} You can still accept rent by bank transfer and confirm it in Lodger.
+          </span>
+        </p>
+      )}
     </div>
   );
 }

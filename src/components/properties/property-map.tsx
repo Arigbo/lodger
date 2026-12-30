@@ -4,6 +4,7 @@ import React from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { tileLayerProps } from '@/lib/maps';
 
 // Fix for default marker icons in Leaflet
 const DefaultIcon = L.icon({
@@ -35,10 +36,7 @@ export default function PropertyMap({ lat, lng, title, className }: PropertyMapP
         scrollWheelZoom={false}
         className="h-full w-full"
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <TileLayer {...tileLayerProps()} />
         <Marker position={position}>
           <Popup>
             <span className="font-medium">{title}</span>

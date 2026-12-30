@@ -1,109 +1,122 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { useState } from 'react';
+import { Check, Copy, Facebook, MessageCircle, Share2, Twitter } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Check, Copy, Share2, Twitter, Facebook, Linkedin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { siteConfig } from '@/config/site';
 
 interface SharePropertyModalProps {
     isOpen: boolean;
     onClose: () => void;
     propertyId: string;
     propertyTitle: string;
+    /** Set right after a landlord publishes, to congratulate them. */
+    justPublished?: boolean;
 }
 
-export function SharePropertyModal({ isOpen, onClose, propertyId, propertyTitle }: SharePropertyModalProps) {
+/** The public link, on the real site address when one is configured (never localhost in production). */
+function publicUrl(propertyId: string) {
+    const isLocal = (url: string) => /localhost|127\.0\.0\.1/.test(url);
+    const base = !isLocal(siteConfig.url) || typeof window === 'undefined' ? siteConfig.url : window.location.origin;
+    return `${base}/properties/${propertyId}`;
+}
+
+async function copyText(text: string): Promise<boolean> {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch {
+        // Older phones and some in-app browsers: fall back to selecting the text.
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        const ok = document.execCommand('copy');
+        field.remove();
+        return ok;
+    }
+}
+
+export function SharePropertyModal({ isOpen, onClose, propertyId, propertyTitle, justPublished = false }: SharePropertyModalProps) {
     const [copied, setCopied] = useState(false);
     const { toast } = useToast();
+    const url = publicUrl(propertyId);
+    const message = `${propertyTitle} on Lodger: ${url}`;
+    const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
-    // Construct the public URL for the property
-    // Assuming the public URL structure. Update base URL as needed.
-    const propertyUrl = typeof window !== 'undefined'
-        ? `${window.location.origin}/properties/${propertyId}`
-        : `/properties/${propertyId}`;
-
-    const handleCopy = () => {
-        navigator.clipboard.writeText(propertyUrl);
-        setCopied(true);
-        toast({
-            description: "Link copied to clipboard!",
-        });
-        setTimeout(() => setCopied(false), 2000);
-    };
-
-    const handleShare = (platform: 'twitter' | 'facebook' | 'linkedin') => {
-        let shareUrl = '';
-        const text = `Check out this amazing property: ${propertyTitle}`;
-
-        switch (platform) {
-            case 'twitter':
-                shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(propertyUrl)}`;
-                break;
-            case 'facebook':
-                shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(propertyUrl)}`;
-                break;
-            case 'linkedin':
-                shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(propertyUrl)}`;
-                break;
+    const handleCopy = async () => {
+        if (await copyText(url)) {
+            setCopied(true);
+            toast({ description: 'Link copied. Paste it anywhere.' });
+            setTimeout(() => setCopied(false), 2000);
+        } else {
+            toast({ variant: 'destructive', description: "Couldn't copy. Press and hold the link to copy it yourself." });
         }
-
-        window.open(shareUrl, '_blank', 'width=600,height=400');
     };
+
+    const open = (shareUrl: string) => window.open(shareUrl, '_blank', 'noopener,noreferrer');
 
     return (
-        <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="sm:max-w-md w-[95vw] rounded-2xl p-0 overflow-hidden border border-primary/20">
-                <div className="bg-primary/5 p-6 text-center space-y-4">
-                    <div className="mx-auto bg-card p-4 rounded-full w-20 h-20 flex items-center justify-center shadow-sm mb-4 animate-in zoom-in duration-500">
-                        <Share2 className="h-10 w-10 text-primary" />
-                    </div>
-                    <DialogTitle className="text-2xl font-bold tracking-tight">Property Deployed!</DialogTitle>
-                    <DialogDescription className="text-base font-medium">
-                        "<span className="">{propertyTitle}</span>" has been successfully published. Share it now to attract tenants.
+        <Dialog open={isOpen} onOpenChange={(o) => !o && onClose()}>
+            <DialogContent className="w-[95vw] rounded-2xl sm:max-w-md">
+                <div className="space-y-1.5 pr-6">
+                    <DialogTitle className="text-xl font-bold tracking-tight">
+                        {justPublished ? 'Your listing is live' : 'Share this home'}
+                    </DialogTitle>
+                    <DialogDescription>
+                        {justPublished
+                            ? `Students can now find "${propertyTitle}". Share it in your WhatsApp groups to get requests sooner.`
+                            : `Send "${propertyTitle}" to a friend, roommate or parent.`}
                     </DialogDescription>
                 </div>
 
-                <div className="p-6 space-y-6 bg-card">
-                    <div className="space-y-2">
-                        <p className="text-xs font-semibold text-muted-foreground/60">Property Link</p>
-                        <div className="flex gap-2">
-                            <Input
-                                value={propertyUrl}
-                                readOnly
-                                className="h-12 rounded-xl bg-muted/20 border border-transparent font-medium text-xs"
-                            />
-                            <Button
-                                onClick={handleCopy}
-                                className="h-12 w-12 rounded-xl shrink-0"
-                                variant="outline"
-                            >
-                                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                            </Button>
-                        </div>
-                    </div>
+                <Button
+                    className="h-12 w-full rounded-xl bg-[#25D366] text-white hover:bg-[#1ebe5b]"
+                    onClick={() => open(`https://wa.me/?text=${encodeURIComponent(message)}`)}
+                >
+                    <MessageCircle aria-hidden className="mr-2 h-5 w-5" /> Share on WhatsApp
+                </Button>
 
-                    <div className="space-y-3">
-                        <p className="text-xs font-semibold text-muted-foreground/60 text-center">Or share via</p>
-                        <div className="flex justify-center gap-4">
-                            <Button variant="outline" size="icon" className="rounded-full h-12 w-12 hover:bg-[#1DA1F2] hover:text-white hover:border-[#1DA1F2] transition-colors" onClick={() => handleShare('twitter')}>
-                                <Twitter className="h-5 w-5" />
-                            </Button>
-                            <Button variant="outline" size="icon" className="rounded-full h-12 w-12 hover:bg-[#4267B2] hover:text-white hover:border-[#4267B2] transition-colors" onClick={() => handleShare('facebook')}>
-                                <Facebook className="h-5 w-5" />
-                            </Button>
-                            <Button variant="outline" size="icon" className="rounded-full h-12 w-12 hover:bg-[#0077b5] hover:text-white hover:border-[#0077b5] transition-colors" onClick={() => handleShare('linkedin')}>
-                                <Linkedin className="h-5 w-5" />
-                            </Button>
-                        </div>
+                <div className="space-y-2">
+                    <label htmlFor="share-link" className="text-sm font-medium">
+                        Link
+                    </label>
+                    <div className="flex gap-2">
+                        <Input id="share-link" value={url} readOnly onFocus={(e) => e.currentTarget.select()} className="h-11 rounded-xl text-xs" />
+                        <Button onClick={handleCopy} className="h-11 shrink-0 rounded-xl" variant="outline">
+                            {copied ? <Check aria-hidden className="mr-1.5 h-4 w-4" /> : <Copy aria-hidden className="mr-1.5 h-4 w-4" />}
+                            {copied ? 'Copied' : 'Copy'}
+                        </Button>
                     </div>
                 </div>
-                <DialogFooter className="bg-muted/10 p-6 flex justify-center sm:justify-center">
-                    <Button onClick={onClose} variant="ghost" className="font-semibold text-xs">
-                        Close & View Property
+
+                <div className="flex flex-wrap gap-2">
+                    {canNativeShare && (
+                        <Button
+                            variant="outline"
+                            className="rounded-xl"
+                            onClick={() => navigator.share({ title: propertyTitle, text: `${propertyTitle} on Lodger`, url }).catch(() => {})}
+                        >
+                            <Share2 aria-hidden className="mr-1.5 h-4 w-4" /> More apps
+                        </Button>
+                    )}
+                    <Button
+                        variant="outline"
+                        className="rounded-xl"
+                        onClick={() => open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`${propertyTitle} on Lodger`)}&url=${encodeURIComponent(url)}`)}
+                    >
+                        <Twitter aria-hidden className="mr-1.5 h-4 w-4" /> X
                     </Button>
-                </DialogFooter>
+                    <Button variant="outline" className="rounded-xl" onClick={() => open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`)}>
+                        <Facebook aria-hidden className="mr-1.5 h-4 w-4" /> Facebook
+                    </Button>
+                </div>
             </DialogContent>
         </Dialog>
     );

@@ -1,11 +1,12 @@
 'use client';
 
+import { perPeriod } from "@/lib/rent";
 import * as React from 'react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { UserProfile, Property, RentalApplication, LeaseAgreement } from '@/types/';
-import { Check, GraduationCap, Inbox, MessageSquare, Wallet, X } from 'lucide-react';
+import { Check, GraduationCap, Inbox, MessageSquare, Users, Wallet, X } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -22,6 +23,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useUserContacts } from '@/hooks/use-user-contacts';
 import LeaseGenerationDialog from '@/components/leases/lease-generation-dialog';
+import { refreshPublicListings } from '@/lib/api-client';
 import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { collection, doc, query, where, addDoc, updateDoc, getDoc } from 'firebase/firestore';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -203,6 +205,7 @@ export default function RentalRequestsPage() {
         currentTenantId: tenantId,
         leaseStartDate: leaseData.startDate
       });
+      refreshPublicListings(propertyId); // it's let now: take it off the public pages
 
       const property = pendingOfflinePayments.find(p => p.lease.id === leaseId)?.property;
       await addDoc(collection(firestore, 'transactions'), {
@@ -211,7 +214,7 @@ export default function RentalRequestsPage() {
         propertyId: propertyId,
         amount: leaseData.offlinePaymentAmount || property?.price || 0,
         months: leaseData.offlinePaymentMonths || 1,
-        currency: leaseData.currency || property?.currency || 'USD',
+        currency: leaseData.currency || property?.currency || 'NGN',
         date: new Date().toISOString(),
         type: 'Rent',
         paymentMethod: 'Offline',
@@ -382,11 +385,18 @@ export default function RentalRequestsPage() {
                         <Link href={`/landlord/properties/${property?.id}`} className="font-medium text-foreground hover:underline">
                           {property?.title ?? 'a property'}
                         </Link>
-                        {property && <> · {formatPrice(property.price, property.currency)}/mo</>}
+                        {property && <> · {formatPrice(property.price, property.currency)}{perPeriod(property)}</>}
                       </p>
                       {applicant?.school && (
                         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                           <GraduationCap aria-hidden className="h-3.5 w-3.5" /> {applicant.school}
+                        </p>
+                      )}
+                      {request.coTenant?.name && (
+                        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Users aria-hidden className="h-3.5 w-3.5" /> Renting together with{' '}
+                          <span className="font-medium text-foreground">{request.coTenant.name}</span>
+                          {request.coTenant.phone && <> · {request.coTenant.phone}</>}. Both are named on the lease.
                         </p>
                       )}
                       {request.messageToLandlord && (
@@ -454,6 +464,7 @@ export default function RentalRequestsPage() {
           tenant={{ ...selectedRequest.applicant, ...contacts[selectedRequest.applicant.id] }}
           property={selectedRequest.property}
           templateText={selectedRequest.property.leaseTemplate}
+          coTenant={selectedRequest.request.coTenant}
         />
       )}
     </div>

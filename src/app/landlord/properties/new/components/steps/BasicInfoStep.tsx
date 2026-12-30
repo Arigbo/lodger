@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PROPERTY_TYPES } from "@/types/property-types";
+import { RentTermsFields } from "@/components/properties/rent-terms-fields";
 import { Info } from "lucide-react";
 import {
   Tooltip,
@@ -80,7 +81,7 @@ export const BasicInfoStep = ({ form }: BasicInfoStepProps) => {
               <FormLabel>
                 Property type
               </FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select onValueChange={(v) => v && field.onChange(v)} /* Radix sends "" when the form resets */ defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger className="h-11">
                     <SelectValue placeholder="Select property type" />
@@ -125,9 +126,7 @@ export const BasicInfoStep = ({ form }: BasicInfoStepProps) => {
           name="price"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>
-                Monthly rent
-              </FormLabel>
+              <FormLabel>Rent</FormLabel>
               <FormControl>
                 <div className="relative">
                   <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
@@ -140,9 +139,8 @@ export const BasicInfoStep = ({ form }: BasicInfoStepProps) => {
               <FormDescription className="flex items-start gap-2 text-xs text-muted-foreground">
                 <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" aria-hidden />
                 <span>
-                  {commissionPercent}% of the total amount will be deducted as
-                  commission. You will receive the remaining{" "}
-                  {100 - commissionPercent}%.
+                  When a student pays through Lodger, Lodger keeps {commissionPercent}% of that payment and you receive{" "}
+                  {100 - commissionPercent}%. Rent paid to you directly has no fee.
                 </span>
               </FormDescription>
             </FormItem>
@@ -156,7 +154,7 @@ export const BasicInfoStep = ({ form }: BasicInfoStepProps) => {
               <FormLabel>
                 Currency
               </FormLabel>
-              <Select onValueChange={field.onChange} value={field.value}>
+              <Select onValueChange={(v) => v && field.onChange(v)} /* Radix sends "" when the form resets */ value={field.value}>
                 <FormControl>
                   <SelectTrigger className="h-11 bg-background">
                     <SelectValue placeholder="Currency" />
@@ -174,6 +172,10 @@ export const BasicInfoStep = ({ form }: BasicInfoStepProps) => {
             </FormItem>
           )}
         />
+      </div>
+
+      <div className="rounded-xl border bg-muted/30 p-4">
+        <RentTermsFields control={form.control} currencySymbol={currencySymbols[form.watch("currency")] ?? form.watch("currency")} />
       </div>
 
       <div className="grid grid-cols-2 gap-5">
