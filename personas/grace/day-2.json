@@ -1,0 +1,148 @@
+{
+  "tester": "grace",
+  "day": 2,
+  "mood": 3,
+  "summary": "Messaging students and adding photos went well, but the edit form's broken save, the 'Nill' lease generator and the fake example photo shown to students make me look unprofessional, and I still can't accept anyone.",
+  "did": [
+    "Signed in as a landlord and reviewed the 3 pending rental requests",
+    "Replied to Ngozi Eze and booked a Saturday 11am viewing of the Yaba flat",
+    "Answered questions from Tunde Bakare (studio) and Chiamaka (budget room) about power, water and fees",
+    "Messaged Tunde Bello and Amaka Eze to ask about their requests",
+    "Viewed my budget room listing as a student would",
+    "Uploaded 4 photos to the budget room and 3 to the Yaba flat",
+    "Rewrote the budget room description and saved it after fixing the property type (listing quality went from 2/5 to 3/5)"
+  ],
+  "could_not": [
+    "Create a usable lease template: the generated lease says 'Nill' for landlord and tenant, so I couldn't accept Ngozi's request",
+    "Put two tenants (Ngozi and Adaeze) on one lease",
+    "Delete or unsend a message I sent to the wrong student",
+    "List prepaid meter, borehole or generator as amenities",
+    "See a working map of where my property is"
+  ],
+  "issues": [
+    {
+      "severity": "major",
+      "title": "Students see an 'example photo' that isn't the landlord's room, with no label",
+      "page": "/properties/demo-prop-5",
+      "what_happened": "The public listing showed one photo of a sitting room with a big TV. Only in my landlord view did I find out it is an example photo Lodger shows until I add 3 photos. The student page says nothing about it being an example, and the home page promises landlords have to add photos of the rooms before a listing goes live.",
+      "expected": "Either no photo with a clear 'Photos coming soon' note, or a visible 'Example photo, not this home' label, so students aren't misled and I don't look dishonest at the viewing.",
+      "steps": ["Open a listing that has fewer than 3 photos, e.g. /properties/demo-prop-5 before today's uploads", "Compare it with the landlord page /landlord/properties/demo-prop-5, 'Improve this listing'"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T08-40-22-303Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Generated lease says 'Landlord: Nill, Tenant: Nill'",
+      "page": "/landlord/properties/demo-prop-2/edit",
+      "what_happened": "I pressed 'Generate from listing' in the Lease template section. The first click did nothing visible; the second produced a lease with 'Landlord: Nill', 'Tenant: Nill' and 'Date: Nill' on the signature lines. Rent shows as 'NGN 120000' without a comma, and there is only one tenant slot.",
+      "expected": "My name filled in as landlord, a placeholder for the tenant name that fills in automatically like {{LEASE_START_DATE}}, and a way to add more than one tenant for a shared flat.",
+      "steps": ["Go to /landlord/properties/demo-prop-2/edit", "Scroll to Lease template", "Click 'Generate from listing' (maybe twice)", "Read the parties and signature section"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T08-45-03-596Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Edit listing won't save: property type is blank and the error is in computer language",
+      "page": "/landlord/properties/demo-prop-5/edit",
+      "what_happened": "My listing is a Self Contain, but the edit form showed Property Type as 'Class' (blank). When I pressed Save changes it scrolled me to the bottom (House rules) with no message and still said 'You have unsaved changes'. Only by scrolling up myself did I find the red text: \"Invalid enum value. Expected 'Self Contain' | 'Flat' | 'BHK' | ... received ''\". It also said 'You have unsaved changes' as soon as the page opened, before I touched anything.",
+      "expected": "The current type preselected, Save taking me to the field with the problem, a plain message such as 'Please choose a property type', and a 'Changes saved' confirmation when it works.",
+      "steps": ["Open /landlord/properties/demo-prop-5/edit", "Change the description", "Click Save changes", "Scroll up to Basics to see the Property Type error"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T08-42-41-047Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Map on listings is a grey box with only a pin",
+      "page": "/properties/demo-prop-5",
+      "what_happened": "The 'Where you'll live' map, and the map on my landlord property and edit pages, show plain grey with a blue pin and zoom buttons. No streets, no campus.",
+      "expected": "A real map showing St. Finbarr's Road and how close UNILAG is.",
+      "steps": ["Open /properties/demo-prop-5", "Scroll down to 'Where you'll live'"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T08-40-35-567Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Conversation list reshuffles, easy to message the wrong student, and there's no unsend",
+      "page": "/landlord/messages",
+      "what_happened": "The list re-orders every time a message is sent or received. I went to click Ngozi and landed on Tunde Bakare, because he had moved into her spot. I sent him Ngozi's viewing details and found no way to delete or edit the message, so I had to send an apology.",
+      "expected": "A list that doesn't jump under my mouse, or at least a short window to delete or unsend a message sent by mistake.",
+      "steps": ["Open /landlord/messages with several conversations", "Reply to one so the order changes", "Click the conversation where the next person used to be"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T08-39-19-417Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Amenities don't fit Nigerian student homes",
+      "page": "/landlord/properties/demo-prop-5/edit",
+      "what_happened": "The amenity buttons include Dishwasher, Gym Access, Rooftop Access and In-unit Laundry, but nothing for prepaid meter, generator/inverter, borehole water or a security guard, which is exactly what every student asked me about today.",
+      "expected": "Amenities for power source, water source, generator hours, caution deposit and similar.",
+      "steps": ["Open any listing's edit page", "Scroll to Amenities"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T08-41-59-998Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Message box pushed to the bottom edge on a laptop",
+      "page": "/landlord/messages",
+      "what_happened": "On my 1366x768 laptop the payouts banner takes up the top, and the box for typing a reply sits half off the bottom of the screen.",
+      "expected": "The reply box always fully visible, or a banner that stays dismissed.",
+      "steps": ["Open /landlord/messages on a 1366x768 screen", "Open a conversation"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T08-38-36-729Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Accepting a request needs a lease template, but the Requests page doesn't say so",
+      "page": "/landlord/requests",
+      "what_happened": "The Requests page offers a big 'Accept & send lease' button. Only by chance, on the property page, did I read 'Lease template: Needed before you can accept a request'.",
+      "expected": "A warning on the request card, e.g. 'Add a lease to this home before accepting', with a link.",
+      "steps": ["Open /landlord/requests", "Then open /landlord/properties/demo-prop-2 and read 'Improve this listing'"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T08-37-05-499Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Amaka's request has no conversation in Messages",
+      "page": "/landlord/messages",
+      "what_happened": "Amaka Eze has a pending request but did not appear in my Messages list. Her 'Message' button opened an empty 'Start a conversation' thread.",
+      "expected": "The request note to show up as the start of a conversation, like it did for Ngozi.",
+      "steps": ["Open /landlord/messages and see the list without Amaka", "Open /landlord/requests and click Message on Amaka Eze's request"],
+      "screenshot": ""
+    },
+    {
+      "severity": "polish",
+      "title": "Address shows 'Lagos, Lagos'",
+      "page": "/properties/demo-prop-5",
+      "what_happened": "Addresses read '3 St. Finbarr's Road, Akoka, Lagos, Lagos' and '4 Herbert Macaulay Way, Yaba, Lagos, Lagos'.",
+      "expected": "'Akoka, Lagos' once.",
+      "steps": ["Open /properties/demo-prop-5 or /properties/demo-prop-2"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T08-40-22-303Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Message marked 'Seen' instantly",
+      "page": "/landlord/messages",
+      "what_happened": "My reply to Ngozi showed 'Seen' within seconds of sending.",
+      "expected": "'Seen' only once the student has opened it, otherwise I can't trust it.",
+      "steps": ["Send a message in any conversation", "Look under it straight away"],
+      "screenshot": ""
+    },
+    {
+      "severity": "polish",
+      "title": "University name shown two ways",
+      "page": "/landlord/requests",
+      "what_happened": "One request says 'University of Lagos (UNILAG)', the others 'University of Lagos'.",
+      "expected": "The same name every time.",
+      "steps": ["Open /landlord/requests"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T08-37-05-499Z.png"
+    }
+  ],
+  "liked": [
+    "The dashboard shows exactly what needs me: requests, repairs, occupancy, all on one screen",
+    "Students' request notes appear right on the request card, so I can screen them quickly",
+    "Messaging is fast and clean, and students replied within minutes",
+    "Photo upload was quick, saved straight away and kept the photos even when I pressed Discard",
+    "The listing quality score and 'Improve this listing' checklist told me what was missing",
+    "The 'Keep payments in Lodger' warning on the listing protects my students and me"
+  ],
+  "quote": "Good for chatting with serious students, but don't trust the lease it writes for you, and check your listing as a student before anyone else does.",
+  "waiting_for": [
+    "Ngozi Eze and Adaeze: Saturday 11am viewing of the Yaba flat (confirmed)",
+    "Tunde Bakare: who pays his rent and his move-in date for the studio (he also got my misdirected message and an apology)",
+    "Chiamaka: said she will send a request for the St. Finbarr's Road room",
+    "Tunde Bello: who the studio request is for, and whether the plumber fixed the kitchen tap",
+    "Amaka Eze: her course, level, who pays and move-in date"
+  ]
+}

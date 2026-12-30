@@ -1,0 +1,163 @@
+{
+  "tester": "emeka",
+  "day": 2,
+  "mood": 3,
+  "summary": "I got my first student message and pushed my listing to 5/5, but a neighbouring listing is using my exact sofa photo, Stripe payouts did nothing, and I still can't see how many students view my listing.",
+  "did": [
+    "Saw Obi Lodge listed first on the homepage and UNIPORT as a Popular search",
+    "Viewed my listing as a signed-out student",
+    "Signed in; dashboard now shows rent in NGN",
+    "Uploaded 3 more photos (now 7) and ticked Furnished",
+    "Rewrote house rules so they are only rules",
+    "Typed my own name into the lease to replace 'Landlord: Nill'",
+    "Saved listing after fixing property type and area; listing quality went to 5/5",
+    "Added a bio and currency to my profile (80% complete)",
+    "Read and replied to my first student message from Blessing Amadi",
+    "Compared the other Choba listing and found the same sofa photo",
+    "Found Lodger support contacts (WhatsApp, email, phone)"
+  ],
+  "could_not": [
+    "See how many students viewed my listing",
+    "Connect payouts: 'Connect with Stripe' did nothing after two taps",
+    "Find out when payouts arrive or whether Nigerian banks work with Stripe",
+    "Get 'Generate from listing' to put my real name in the lease",
+    "Add borehole water, generator or prepaid meter as amenities",
+    "Report the listing that uses my photo; no report button on listings",
+    "Share my listing on WhatsApp or with a real (non-localhost) link",
+    "See a working street map on my listing"
+  ],
+  "issues": [
+    {
+      "severity": "major",
+      "title": "Two different listings show the identical room photo",
+      "page": "/properties/eNUD0ME24pClL5Gyr5mp",
+      "what_happened": "A student told me she saw my sofa photo on another Choba house. The listing at 14 Ogbogoro Road (NGN 45,000) has exactly the same first photo as my Obi Lodge listing. The student now doubts my photos are real. There is no report button on the listing page.",
+      "expected": "Lodger promises 'photos of the actual rooms', so duplicate photos across landlords should be caught or flagged, and I should be able to report a listing from its page.",
+      "steps": ["Open /properties/SfaLrhJQNzRInLohq2Df and look at photo 1", "Open /properties/eNUD0ME24pClL5Gyr5mp and look at photo 1", "Look for a Report option on the listing page"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T08-45-37-673Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "'Connect with Stripe' does nothing",
+      "page": "/landlord/account",
+      "what_happened": "Tapped 'Connect with Stripe' twice and waited several seconds each time. No new page, no loading sign, no error message.",
+      "expected": "Go to Stripe setup, or a clear message saying why it can't start.",
+      "steps": ["Sign in as landlord", "Go to /landlord/account, Payouts section", "Tap 'Connect with Stripe'"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T08-44-01-716Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Saving an edit fails with 'Invalid enum value' and a blank property type",
+      "page": "/landlord/properties/SfaLrhJQNzRInLohq2Df/edit",
+      "what_happened": "When I pressed Save changes, it failed with 'Invalid enum value. Expected 'Self Contain' | 'Flat' | ... received ''' and 'Area must be a positive number.' The Property Type box was empty even though my public page shows Self Contain. The page didn't tell me clearly at the bottom; I had to scroll up to find it.",
+      "expected": "The edit form should keep the type I already chose, and errors should be in plain words, shown near the Save button.",
+      "steps": ["Open Edit listing on an existing listing", "Change only photos/amenities/rules", "Press Save changes", "Scroll up to Basics to see the error"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T08-40-45-895Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "No view count for my listing",
+      "page": "/landlord/properties/SfaLrhJQNzRInLohq2Df",
+      "what_happened": "The property page shows rent, requests, rating and listing quality, but nothing about how many students have seen my listing.",
+      "expected": "A simple 'X students viewed this week' so I know if my listing is reaching people.",
+      "steps": ["Sign in as landlord", "Open my property in the dashboard"],
+      "screenshot": ""
+    },
+    {
+      "severity": "major",
+      "title": "Lease still says 'Landlord: Nill' after 'Generate from listing'",
+      "page": "/landlord/properties/SfaLrhJQNzRInLohq2Df/edit",
+      "what_happened": "Pressing 'Generate from listing' updated amenities and rules in the lease but still wrote 'Landlord: Nill' and 'Tenant: Nill', even though my legal name 'Emeka Obi' is saved in Settings.",
+      "expected": "My legal name as landlord, and a placeholder that fills in the student's name automatically.",
+      "steps": ["Edit listing", "Go to Lease section", "Press 'Generate from listing'"],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "No way to tell payout timing or if Nigerian banks are supported",
+      "page": "/landlords",
+      "what_happened": "The landlord page explains the 20% fee and that Stripe pays out to my bank, but not how many days it takes or whether a Nigerian bank account works.",
+      "expected": "A clear line like 'Paid to your Nigerian bank account within X days'.",
+      "steps": ["Open /landlords", "Look for payout timing"],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "No amenity options for water, power or generator",
+      "page": "/landlord/properties/SfaLrhJQNzRInLohq2Df/edit",
+      "what_happened": "Amenities offer Dishwasher, Gym Access, Rooftop Access etc. The page says 'Wi-Fi, water, power and security matter most', but there is no option for borehole water, prepaid meter or generator, so my facilities end up shown under 'House rules'.",
+      "expected": "Options like Borehole water, Generator, Prepaid meter, Gateman.",
+      "steps": ["Edit listing", "Go to Amenities"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T08-37-18-299Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Map on listing is a grey box with a pin",
+      "page": "/properties/SfaLrhJQNzRInLohq2Df",
+      "what_happened": "'Where you'll live' shows only a grey area, zoom buttons and a blue pin, no streets or landmarks.",
+      "expected": "A real map so a student can see where Alakahia is compared to UNIPORT.",
+      "steps": ["Open my listing", "Scroll to 'Where you'll live'"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T08-37-18-299Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Share still gives a localhost link, says 'Property Deployed!', and has no WhatsApp",
+      "page": "/landlord/properties/SfaLrhJQNzRInLohq2Df",
+      "what_happened": "Tapping Share a day after publishing shows 'Property Deployed!', the link is http://localhost:3000/..., and the only options are Twitter, Facebook and LinkedIn.",
+      "expected": "A real link and a WhatsApp button, since that's where my students are. Lodger support itself uses WhatsApp.",
+      "steps": ["Open my property in the dashboard", "Tap Share"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T08-38-29-481Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Chat doesn't show which listing the student is asking about",
+      "page": "/landlord/messages",
+      "what_happened": "Blessing's message appeared with just her name and 'Student'. Nothing shows which property she is asking about.",
+      "expected": "The listing title or photo at the top of the conversation, for landlords with more than one property.",
+      "steps": ["Open a student conversation in Messages"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T08-44-48-777Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Help button covers the 'Sign in to request' button",
+      "page": "/properties/SfaLrhJQNzRInLohq2Df",
+      "what_happened": "On my phone, the round '?' help button sits over the main button so it reads 'Sign in to re...'.",
+      "expected": "The help button shouldn't cover the main action.",
+      "steps": ["Open a listing signed out on a 390px phone", "Look at the bottom bar"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T08-36-57-932Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Uploaded photo shows blurred with a red X; price warning shows when price didn't change",
+      "page": "/landlord/properties/SfaLrhJQNzRInLohq2Df/edit",
+      "what_happened": "After uploading, the second photo looked blurred with a big red X on it, and I couldn't tell if it failed or was a delete button. The 'Price changes apply to future tenants' warning showed even though I didn't change the price and have no tenants. 'You have unsaved changes' appeared after uploads, though it says uploads save straight away.",
+      "expected": "Clear photo state, warnings only when relevant.",
+      "steps": ["Edit listing", "Upload photos", "Look at the photo grid and price field"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T08-39-24-049Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Homepage headline still ends in an empty green box",
+      "page": "/",
+      "what_happened": "'Your room near campus, minus the' is followed by an empty green bar.",
+      "expected": "The missing word.",
+      "steps": ["Open /"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T08-36-38-694Z.png"
+    }
+  ],
+  "liked": [
+    "Obi Lodge is the first home on the homepage, and UNIPORT is a Popular search",
+    "Rent now shows in NGN on my dashboard",
+    "Login took me straight to my dashboard",
+    "Listing quality score with clear tips; reaching 5/5 felt good",
+    "Notifications told me about Blessing's message quickly",
+    "Messaging was simple and fast",
+    "Support page has WhatsApp and a Nigerian phone number"
+  ],
+  "quote": "My first student found me on Lodger today, but somebody next door is using my sofa picture and now she thinks I might be the fake one.",
+  "waiting_for": [
+    "Blessing Amadi to reply and pick a day to inspect with her father",
+    "Any rental request from a student",
+    "Lodger support to deal with the copied photo (I still need to contact them)"
+  ]
+}

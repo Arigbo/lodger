@@ -8,6 +8,186 @@
           "name": "lodger-cookie-notice",
           "value": "2026-12"
         }
+      ],
+      "indexedDB": [
+        {
+          "name": "firebase-heartbeat-database",
+          "version": 1,
+          "stores": [
+            {
+              "name": "firebase-heartbeat-store",
+              "autoIncrement": false,
+              "records": [
+                {
+                  "key": "[DEFAULT]!1:300603419642:web:45d0d0f2168c0180e41243",
+                  "value": {
+                    "lastSentHeartbeatDate": "2026-12-30",
+                    "heartbeats": []
+                  }
+                }
+              ],
+              "indexes": []
+            }
+          ]
+        },
+        {
+          "name": "firebaseLocalStorageDb",
+          "version": 1,
+          "stores": [
+            {
+              "name": "firebaseLocalStorage",
+              "autoIncrement": false,
+              "keyPath": "fbase_key",
+              "records": [
+                {
+                  "valueEncoded": {
+                    "o": [
+                      {
+                        "k": "fbase_key",
+                        "v": "firebase:authUser:AIzaSyCO-2ySCn-hSI606tvGfXrF8Jhxxcv5glk:[DEFAULT]"
+                      },
+                      {
+                        "k": "value",
+                        "v": {
+                          "o": [
+                            {
+                              "k": "uid",
+                              "v": "IwGe5P2SUMAWxVrbuEobkwM8R69E"
+                            },
+                            {
+                              "k": "email",
+                              "v": "folake.adeyemi@testers.lodger"
+                            },
+                            {
+                              "k": "emailVerified",
+                              "v": false
+                            },
+                            {
+                              "k": "displayName",
+                              "v": {
+                                "v": "undefined"
+                              }
+                            },
+                            {
+                              "k": "isAnonymous",
+                              "v": false
+                            },
+                            {
+                              "k": "photoURL",
+                              "v": {
+                                "v": "undefined"
+                              }
+                            },
+                            {
+                              "k": "phoneNumber",
+                              "v": {
+                                "v": "undefined"
+                              }
+                            },
+                            {
+                              "k": "tenantId",
+                              "v": {
+                                "v": "undefined"
+                              }
+                            },
+                            {
+                              "k": "providerData",
+                              "v": {
+                                "a": [
+                                  {
+                                    "o": [
+                                      {
+                                        "k": "providerId",
+                                        "v": "password"
+                                      },
+                                      {
+                                        "k": "uid",
+                                        "v": "folake.adeyemi@testers.lodger"
+                                      },
+                                      {
+                                        "k": "displayName",
+                                        "v": {
+                                          "v": "null"
+                                        }
+                                      },
+                                      {
+                                        "k": "email",
+                                        "v": "folake.adeyemi@testers.lodger"
+                                      },
+                                      {
+                                        "k": "phoneNumber",
+                                        "v": {
+                                          "v": "null"
+                                        }
+                                      },
+                                      {
+                                        "k": "photoURL",
+                                        "v": {
+                                          "v": "null"
+                                        }
+                                      }
+                                    ],
+                                    "id": 4
+                                  }
+                                ],
+                                "id": 3
+                              }
+                            },
+                            {
+                              "k": "stsTokenManager",
+                              "v": {
+                                "o": [
+                                  {
+                                    "k": "refreshToken",
+                                    "v": "eyJfQXV0aEVtdWxhdG9yUmVmcmVzaFRva2VuIjoiRE8gTk9UIE1PRElGWSIsImxvY2FsSWQiOiJJd0dlNVAyU1VNQVd4VnJidUVvYmt3TThSNjlFIiwicHJvdmlkZXIiOiJwYXNzd29yZCIsImV4dHJhQ2xhaW1zIjp7fSwicHJvamVjdElkIjoiZGVtby1sb2RnZXIifQ=="
+                                  },
+                                  {
+                                    "k": "accessToken",
+                                    "v": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJlbWFpbCI6ImZvbGFrZS5hZGV5ZW1pQHRlc3RlcnMubG9kZ2VyIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJhdXRoX3RpbWUiOjE3OTg2MTk4OTksInVzZXJfaWQiOiJJd0dlNVAyU1VNQVd4VnJidUVvYmt3TThSNjlFIiwiZmlyZWJhc2UiOnsiaWRlbnRpdGllcyI6eyJlbWFpbCI6WyJmb2xha2UuYWRleWVtaUB0ZXN0ZXJzLmxvZGdlciJdfSwic2lnbl9pbl9wcm92aWRlciI6InBhc3N3b3JkIn0sImlhdCI6MTc5ODYxOTg5OSwiZXhwIjoxNzk4NjIzNDk5LCJhdWQiOiJkZW1vLWxvZGdlciIsImlzcyI6Imh0dHBzOi8vc2VjdXJldG9rZW4uZ29vZ2xlLmNvbS9kZW1vLWxvZGdlciIsInN1YiI6Ikl3R2U1UDJTVU1BV3hWcmJ1RW9ia3dNOFI2OUUifQ."
+                                  },
+                                  {
+                                    "k": "expirationTime",
+                                    "v": 1798623499378
+                                  }
+                                ],
+                                "id": 5
+                              }
+                            },
+                            {
+                              "k": "_redirectEventId",
+                              "v": {
+                                "v": "undefined"
+                              }
+                            },
+                            {
+                              "k": "createdAt",
+                              "v": "1798580777804"
+                            },
+                            {
+                              "k": "lastLoginAt",
+                              "v": "1798619899371"
+                            },
+                            {
+                              "k": "apiKey",
+                              "v": "AIzaSyCO-2ySCn-hSI606tvGfXrF8Jhxxcv5glk"
+                            },
+                            {
+                              "k": "appName",
+                              "v": "[DEFAULT]"
+                            }
+                          ],
+                          "id": 2
+                        }
+                      }
+                    ],
+                    "id": 1
+                  }
+                }
+              ],
+              "indexes": []
+            }
+          ]
+        }
       ]
     }
   ]

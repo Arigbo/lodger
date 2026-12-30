@@ -1,0 +1,152 @@
+{
+  "tester": "tunde",
+  "day": 2,
+  "mood": 3,
+  "summary": "Search, sorting and the school list work now and Grace answered my questions, but the filter panel adds a NGN 3,000 price cap by itself and wipes out every result, and the listings still don't show the full move-in cost.",
+  "did": [
+    "Signed in and read Grace's reply about power, water and fees for the 60k studio",
+    "Replied to Grace with my move-in date, and asked for the viewing time, the exact caution deposit, any other charges and the lease terms",
+    "Searched by area (Akoka, Choba) and sorted by price low to high",
+    "Opened the 30k budget room and the 60k studio listings and read them closely",
+    "Saved the 30k budget room, so my shortlist is now 3 homes",
+    "Checked the Leases page and the FAQ for lease terms and fees"
+  ],
+  "could_not": [
+    "Set a max price of 90k: the slider stays at NGN 3,000 and I couldn't move it or type a number",
+    "Filter by school (UNILAG) or by Wi-Fi without getting 0 results",
+    "See a sample lease or the full move-in cost (caution, agreement fees) before requesting",
+    "Compare my shortlisted homes side by side",
+    "See the area on the listing map (it's a blank grey box with a pin)"
+  ],
+  "issues": [
+    {
+      "severity": "major",
+      "title": "Any filter adds an 'Up to NGN 3,000' price cap by itself, so 0 homes match",
+      "page": "/student/properties",
+      "what_happened": "I never touched the price slider. When I picked University of Lagos under School, and again when I ticked Wi-Fi, an 'Up to NGN 3,000' chip appeared and the panel said 0 homes match. That included the studio that lists Wi-Fi and the four homes marked 'Near University of Lagos'.",
+      "expected": "The price filter stays off until I set it, and choosing UNILAG shows the 4 UNILAG homes.",
+      "steps": [
+        "Sign in as a student and go to Browse homes",
+        "Click Filters",
+        "Under School choose University of Lagos (or tick Wi-Fi)",
+        "See '0 homes match' and the 'Up to NGN 3,000' chip on the page behind the panel"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T08-38-17-331Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Max price slider starts at NGN 3,000 and can't be set to a real budget",
+      "page": "/student/properties",
+      "what_happened": "The label now says NGN instead of $, but it still reads 'Max Price: NGN 3,000' with the knob all the way left. I found no way to set it to 90,000, and no box to type a number in.",
+      "expected": "A naira range that fits student rents (e.g. up to 500k), starting at 'Any', with a way to type a max price.",
+      "steps": [
+        "Go to Browse homes",
+        "Click Filters",
+        "Look at Max Price"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T08-37-44-571Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Listing says 'All Utilities Included' but the landlord says prepaid meter",
+      "page": "/student/properties/demo-prop-3",
+      "what_happened": "The Quiet studio lists 'All Utilities Included' under What this home offers. Grace told me in chat that it has a prepaid meter (so I buy my own units) and a shared generator in the evenings. The listing also has no fields for power hours, meter type, water source, caution deposit or agreement fee.",
+      "expected": "Listings that show power, water and the full move-in cost (caution, agreement, service charge) and match what the landlord says.",
+      "steps": [
+        "Open Quiet studio for postgraduates",
+        "Read What this home offers",
+        "Compare it with Grace's reply in Messages"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T08-39-53-870Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "'6 homes available' while the list quietly shows only 4 Lagos homes",
+      "page": "/student/properties",
+      "what_happened": "The heading says 6 homes but only 4 cards show. A 'Lagos' filter chip only appeared after I typed a search, so I didn't know the list was filtered.",
+      "expected": "Show the filter from the start (e.g. 'Showing 4 homes near UNILAG'), or show all 6.",
+      "steps": [
+        "Sign in as a UNILAG student",
+        "Go to Browse homes",
+        "Count the cards against the '6 homes available' heading"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T08-37-12-547Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Map on listing is a blank grey box",
+      "page": "/student/properties/demo-prop-5",
+      "what_happened": "Where you'll live shows a pin on plain grey, with no streets or landmarks. I can't judge how far St. Finbarr's Road is from my faculty.",
+      "expected": "A real map with streets and the campus nearby.",
+      "steps": [
+        "Open Budget room close to campus shuttle",
+        "Scroll to Where you'll live"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T08-38-53-292Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "No way to see lease terms or total move-in cost before requesting",
+      "page": "/student/leases",
+      "what_happened": "The Leases page says the lease only appears after a landlord accepts. There's no sample lease and no move-in cost breakdown on the listing.",
+      "expected": "A preview of the landlord's lease terms and the deposit on the listing, before I request.",
+      "steps": [
+        "Go to Leases with no accepted request",
+        "Open any listing and look for deposit or lease terms"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Opening Notifications doesn't mark them read",
+      "page": "/student/notifications",
+      "what_happened": "I opened Notifications and the welcome notification stayed unread. The badge kept counting up to 4.",
+      "expected": "Notifications I've seen get marked as read, or at least the badge clears.",
+      "steps": [
+        "Open Notifications",
+        "Go to another page",
+        "The badge still shows the same unread count"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "polish",
+      "title": "Only one photo per listing, and a 'for postgraduates' title with no eligibility info",
+      "page": "/student/properties/demo-prop-3",
+      "what_happened": "Every listing I opened shows 'Open image 1 of 1'. The studio is titled 'for postgraduates' and doesn't say whether undergraduates can rent it.",
+      "expected": "Several real photos of the room, and clear who-can-rent info.",
+      "steps": [
+        "Open Quiet studio for postgraduates"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T08-39-53-870Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "No side-by-side compare for saved homes",
+      "page": "/student/bookmarks",
+      "what_happened": "Saved homes shows cards only. I can't compare rent, power, water and deposit side by side.",
+      "expected": "A compare view for shortlisted homes.",
+      "steps": [
+        "Save 2 or more homes",
+        "Open Saved homes"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T08-40-49-941Z.png"
+    }
+  ],
+  "liked": [
+    "The school list now works: UNILAG at the top, and typing 'Lagos' finds the Lagos schools",
+    "Search by area works (Choba shows only the UNIPORT home) and price sorting is correct",
+    "A clear 'Saved' message when I shortlisted a home",
+    "Grace answered my questions in detail, and the chat shows 'Seen'",
+    "The FAQ says plainly that there's no Lodger fee on top of rent and nothing is binding until I sign",
+    "'Requesting is free. You only pay after the landlord accepts and you sign the lease' on every listing",
+    "Clean, readable listing pages on my laptop screen"
+  ],
+  "quote": "Talking to the landlord directly is working, but don't trust the filters, and still get the deposit in writing.",
+  "waiting_for": [
+    "Grace to confirm the Saturday viewing time for the Akoka Close studio",
+    "Grace to confirm the exact caution deposit and any agreement or service charge",
+    "Grace to tell me the power hours for the 30k budget room on St. Finbarr's Road",
+    "Grace to share or explain the lease terms before I send a request"
+  ]
+}

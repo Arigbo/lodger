@@ -1,0 +1,137 @@
+{
+  "tester": "ibrahim",
+  "day": 2,
+  "mood": 3,
+  "summary": "Two UNIPORT rooms finally appeared and searching, sorting and saving worked, but hidden filters, a NGN 3,000 price cap, identical stock photos across two landlords and no deposit or lease details kept me from trusting either listing enough to request it.",
+  "did": [
+    "Signed in and browsed homes",
+    "Used the school filter (list is now complete, UNIPORT included)",
+    "Removed filter chips to get results back",
+    "Tried the Studio type filter (none near UNIPORT)",
+    "Searched for 'Choba', 'Aluu' and 'UNIPORT'",
+    "Sorted by price low to high",
+    "Looked closely at the Choba (NGN 45,000) and Obi Lodge Alakahia (NGN 50,000) listings, including the photo viewer",
+    "Saved both to my shortlist (now 3 saved homes)",
+    "Sent landlord Chinedu Nwosu a written question about deposit, fees, lease length, photos and distance"
+  ],
+  "could_not": [
+    "Find any studio near UNIPORT",
+    "Find any listing in Aluu",
+    "Find the deposit, caution fee, agency fee or lease length on any listing",
+    "See streets on the listing map to judge the walk to campus",
+    "Set a sensible maximum price; the slider starts at NGN 3,000"
+  ],
+  "issues": [
+    {
+      "severity": "major",
+      "title": "Price filter defaults to NGN 3,000 and silently wipes out results once another filter is chosen",
+      "page": "/student/properties",
+      "what_happened": "In the Filters panel 'Max Price: NGN 3,000' with the slider at the far left, yet 45,000 and 50,000 homes still matched. As soon as I picked University of Port Harcourt as my school, a chip 'Up to NGN 3,000' appeared and the result went to '0 homes match', even though both homes are near UNIPORT.",
+      "expected": "No price cap until I set one (or a default at the top of the range), and choosing a school should not switch on a price I never chose.",
+      "steps": [
+        "Sign in as a student and go to Browse homes",
+        "Open Filters; note Max Price: NGN 3,000 and '2 homes match'",
+        "Choose 'University of Port Harcourt (UNIPORT)' in School",
+        "See '0 homes match' and a new 'Up to NGN 3,000' chip"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T08-37-14-922Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Two different landlords' listings use the identical (stock-looking) photos",
+      "page": "/student/properties/SfaLrhJQNzRInLohq2Df",
+      "what_happened": "Chinedu Nwosu's Choba room and Emeka's Obi Lodge room show the same pictures: the same black sofa and drawers, the same orange-wall desk, the same glass tower building. They look like stock photos, not a hostel off East-West Road.",
+      "expected": "Real photos of each room, or a warning or check when listings reuse the same images, so I can trust what I am renting.",
+      "steps": [
+        "Open the Choba listing and the Obi Lodge listing",
+        "Compare the photos, or open 'View all 4 photos' on Obi Lodge"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T08-38-46-318Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Listings give no deposit, fees or lease length",
+      "page": "/student/properties/eNUD0ME24pClL5Gyr5mp",
+      "what_happened": "Only a monthly price is shown. The Choba house rules say 'Rent paid yearly or per semester', so I cannot tell what I would pay upfront, or what caution or agency fee applies.",
+      "expected": "A clear breakdown: rent, how often it is paid, caution deposit, any fees, and the minimum lease length, before I request.",
+      "steps": [
+        "Open either UNIPORT listing",
+        "Look for deposit, fees or lease length; there are none"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T08-38-14-049Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Hidden state filter: '6 homes available' while only 2 are shown",
+      "page": "/student/properties",
+      "what_happened": "The heading says '6 homes available to rent right now' but only two cards show, with no chip or note on the page saying a Rivers filter is applied. I only found it inside the Filters panel.",
+      "expected": "Show the active filters as chips from the start, or make the count match what is on screen.",
+      "steps": [
+        "Sign in as a UNIPORT student and open Browse homes",
+        "Compare the '6 homes' heading with the 2 cards shown"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T08-36-52-137Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Listing map shows only a grey box with a pin",
+      "page": "/student/properties/eNUD0ME24pClL5Gyr5mp",
+      "what_happened": "Under 'Where you'll live' the map had zoom buttons and a pin but no streets or landmarks at all.",
+      "expected": "A real map showing the road and the UNIPORT gate so I can judge the walk.",
+      "steps": [
+        "Open the Choba listing",
+        "Scroll to 'Where you'll live'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T08-38-14-049Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "'Ask a question' chat does not show which listing it is about",
+      "page": "/student/messages",
+      "what_happened": "Clicking 'Ask a question' on the Choba listing opened an empty chat with Chinedu Nwosu with no mention of the property.",
+      "expected": "The listing name, price or photo attached to the conversation so both sides know which room is being discussed.",
+      "steps": [
+        "Open the Choba listing",
+        "Click 'Ask a question'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T08-39-47-546Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "House rules split into bullets in the wrong places",
+      "page": "/student/properties/eNUD0ME24pClL5Gyr5mp",
+      "what_happened": "On the Choba listing one bullet ends 'Rent paid yearly or per semester by transfer' and a new bullet starts 'receipt given. No subletting.' On Obi Lodge 'Facilities:' and 'Rules:' are mixed into one list.",
+      "expected": "Rules shown as the landlord wrote them, one sensible line each.",
+      "steps": [
+        "Open the Choba listing and scroll to House rules"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T08-38-14-049Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Choba listing description reads like a template",
+      "page": "/student/properties/eNUD0ME24pClL5Gyr5mp",
+      "what_happened": "'About this home' repeats the title and says 'a beautiful self contain... Schedule a viewing today', with nothing specific, unlike the Obi Lodge description which is clearly written by the landlord.",
+      "expected": "Landlord's own description, or a prompt to the landlord to write one.",
+      "steps": [
+        "Open the Choba listing and read 'About this home'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T08-37-55-680Z.png"
+    }
+  ],
+  "liked": [
+    "UNIPORT listings have appeared, in Choba and Alakahia, within my budget",
+    "The school list in filters is now complete",
+    "Filter chips are easy to remove one by one",
+    "Search by area ('Choba') and sorting by price work correctly",
+    "Saving shows a clear confirmation and the Saved homes page is tidy, with a 'still available' count",
+    "The photo viewer is clean, with thumbnails and a 1/4 counter",
+    "Obi Lodge's description is detailed and honest (generator hours, keke access, quiet environment)",
+    "The reminder 'Never send money before you've signed the lease here' and that requesting is free",
+    "My message is kept with a time and a tick, so I have a written record"
+  ],
+  "quote": "There are finally two rooms near UNIPORT on Lodger, but they share the same stock photos and say nothing about the deposit, so I've asked the landlord in writing before I commit to anything.",
+  "waiting_for": [
+    "Reply from Chinedu Nwosu (Choba self-contain) about deposit, fees, lease length, real photos and walking distance to Abuja Park gate"
+  ]
+}

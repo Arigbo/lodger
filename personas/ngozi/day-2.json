@@ -1,0 +1,150 @@
+{
+  "tester": "ngozi",
+  "day": 2,
+  "mood": 4,
+  "summary": "Grace said yes to sharing and confirmed a Saturday viewing, but searching was still let down by a broken price filter, no sorting, a grey map and a confusing Share button.",
+  "did": [
+    "Signed in and read Grace's reply about sharing the Yaba flat",
+    "Confirmed a viewing for Saturday 11am and asked for bedroom photos",
+    "Searched Akoka (4 homes) and filtered by school, bedrooms and type",
+    "Found University of Lagos by typing UNILAG in the school filter",
+    "Looked closely at the Shared duplex and the Yaba 2-bed listings",
+    "Saved the Shared duplex to my shortlist (2 saved homes now)",
+    "Asked Grace whether the duplex's 85k is for the whole house or per room"
+  ],
+  "could_not": [
+    "Set a sensible max price: the slider sits at NGN 3,000",
+    "Sort results by price (no sort option on the dashboard or the public search page)",
+    "See the map around the listings (grey tiles only)",
+    "Share a listing with Adaeze on WhatsApp",
+    "See bedroom photos of the Yaba flat (still one photo)"
+  ],
+  "issues": [
+    {
+      "severity": "major",
+      "title": "Choosing a bedroom count silently applies a NGN 3,000 max price and shows 0 homes",
+      "page": "/student/properties",
+      "what_happened": "In Filters, Max Price shows NGN 3,000 by default but isn't applied. As soon as I picked Beds = 2, a chip 'Up to NGN 3,000' appeared and it said 0 homes match, even though the 2-bed Yaba flat (NGN 120,000) is in the list. Removing the price chip jumped the slider to NGN 1,000,000 and the flat came back.",
+      "expected": "Picking 2 bedrooms should show the 2-bedroom homes. The default max price should be 'any' or a real top value, not NGN 3,000.",
+      "steps": [
+        "Sign in as a student and go to Browse homes",
+        "Search 'Akoka' and open the filter button",
+        "Note 'Max Price: NGN 3,000' with 4 homes matching",
+        "Set Beds to 2",
+        "See 'Up to NGN 3,000' chip and 0 homes match"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T08-38-23-724Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Share button on a listing tells a student 'Property Deployed! successfully published'",
+      "page": "/student/properties/demo-prop-4",
+      "what_happened": "As a student I tapped Share to send the listing to my flatmate. A dialog said 'Property Deployed! \"Shared duplex with study room\" has been successfully published. Share it now to attract tenants.' Options were only Twitter, Facebook and LinkedIn, the link starts with http://localhost:3000, and tapping copy said 'Link copied' though the page reported the copy failed.",
+      "expected": "A simple 'Share this home' sheet with copy link and WhatsApp, worded for a student, with a real working link.",
+      "steps": [
+        "Sign in as a student",
+        "Open any listing, e.g. Shared duplex with study room",
+        "Tap Share"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T08-39-29-534Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Listing map is still grey, only a pin",
+      "page": "/student/properties/demo-prop-4",
+      "what_happened": "The 'Where you'll live' map shows a blue pin on a plain grey box with zoom buttons. No streets, so I can't judge distance to UNILAG.",
+      "expected": "A real street map showing the home and the campus.",
+      "steps": [
+        "Open any listing",
+        "Scroll to 'Where you'll live'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T08-39-15-588Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "No way to sort search results",
+      "page": "/properties",
+      "what_happened": "Neither the dashboard Browse homes page nor the public search page has a sort (e.g. cheapest first).",
+      "expected": "A 'Sort by: price low to high / newest' option.",
+      "steps": [
+        "Open /properties?q=University%20of%20Lagos",
+        "Look for a sort control"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T08-39-01-215Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Notifications stay unread after reading the messages",
+      "page": "/student/messages",
+      "what_happened": "I opened and read Grace's messages in the chat, but the bell kept showing 1, then 2 unread until I pressed 'Mark all read'.",
+      "expected": "Reading the conversation clears its message notifications.",
+      "steps": [
+        "Receive a message from a landlord",
+        "Open it in Messages",
+        "Look at the bell count"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T08-37-41-549Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Listing price unclear for shared homes",
+      "page": "/student/properties/demo-prop-4",
+      "what_happened": "'Shared duplex with study room' shows NGN 85,000 / month but doesn't say if that's the whole duplex or per room. On my phone the sticky bar also cuts it to 'NGN 85,000 / ...'.",
+      "expected": "Say clearly 'per room' or 'whole home', and show the full price text.",
+      "steps": [
+        "Open Shared duplex with study room on a 360px phone",
+        "Look at the price bar at the bottom"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T08-39-15-588Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Large photos use a lot of data on search results",
+      "page": "/student/properties",
+      "what_happened": "Each result card's photo fills my whole small screen, so scrolling 4 homes loads 4 big images.",
+      "expected": "Smaller thumbnails or a compact list view for slow data.",
+      "steps": [
+        "Open Browse homes on a 360px phone"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T08-39-01-215Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Filter dialog shows stale Beds value and '1 homes match'",
+      "page": "/student/properties",
+      "what_happened": "After removing the '2 bed' chip, the Beds dropdown still read 2 while 4 homes matched. The count text says '1 homes match'.",
+      "expected": "Dropdown resets to Any when the chip is removed; '1 home matches'.",
+      "steps": [
+        "Set Beds to 2 in Filters",
+        "Remove the '2 bed' chip",
+        "Look at the Beds dropdown"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "polish",
+      "title": "Listing descriptions are identical templates",
+      "page": "/student/properties/demo-prop-2",
+      "what_happened": "The Yaba flat and the duplex have the same description word for word ('A clean, well-maintained ... within walking distance of the University of Lagos, with reliable power and water'). Herbert Macaulay Way in Yaba isn't really walking distance to UNILAG.",
+      "expected": "Real, specific descriptions for each home.",
+      "steps": [
+        "Open demo-prop-2 and demo-prop-4 and compare 'About this home'"
+      ],
+      "screenshot": ""
+    }
+  ],
+  "liked": [
+    "Grace replied quickly and clearly, and the chat screen is clean and easy to read",
+    "The school filter now finds University of Lagos when I type UNILAG",
+    "Searching Akoka gives 4 homes instead of 2",
+    "The homepage heading now shows the full word ('stress.')",
+    "Saved homes page is simple and shows what is still available",
+    "The safety note 'Never send money before you've signed the lease here' feels reassuring"
+  ],
+  "quote": "Lodger got me a viewing with a landlord in one morning without an agent, but the filters and map still need work.",
+  "waiting_for": [
+    "Grace to add photos of the two bedrooms to the Yaba flat listing (promised today)",
+    "Grace's answer on whether the duplex's 85k is for the whole house or per room",
+    "Viewing of the Yaba flat with Adaeze on Saturday at 11am (bring both student IDs)"
+  ]
+}
