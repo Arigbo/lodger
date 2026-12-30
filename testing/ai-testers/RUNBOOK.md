@@ -85,3 +85,6 @@ Firebase project (all emails end in `@testers.lodger`):
   `state/bypass-header` as `name: value` (never committed or saved).
 - Remove everything the testers made: `node scripts/remove-tester-data.mjs`
   (dry run) then `--yes`.
+- Save the day with `testing/ai-testers/save-state.sh --live`. It saves diaries,
+  feedback, reports and timeline logs, but never the passwords or browser logins:
+  this repository is public and those accounts are real.

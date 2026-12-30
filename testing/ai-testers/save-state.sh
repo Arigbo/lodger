@@ -7,12 +7,19 @@ cd "$(dirname "$0")/../.."
 REPO=$(pwd)
 BRANCH=claude/ai-testers-state
 STATE=testing/ai-testers/state
+# --live: the testers used the live site with real accounts. There is no
+# emulator database to export, and their passwords and browser logins are for
+# real accounts, so those stay on this machine and are not saved.
+LIVE=false
+[ "${1:-}" = "--live" ] && LIVE=true
 # Export today's database first, so what is saved is today's data, not yesterday's.
-if curl -s -o /dev/null --max-time 3 http://127.0.0.1:4400; then
+if $LIVE; then
+  echo "Live run: saving diaries, feedback, reports and timeline logs only."
+elif curl -s -o /dev/null --max-time 3 http://127.0.0.1:4400; then
   npx firebase emulators:export "$STATE/emulator" --project demo-lodger --force > "$STATE/logs/export.log" 2>&1 \
     || { echo "Export failed (see $STATE/logs/export.log); not saving stale data."; exit 1; }
 else
-  echo "The emulators are not running, so today's database can't be exported. Start them with up.sh (which restores the last save) before saving."
+  echo "The emulators are not running, so today's database can't be exported. Start them with up.sh (which restores the last save) before saving, or pass --live after a live-site day."
   exit 1
 fi
 WT=$(mktemp -d)
@@ -24,9 +31,10 @@ else
 fi
 (cd "$WT" && find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +)
 cp "$STATE/day.txt" "$WT/"
-for d in emulator sessions personas reports; do [ -d "$STATE/$d" ] && cp -r "$STATE/$d" "$WT/"; done
+if $LIVE; then DIRS="personas reports"; else DIRS="emulator sessions personas reports"; fi
+for d in $DIRS; do [ -d "$STATE/$d" ] && cp -r "$STATE/$d" "$WT/"; done
 [ -f "$STATE/links.json" ] && cp "$STATE/links.json" "$WT/"
-[ -f "$STATE/credentials.json" ] && cp "$STATE/credentials.json" "$WT/"
+$LIVE || { [ -f "$STATE/credentials.json" ] && cp "$STATE/credentials.json" "$WT/"; }
 [ -d "$STATE/timeline" ] && (cd "$STATE" && find timeline -name '*.jsonl' -exec cp --parents {} "$WT/" \;)
 cat > "$WT/README.md" <<'MD'
 # AI tester state (not code)
