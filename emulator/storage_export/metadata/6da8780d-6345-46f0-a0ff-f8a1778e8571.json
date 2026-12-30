@@ -1,0 +1,20 @@
+{
+  "name": "properties/demo-landlord/demo-prop-2/1798631706276_room-2.jpg",
+  "bucket": "studio-2267792175-c3d0d.firebasestorage.app",
+  "metageneration": 1,
+  "generation": 1798631706498,
+  "contentType": "image/webp",
+  "storageClass": "STANDARD",
+  "contentDisposition": "inline",
+  "cacheControl": "public, max-age=31536000, immutable",
+  "downloadTokens": [
+    "33e40dca-a1f5-4036-8749-69f58fe8a4d3"
+  ],
+  "etag": "9lL7QZPLawG66RvZwITtBw4+80E",
+  "customMetadata": {},
+  "timeCreated": "2026-12-30T11:55:06.498Z",
+  "updated": "2026-12-30T11:55:06.498Z",
+  "size": 48586,
+  "md5Hash": "bGfX6ybEwTkWWiRbMDUmnA==",
+  "crc32c": "4152617925"
+}

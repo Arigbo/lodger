@@ -1,185 +1,133 @@
 {
   "tester": "blessing",
   "day": 1,
-  "mood": 3,
-  "summary": "I signed up and eventually found two UNIPORT rooms and messaged a landlord, but searching for Choba and UNIPORT found nothing and the browse page was blank until I reloaded it.",
+  "mood": 2,
+  "summary": "Signing up and setting my profile went smoothly, but there is not a single room near UNIPORT, Choba or Port Harcourt even though the home page promises Choba.",
   "did": [
-    "Explored the home page, a Lagos listing and the FAQ",
-    "Created a student account (Rivers, UNIPORT, phone number), skipped the profile photo",
-    "Signed in and updated my display name and currency (NGN) in Settings",
-    "Found two UNIPORT listings (Choba and Alakahia) on the logged-in Browse page",
-    "Saved both UNIPORT listings to Saved homes",
-    "Sent a message to landlord Chinedu Nwosu about the rent period and a viewing"
+    "Read the home page, How it works, FAQ, Contact and About pages",
+    "Searched for UNIPORT, Choba and Port Harcourt",
+    "Opened a Lagos listing to see what a listing looks like",
+    "Created a student account (Nigeria, Rivers, University of Port Harcourt, phone number)",
+    "Set my currency to Naira in Settings and saved my profile",
+    "Used the filters with school = UNIPORT and budget up to 50,000 naira"
   ],
   "could_not": [
-    "Find any home by searching 'Choba', 'UNIPORT' or 'Port Harcourt' on the public search",
-    "Find my school in signup by typing 'UNIPORT' or 'Port Harcourt' (only 'University' worked)",
-    "See listings on the logged-in Browse page until I reloaded it",
-    "Find out whether rent is paid monthly or yearly, or what a lease and deposit mean"
+    "Find any room near UNIPORT, Choba, Alakahia or Port Harcourt",
+    "Find out whether Lodger checks landlords before they can list (not in How it works or the FAQ)",
+    "Find a way to be told when a room near UNIPORT is listed",
+    "Find Help or Contact support from inside my logged-in dashboard"
   ],
   "issues": [
     {
-      "severity": "major",
-      "title": "Public search finds nothing for Choba / UNIPORT / Port Harcourt",
-      "page": "/properties?q=Choba",
-      "what_happened": "Searching 'Choba', 'UNIPORT' and 'Port Harcourt' from the home page all said '0 homes, No homes match'. The page header still said '4 homes available near campus'. Later, once I was signed in, UNIPORT listings in Choba and Alakahia did exist. Also, the URL stayed ?q=Choba after I searched other words.",
-      "expected": "The home page says 'From Akoka to Choba' and 'we're starting near UNILAG and UNIPORT', so a search for Choba or UNIPORT should show rooms, or at least explain that none are listed yet.",
+      "severity": "blocker",
+      "title": "No homes at all near UNIPORT / Choba, though the home page promises them",
+      "page": "/properties?q=UNIPORT",
+      "what_happened": "Searching UNIPORT, Choba or Port Harcourt shows '0 homes. No homes match', and so does the UNIPORT school filter once I'm logged in. All 4 homes on Lodger are near University of Lagos. The home page says 'From Akoka to Choba' and 'We're starting near UNILAG and UNIPORT', and the About page says checks are starting near University of Port Harcourt.",
+      "expected": "At least some rooms near UNIPORT, or an honest message that Port Harcourt is coming soon, with a way to get notified.",
       "steps": [
-        "Open / while signed out",
-        "Type 'Choba' in the search box and tap Search homes",
-        "Then try 'UNIPORT' and 'Port Harcourt'"
+        "Open /",
+        "Type UNIPORT (or Choba) in the search box and tap Search homes",
+        "See 0 homes"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-29T21-45-34-652Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-51-56-223Z.png"
     },
     {
       "severity": "major",
-      "title": "Browse homes page blank after sign in, and the count doesn't match the cards",
-      "page": "/student/properties",
-      "what_happened": "Right after signing in, Browse homes said '4 homes available to rent right now' but showed no cards at all, even after waiting and tapping All types. After reloading it said 5 homes but showed 1 card, then 6 homes with 2 cards. The 4 Lagos homes never appeared.",
-      "expected": "The cards should load without a reload, and the number at the top should match the homes I can see.",
+      "title": "Search page says '4 homes available' and '0 homes' at the same time",
+      "page": "/properties?q=Choba",
+      "what_happened": "The heading says '4 homes available near campus' while right under it the results say '0 homes' and 'No homes match'. The address bar also stayed on ?q=UNIPORT after I searched Choba and Port Harcourt.",
+      "expected": "The count at the top should match my search, or should not be shown when nothing matches.",
+      "steps": [
+        "Open /properties?q=UNIPORT",
+        "Change the search to Choba and press Enter",
+        "Compare the heading count with the results count"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-51-56-223Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "No clear answer on whether landlords are checked or verified",
+      "page": "/how-it-works",
+      "what_happened": "How it works and the FAQ explain payments and safety habits, but never say whether Lodger checks that a landlord is real and owns the house. The only mention is one line on the About page ('We're beginning in-person checks... near the University of Port Harcourt'). Listings don't show any verified badge.",
+      "expected": "A clear FAQ answer like 'Are landlords verified?', and a sign on listings that show whether a home or landlord has been checked.",
+      "steps": [
+        "Open /how-it-works and /faq and look for landlord verification",
+        "Open /about to find the only mention"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-52-27-362Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Help and Contact support missing once logged in",
+      "page": "/student",
+      "what_happened": "The round help button and the footer Contact support link I saw before signing up are not in the student dashboard, and the More menu has no Help or Contact item. I had to type /contact myself.",
+      "expected": "A Help or Contact support link in the dashboard menu, especially for a nervous first-time renter.",
       "steps": [
         "Sign in as a student",
-        "Tap Browse homes",
-        "Wait. The list area stays empty",
-        "Reload. The count and the cards don't match"
+        "Open the More menu at the bottom",
+        "Look for Help or Contact"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-29T21-50-15-378Z.png"
-    },
-    {
-      "severity": "major",
-      "title": "School search in signup only matches from the start, offers to add a duplicate",
-      "page": "/auth/signup?type=student",
-      "what_happened": "In Step 3 with Rivers state chosen, typing 'Port Harcourt' or 'UNIPORT' said 'No school found' and offered 'Add \"UNIPORT\"'. Only typing 'University' showed 'University of Port Harcourt (UNIPORT)'.",
-      "expected": "Typing UNIPORT or Port Harcourt should find my school. I nearly added it as a new school.",
-      "steps": [
-        "Start a student signup, reach Step 3",
-        "Choose Nigeria, then Rivers",
-        "Open School and type 'UNIPORT'"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-29T21-47-43-947Z.png"
-    },
-    {
-      "severity": "major",
-      "title": "Unclear if rent is monthly or yearly",
-      "page": "/student/properties/eNUD0ME24pClL5Gyr5mp",
-      "what_happened": "The price says 'NGN 45,000 / month', but the landlord's house rules say 'Rent paid yearly or per semester by transfer'. Near UNIPORT, rent is normally paid yearly. Nothing on the site explains this.",
-      "expected": "Clear rent terms (monthly / yearly / per semester) and the total my father would pay.",
-      "steps": [
-        "Sign in, open Browse homes",
-        "Open 'Self-contain rooms in Choba, 5 mins walk to UNIPORT Abuja Park'",
-        "Compare the price bar with House rules"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-29T21-51-39-719Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-53-33-123Z.png"
     },
     {
       "severity": "minor",
-      "title": "Hero headline highlight box is empty",
-      "page": "/",
-      "what_happened": "Under 'Your room near campus, minus the' there is a big green box with no readable text. On first load 'campus' was also cut off at the bottom.",
-      "expected": "To read the full headline (the words in the box).",
+      "title": "No 'notify me' when there are no homes in my area",
+      "page": "/student/properties",
+      "what_happened": "With the UNIPORT filter, the empty page only says 'Try removing a filter or searching a nearby area' and offers Clear all filters.",
+      "expected": "A way to save my search or get a notification when a home near my school is listed.",
       "steps": [
-        "Open / on a 390px phone",
-        "Look at the headline before and after closing the cookie notice"
+        "Sign in, go to Browse homes",
+        "Filters and sort > School: University of Port Harcourt > Show 0 homes"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-29T21-45-15-632Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-54-46-189Z.png"
     },
     {
       "severity": "minor",
-      "title": "Help button covers 'Sign in to request'",
-      "page": "/properties/demo-prop-5",
-      "what_happened": "On a listing while signed out, the round '?' help button sits on top of the main button. I could only read 'Sign in to re'.",
-      "expected": "The main action button should be fully visible and easy to tap.",
-      "steps": [
-        "Sign out",
-        "Open any listing on a phone",
-        "Look at the bottom price bar"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-29T21-45-55-058Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "No sign that landlords or photos are verified",
-      "page": "/student/properties/eNUD0ME24pClL5Gyr5mp",
-      "what_happened": "The landlord section only says the name and 'On Lodger since 2026'. The photos look like stock showroom pictures (one Lagos listing has a radiator), and one description is generic template text ('Schedule a viewing today...').",
-      "expected": "Something that shows the landlord and property were checked, and real photos of the actual room, so I can show my father it is not a scam.",
-      "steps": [
-        "Sign in and open either UNIPORT listing",
-        "Scroll to 'Your landlord'"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-29T21-51-39-719Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Country list starts at Afghanistan, Nigeria not preselected",
-      "page": "/auth/signup?type=student",
-      "what_happened": "In Step 3 the Country list shows every country from Afghanistan. I had to search for Nigeria. The State list was also easy to mis-tap (I picked Sokoto by mistake instead of Rivers).",
-      "expected": "Nigeria preselected, or at the top, since the site is for Nigerian students.",
-      "steps": [
-        "Start a student signup, reach Step 3",
-        "Open Country"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "minor",
-      "title": "Have to sign in again right after creating the account",
-      "page": "/auth/login",
-      "what_happened": "After 'Create Account' I was sent to a 'Welcome Back' page and had to choose Student and type my email and password again.",
-      "expected": "To be signed in automatically after signing up.",
-      "steps": [
-        "Complete a student signup",
-        "Notice you land on the sign-in page"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "polish",
-      "title": "House rules split oddly and mixed with facilities",
-      "page": "/student/properties/SfaLrhJQNzRInLohq2Df",
-      "what_happened": "House rules show bullets like 'Facilities: 24hr borehole water' and 'tiled floors and POP ceiling. 6 rooms available - same price for each. Rules: no loud music after 10pm'. On the Choba listing, 'receipt given. No subletting.' sat on its own broken line. The price bar is cut to '/ mon...'.",
-      "expected": "Rules and facilities in separate sections, with the text split where the landlord meant it, and the full price label.",
-      "steps": [
-        "Sign in, open 'New self-contain rooms at Obi Lodge, Alakahia'",
-        "Scroll to House rules"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-29T21-54-04-222Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Unlabelled 1-5 steps on dashboard, no 'saved' message in Settings",
+      "title": "Dashboard progress circles 1-5 have no labels",
       "page": "/student",
-      "what_happened": "The dashboard shows circles 1 to 5 without saying what each step is. In Settings, Save changes only greyed out, with no 'saved' message.",
-      "expected": "Labels on each step (search, request, sign, pay, move in), and a short 'Saved' confirmation.",
-      "steps": [
-        "Sign in and look at the Get started card",
-        "Change a field in Settings and tap Save changes"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-29T21-48-24-693Z.png"
+      "what_happened": "Under 'Find a home you love' there are five numbered circles with no words, so I couldn't tell what the steps are or where I am.",
+      "expected": "Short labels like Find, Request, Sign, Pay, Move in.",
+      "steps": ["Sign in as a new student", "Look at the Get started card on /student"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-53-33-123Z.png"
     },
     {
       "severity": "polish",
-      "title": "Map shows only grey with a pin",
-      "page": "/properties/demo-prop-5",
-      "what_happened": "The 'Where you'll live' map was plain grey with a blue pin and no streets. Maybe my network.",
-      "expected": "A map with streets so I can see how far it is from the school gate.",
-      "steps": [
-        "Open any listing",
-        "Scroll to 'Where you'll live'"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-29T21-46-04-534Z.png"
+      "title": "Home page headline shows an empty green box after 'minus the'",
+      "page": "/",
+      "what_happened": "On first load the big heading read 'Your room near campus, minus the' followed by an empty olive box. The word 'guesswork' only shows in the page text, not in my screenshot.",
+      "expected": "The full headline should be readable straight away.",
+      "steps": ["Open / on a 390px phone", "Look at the hero heading"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-51-23-591Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "School list ignores the state I picked at signup",
+      "page": "/auth/signup?type=student",
+      "what_happened": "I picked Rivers state, but the School list still started with UNILAG, LASU and YABATECH. UNIPORT was second, so I still found it easily.",
+      "expected": "Schools in Rivers state listed first after choosing Rivers.",
+      "steps": ["Sign up as student", "Step 3: choose Nigeria, then Rivers", "Open School"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-53-16-142Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Notifications says 'You're all caught up' above an unread message",
+      "page": "/student/notifications",
+      "what_happened": "The page says 'You're all caught up.' and right below it shows the Welcome message marked unread.",
+      "expected": "Don't say all caught up while something is unread.",
+      "steps": ["Create a new student account", "Open Notifications"],
+      "screenshot": ""
     }
   ],
   "liked": [
-    "The warning 'Keep payments in Lodger. Never send money before you've signed the lease here.' made me feel safer",
-    "The FAQ is clear: free for students, nothing is binding until you sign the lease",
-    "The student dashboard and bottom menu are calm and easy to use on my phone",
-    "Messaging the landlord was easy and showed a tick when sent, with a Report button if something is wrong",
-    "The Obi Lodge listing had real, detailed information (borehole, prepaid meter, gateman, generator hours)",
-    "Saving homes worked and Saved homes showed them straight away",
-    "The 'For parents and sponsors' part of the home page, because my dad will want to see where his money goes"
+    "The listing page shows rent, caution fee, what I pay to move in and the lease length very clearly, and tells me to ask about agency fees",
+    "The 'Five habits that protect you' safety section, especially 'Never pay before you sign'",
+    "Filters made for Nigeria: borehole water, prepaid meter, generator, own toilet, naira budget buttons",
+    "Sign-up was short and easy, and UNIPORT was in the school list",
+    "The Contact page has a real Nigerian phone number and WhatsApp",
+    "The dashboard greeted me by name"
   ],
-  "quote": "It looks proper and it warns you not to pay before signing, but you have to dig to find the UNIPORT rooms. Searching Choba shows nothing.",
+  "quote": "It looks proper and safe, but there's nothing in Choba yet, so I can't use it for UNIPORT.",
   "waiting_for": [
-    "A reply from landlord Chinedu Nwosu about whether rent is monthly or yearly, and whether my father and I can view the Choba room"
+    "Rooms near UNIPORT / Choba / Alakahia to be listed"
   ]
 }

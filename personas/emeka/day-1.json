@@ -1,222 +1,113 @@
 {
   "tester": "emeka",
   "day": 1,
-  "mood": 3,
-  "summary": "I signed up and got my UNIPORT hostel listed with 4 photos, but publishing failed three times with no reason until I guessed the map coordinates were missing.",
+  "mood": 4,
+  "summary": "I signed up as a landlord and published my Obi Lodge listing near UNIPORT with 4 photos, but I couldn't show all six rooms and I still don't know when card payouts would reach my bank.",
   "did": [
-    "Read the homepage and the landlord page, including the 20% fee",
-    "Created a landlord account and signed in",
-    "Added University of Port Harcourt (UNIPORT) to the school list myself",
-    "Filled all 7 steps of Add a property: details, location, amenities and rules, lease (generated), 4 photos, my own description",
-    "Saved a draft",
-    "Published the listing after typing latitude and longitude by hand",
-    "Checked my public listing page and found it first in a search for UNIPORT"
+    "Read the landlord page and the fee table",
+    "Created a landlord account (emeka.obi@testers.lodger)",
+    "Listed Obi Lodge as a Self Contain at ₦50,000/month with a ₦50,000 caution fee, nearest campus UNIPORT",
+    "Picked amenities and wrote house rules",
+    "Generated a lease template from my listing details",
+    "Uploaded 4 photos (bedroom, study desk, building front, building block)",
+    "Wrote my own description and published the listing",
+    "Checked the public listing page and saw it in a UNIPORT search",
+    "Tried Connect with Stripe in Settings > Payouts"
   ],
   "could_not": [
-    "Publish without typing coordinates by hand (the map was grey and the error didn't say what was missing)",
-    "Find UNIPORT, or any school at all, in the university list",
-    "List 6 identical rooms in one go, or pick a 'Hostel' type",
-    "Upload more than one photo per box (Bedroom, Kitchen and so on)",
-    "Get a share link students could open (it says localhost) or share to WhatsApp",
-    "See how many students have viewed my listing",
-    "Set a caution fee or yearly rent in the lease"
+    "Say that I have 6 identical rooms available in one listing (no field for number of units, and no Hostel type)",
+    "Add more than one photo per room box, or upload several photos at once",
+    "Choose which photo is the cover",
+    "Connect Stripe payouts (error: payments not configured on this server)",
+    "Find out how long it takes for card rent to reach my bank"
   ],
   "issues": [
     {
       "severity": "major",
-      "title": "Publish fails with 'Could not publish' and no reason when map pin/coordinates are missing",
-      "page": "/landlord/properties/new",
-      "what_happened": "On step 7 the review said 'Audit Passed' and 'Ready to publish', but tapping Publish listing showed 'Could not publish. Your work is still here — save it as a draft and try again.' I saved and retried three times. It only worked after I went back to step 2 and typed latitude and longitude by hand. Step 2 had let me continue without them, and the map showed only grey, with no streets.",
-      "expected": "Step 2 should tell me the pin is required and stop me there, or the publish error should say 'Add your property's location on the map'.",
-      "steps": [
-        "Log in as landlord, Add property",
-        "Fill step 1, on step 2 fill the address and school but leave Latitude/Longitude empty",
-        "Complete the remaining steps with 3+ photos",
-        "Tap Publish listing on step 7"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-49-29-490Z.png"
-    },
-    {
-      "severity": "major",
-      "title": "University list is empty: UNIPORT not found",
-      "page": "/landlord/properties/new",
-      "what_happened": "In 'Academic Proximity' I searched 'Port Harcourt', 'UNIPORT' and even 'University', and every search said 'School not found'. I had to add the University of Port Harcourt myself, even though the homepage says Lodger is starting near UNILAG and UNIPORT.",
-      "expected": "UNIPORT and UNILAG should already be in the list.",
-      "steps": [
-        "Add property, step 2",
-        "Open Select university and type UNIPORT"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-46-59-369Z.png"
-    },
-    {
-      "severity": "major",
-      "title": "Dashboard shows rent roll in dollars",
-      "page": "/landlord",
-      "what_happened": "My new landlord dashboard shows 'Monthly rent roll $0', but my rent is in naira and the listing form uses NGN.",
-      "expected": "₦0",
-      "steps": [
-        "Sign up as a landlord in Nigeria and open the dashboard"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-46-15-635Z.png"
-    },
-    {
-      "severity": "major",
-      "title": "Share link points to localhost and there is no WhatsApp share",
-      "page": "/landlord/properties/[id]",
-      "what_happened": "After publishing, the 'Property Deployed!' dialog gave me the link http://localhost:3000/properties/..., which nobody else can open. The share buttons are Twitter, Facebook and LinkedIn only.",
-      "expected": "A real public link, and a WhatsApp share button, because that's where UNIPORT students are.",
-      "steps": [
-        "Publish a listing",
-        "Look at the Property Link in the success dialog"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-51-06-969Z.png"
-    },
-    {
-      "severity": "major",
       "title": "No way to list a hostel with several identical rooms",
       "page": "/landlord/properties/new",
-      "what_happened": "There's no 'Hostel' or 'Room' type, and nowhere to say I have 6 rooms at ₦50,000 each. I listed one self-contain room and wrote '6 rooms available' in the text. The types include 'BHK', 'Mansion' and 'Penthouse', which make no sense for students here.",
-      "expected": "A Hostel type with 'number of rooms available', so one listing can fill several rooms.",
-      "steps": [
-        "Add property, step 1, open Property type"
-      ],
+      "what_happened": "The property types are Self Contain, Flat / Apartment, BHK, Studio, Duplex, Bungalow, Terrace, Townhouse, Penthouse, Mansion and House. There is no Hostel, and no field for how many rooms or units are available. I had to make one Self Contain listing showing '1 Bed • 1 Bath' and write '6 rooms' in the description. Students see a card for one room.",
+      "expected": "A Hostel or multi-room type where I can say '6 rooms available' and have it go down as rooms are let, or clear guidance to make one listing per room.",
+      "steps": ["Sign in as a landlord", "Go to Properties > Add property", "Open the Property type dropdown", "Look for Hostel or a number-of-rooms field"],
       "screenshot": ""
     },
     {
-      "severity": "minor",
-      "title": "Review step says '0 Assets' for photos after 3 were uploaded",
+      "severity": "major",
+      "title": "Payout timing never explained, and Stripe for a Nigerian bank is unclear",
+      "page": "/landlord/account",
+      "what_happened": "The landlord page, the rent step and Settings > Payouts all say card rent is paid 'straight into your bank via Stripe', but none of them say how many days that takes or whether Nigerian banks work. Connect with Stripe showed 'Couldn't open Stripe: Payments are not configured on this server.'",
+      "expected": "A plain line like 'Card rent reaches your bank X working days after the student pays', plus confirmation that Nigerian bank accounts are supported.",
+      "steps": ["Go to /landlords and read the cost section", "Go to Settings > Payouts", "Click Connect with Stripe"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-57-19-538Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Address suggestions reopen after picking one and cover the map",
       "page": "/landlord/properties/new",
-      "what_happened": "Step 7 showed 'Photos & videos: 0 Assets' even though I had uploaded 3 photos and the box right below said 'Your photos passed our automatic check'. After I added a 4th photo it said '1 Assets'.",
-      "expected": "It should show the real photo count (4).",
-      "steps": [
-        "Upload 3 photos, save draft, continue to step 7"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-49-11-398Z.png"
+      "what_happened": "On the Location step, every time I picked a suggestion the list popped up again with new suggestions. Pressing Escape didn't close it, and it covered the map, so I couldn't see or drag my pin. The search also didn't know Alakahia, and the first 'Choba Street' result put the pin in town (4.80, 7.00) instead of Choba by UNIPORT.",
+      "expected": "The list closes after I pick a result, so I can see the pin on the map and drag it to my gate.",
+      "steps": ["Add property > step 2 Location", "Type 'Alakahia Choba Port Harcourt' in Search the address", "Pick a suggestion", "The list reopens over the map"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-53-52-580Z.png"
     },
     {
       "severity": "minor",
-      "title": "Generated lease says 'Landlord: Nill' and has no caution fee field",
+      "title": "Only one photo per room box, and multi-select fails silently",
       "page": "/landlord/properties/new",
-      "what_happened": "'Generate from Property Data' wrote 'Landlord: Nill' (misspelled) instead of my name, and left a {{SECURITY_DEPOSIT}} blank, although the form never asked me for a caution fee. It only talks about monthly rent due on the 1st.",
-      "expected": "My name filled in, a field for the caution fee, and an option for yearly rent.",
-      "steps": [
-        "Add property, step 4, tap Generate from Property Data"
-      ],
-      "screenshot": ""
+      "what_happened": "The photo step has fixed boxes (Kitchen, Living Room, Bedroom, Bathroom, Additional) that take one photo each. When I picked two photos at once for Bedroom, nothing happened and there was no message. It says 'You can add more any time', and after publishing it says 'At least 5 photos', but my hostel rooms have no kitchen or living room, so there's nowhere for my other room photos.",
+      "expected": "Several photos per box, or a general gallery, and an error message if a multi-photo pick isn't allowed.",
+      "steps": ["Add property > step 5 Photos", "Choose 2 photos at once in the Bedroom box", "Nothing is added"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-55-21-733Z.png"
     },
     {
       "severity": "minor",
-      "title": "Amenities don't fit Nigerian student housing",
-      "page": "/landlord/properties/new",
-      "what_happened": "The options are Dishwasher, Gym Access, Rooftop Access, In-unit Laundry, Pet Friendly. There's nothing for borehole water, generator/inverter, prepaid meter or a fenced compound with a gateman, so I had to type those into House rules.",
-      "expected": "Borehole/water, power backup, prepaid meter, security/gateman, tiled/POP.",
-      "steps": [
-        "Add property, step 3"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-47-38-140Z.png"
+      "title": "Can't choose the cover photo",
+      "page": "/properties/WGEvJ6Q2J21DbyFwRdMt",
+      "what_happened": "My listing card and public page lead with the study-desk photo I put under Living Room, not my bedroom or the building front.",
+      "expected": "A way to choose which photo shows first.",
+      "steps": ["Publish a listing with photos in several boxes", "Search UNIPORT on /properties", "Look at the card's cover photo"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-57-38-715Z.png"
     },
     {
       "severity": "minor",
-      "title": "No view count, so I can't tell whether students see my listing",
-      "page": "/landlord/properties/[id]",
-      "what_happened": "My property page shows Requests 0, Rating and Listing quality 3/5, but there is no number for views or how many students saw it in search.",
-      "expected": "A 'views this week' number.",
-      "steps": [
-        "Open a published property in the landlord dashboard"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "minor",
-      "title": "'Draft for me' overwrites my own description without asking",
+      "title": "20% fee only shown as a percentage",
       "page": "/landlord/properties/new",
-      "what_happened": "While moving back through the steps, I accidentally tapped 'Draft for me' on step 6 and the generic text replaced my own description at once, with no undo or 'are you sure'.",
-      "expected": "Ask before replacing text I typed.",
-      "steps": [
-        "Type a description on step 6",
-        "Tap Draft for me"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "minor",
-      "title": "Only one photo per room box",
-      "page": "/landlord/properties/new",
-      "what_happened": "Each box (Kitchen, Living Room, Bedroom, Bathroom, Additional) takes only one photo, so I can't show all six rooms, the gate, the borehole and so on.",
-      "expected": "Several photos per box, or a general gallery.",
-      "steps": [
-        "Add property, step 5, try to choose 3 photos for Bedroom"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-50-11-560Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Drafts don't save as you go, despite the promise",
-      "page": "/landlord/properties/new",
-      "what_happened": "The landlord page says 'Drafts save as you go', but I was on step 5 and it still said 'Not saved yet' until I pressed Save draft myself.",
-      "expected": "Autosave after each step.",
-      "steps": [
-        "Add property, fill steps 1 to 5 using Continue only",
-        "Look at the status under the title"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-48-20-851Z.png"
+      "what_happened": "The rent step says 'Lodger keeps 20% and you receive 80%', but it doesn't show the naira amount for the rent I typed.",
+      "expected": "'Students pay ₦50,000, you receive ₦40,000 per month' worked out for me.",
+      "steps": ["Add property > step 1", "Type a rent"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-52-59-886Z.png"
     },
     {
       "severity": "polish",
-      "title": "Homepage headline ends in an empty green bar",
-      "page": "/",
-      "what_happened": "The headline reads 'Your room near campus, minus the' and then shows a big olive bar with no readable words in it. The screen-reader text says 'agent wahala.' but I couldn't see it.",
-      "expected": "The words 'agent wahala' visible.",
-      "steps": [
-        "Open / on a 390px phone and wait for the animation"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-45-14-671Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Odd wording in the listing form",
+      "title": "Jargon on the review step, and the caution fee is missing there",
       "page": "/landlord/properties/new",
-      "what_happened": "Labels like 'Nation', 'Registry (Postal Code)', 'Academic Proximity', 'Monthly Valuation', 'Location Hub', 'Proxied:', 'Listing Authority', '1431 characters of legal protection' and 'Property Deployed!' sound strange and not like a normal person.",
-      "expected": "Plain words: Country, Postcode, Nearest school, Monthly rent, Address.",
-      "steps": [
-        "Go through Add property and read the labels"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-49-11-398Z.png"
+      "what_happened": "The review step says 'Location Hub' and 'Proxied: University of Port Harcourt'. My ₦50,000 caution fee isn't in the review, though it does appear on the public page. The listing preview card has an empty grey strip where a photo should be.",
+      "expected": "Plain words like 'Nearest campus: University of Port Harcourt', the caution fee in the summary, and a photo in the preview.",
+      "steps": ["Complete steps 1-6 of Add property", "Look at step 7 Review & publish"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-56-01-864Z.png"
     },
     {
       "severity": "polish",
-      "title": "Sign in again after sign up, and 'Welcome back' on first visit",
-      "page": "/auth/login",
-      "what_happened": "After 'Create Account' it sent me to the sign-in page to choose Landlord and type my email and password again. Then the dashboard said 'Welcome back, Emeka' on my very first visit.",
-      "expected": "Log me in straight away and say 'Welcome'.",
-      "steps": [
-        "Sign up as a landlord"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "polish",
-      "title": "Help button covers the main button on the listing page",
-      "page": "/properties/[id]",
-      "what_happened": "On my public listing, the round help button sits on top of the 'Manage your...' button in the bottom bar.",
-      "expected": "The help button should not cover other buttons.",
-      "steps": [
-        "Open your own public listing on a 390px phone"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-29T21-51-48-699Z.png"
+      "title": "Not tuned for Nigeria in small places",
+      "page": "/auth/signup?type=landlord",
+      "what_happened": "The country list starts at Afghanistan, so I had to search for Nigeria. 'BHK' is a property type, which isn't a term we use here. The home page 'Popular' chips are only University of Lagos and Lagos. The dashboard said 'Welcome back' on my first visit. My one notification read 'Complete your profile so landlords...' even though I am the landlord.",
+      "expected": "Nigeria preselected, local property terms, UNIPORT among the popular searches, and landlord-specific wording.",
+      "steps": ["Sign up as a landlord", "Open the Country dropdown", "Open the notifications bell after signing up"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-52-35-371Z.png"
     }
   ],
   "liked": [
-    "The fee is stated clearly up front, and transfer payments are free",
-    "The landlord dashboard is clean and easy to read on my phone",
-    "Rent is in naira (NGN) in the listing form",
-    "The description tip mentions distance to campus, power and water, which shows they understand students here",
-    "The published listing looks professional, with big clean photos",
-    "My listing came up first when searching UNIPORT",
-    "Draft saving worked once I pressed it, and nothing was lost when publishing failed"
+    "The landlord page is clear about what is free and what costs money",
+    "Amenities in our own language: borehole water, generator or inverter, prepaid meter, own toilet and bathroom",
+    "The lease generator made a simple, sensible tenancy agreement in one tap",
+    "Drafts saved as I went",
+    "The public page shows students the full move-in cost (₦100,000 = first rent + caution fee)",
+    "A Views counter on my listing, so I can tell whether students see it",
+    "Share on WhatsApp straight after publishing",
+    "My listing showed up first when I searched UNIPORT"
   ],
-  "quote": "It looks proper and my hostel is now online, but it fought me before it would publish and I still can't tell if any student has seen it.",
+  "quote": "Listing my hostel on Lodger was quick and it looks professional, but the 20% card fee is heavy and I still don't know when the money lands.",
   "waiting_for": [
-    "Any student to send a rental request for Obi Lodge"
+    "My first student request or message on the Obi Lodge listing",
+    "Views to start counting after I share the link in UNIPORT WhatsApp groups"
   ]
 }

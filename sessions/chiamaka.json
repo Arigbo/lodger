@@ -5,6 +5,14 @@
       "origin": "http://localhost:3000",
       "localStorage": [
         {
+          "name": "lodger:viewed:demo-prop-4",
+          "value": "2026-12-30"
+        },
+        {
+          "name": "lodger:viewed:demo-prop-5",
+          "value": "2026-12-30"
+        },
+        {
           "name": "lodger-cookie-notice",
           "value": "2026-12"
         }
@@ -52,7 +60,7 @@
                           "o": [
                             {
                               "k": "uid",
-                              "v": "HlbuKtBnxBxLTzbWhNZnTxlU6V1m"
+                              "v": "wbRCi0sor4xLvfdlCld7MgK6RLZR"
                             },
                             {
                               "k": "email",
@@ -139,15 +147,15 @@
                                 "o": [
                                   {
                                     "k": "refreshToken",
-                                    "v": "eyJfQXV0aEVtdWxhdG9yUmVmcmVzaFRva2VuIjoiRE8gTk9UIE1PRElGWSIsImxvY2FsSWQiOiJIbGJ1S3RCbnhCeExUemJXaE5ablR4bFU2VjFtIiwicHJvdmlkZXIiOiJwYXNzd29yZCIsImV4dHJhQ2xhaW1zIjp7fSwicHJvamVjdElkIjoiZGVtby1sb2RnZXIifQ=="
+                                    "v": "eyJfQXV0aEVtdWxhdG9yUmVmcmVzaFRva2VuIjoiRE8gTk9UIE1PRElGWSIsImxvY2FsSWQiOiJ3YlJDaTBzb3I0eEx2ZmRsQ2xkN01nSzZSTFpSIiwicHJvdmlkZXIiOiJwYXNzd29yZCIsImV4dHJhQ2xhaW1zIjp7fSwicHJvamVjdElkIjoiZGVtby1sb2RnZXIifQ=="
                                   },
                                   {
                                     "k": "accessToken",
-                                    "v": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJlbWFpbCI6ImNoaWFtYWthLm9rYWZvckB0ZXN0ZXJzLmxvZGdlciIsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwiYXV0aF90aW1lIjoxNzk4NjE5ODQ3LCJ1c2VyX2lkIjoiSGxidUt0Qm54QnhMVHpiV2hOWm5UeGxVNlYxbSIsImZpcmViYXNlIjp7ImlkZW50aXRpZXMiOnsiZW1haWwiOlsiY2hpYW1ha2Eub2thZm9yQHRlc3RlcnMubG9kZ2VyIl19LCJzaWduX2luX3Byb3ZpZGVyIjoicGFzc3dvcmQifSwiaWF0IjoxNzk4NjE5ODQ3LCJleHAiOjE3OTg2MjM0NDcsImF1ZCI6ImRlbW8tbG9kZ2VyIiwiaXNzIjoiaHR0cHM6Ly9zZWN1cmV0b2tlbi5nb29nbGUuY29tL2RlbW8tbG9kZ2VyIiwic3ViIjoiSGxidUt0Qm54QnhMVHpiV2hOWm5UeGxVNlYxbSJ9."
+                                    "v": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJlbWFpbCI6ImNoaWFtYWthLm9rYWZvckB0ZXN0ZXJzLmxvZGdlciIsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwiYXV0aF90aW1lIjoxNzk4NjMxNjYxLCJ1c2VyX2lkIjoid2JSQ2kwc29yNHhMdmZkbENsZDdNZ0s2UkxaUiIsImZpcmViYXNlIjp7ImlkZW50aXRpZXMiOnsiZW1haWwiOlsiY2hpYW1ha2Eub2thZm9yQHRlc3RlcnMubG9kZ2VyIl19LCJzaWduX2luX3Byb3ZpZGVyIjoicGFzc3dvcmQifSwiaWF0IjoxNzk4NjMxNjYxLCJleHAiOjE3OTg2MzUyNjEsImF1ZCI6ImRlbW8tbG9kZ2VyIiwiaXNzIjoiaHR0cHM6Ly9zZWN1cmV0b2tlbi5nb29nbGUuY29tL2RlbW8tbG9kZ2VyIiwic3ViIjoid2JSQ2kwc29yNHhMdmZkbENsZDdNZ0s2UkxaUiJ9."
                                   },
                                   {
                                     "k": "expirationTime",
-                                    "v": 1798623447648
+                                    "v": 1798635261322
                                   }
                                 ],
                                 "id": 5
@@ -161,11 +169,11 @@
                             },
                             {
                               "k": "createdAt",
-                              "v": "1798580936663"
+                              "v": "1798631661318"
                             },
                             {
                               "k": "lastLoginAt",
-                              "v": "1798619847645"
+                              "v": "1798631661318"
                             },
                             {
                               "k": "apiKey",
@@ -187,11 +195,6 @@
               "indexes": []
             }
           ]
-        },
-        {
-          "name": "validate-browser-context-for-indexeddb-analytics-module",
-          "version": 1,
-          "stores": []
         }
       ]
     }

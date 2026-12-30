@@ -1,0 +1,121 @@
+{
+  "tester": "grace",
+  "day": 1,
+  "mood": 4,
+  "summary": "Found my homes already on Lodger, screened two applicants by message, moved a repair along and got my Yaba flat to a 5/5 listing with photos, a caution fee and a lease template, but signup wasted my time and student profiles tell me almost nothing.",
+  "did": [
+    "Read the home page and the landlord page, including the 20% card fee",
+    "Tried to sign up, then signed in to my existing landlord account",
+    "Reviewed two pending rental requests (Tunde Bello, Amaka Eze)",
+    "Messaged both applicants asking about course, level and who pays",
+    "Moved the leaking kitchen tap repair to In progress",
+    "Added 4 photos to the Modern 2-bed flat in Yaba (now 5 photos, listing quality 5/5)",
+    "Generated a lease template, set a N100,000 caution fee, added borehole and generator amenities",
+    "Checked the flat's public page as a student would see it",
+    "Answered a new enquiry from Chiamaka about the budget room"
+  ],
+  "could_not": [
+    "Create an account: the email was already registered, and I was only told after all four signup steps",
+    "See anything useful about applicants (course, level, phone, guarantor) on their profile",
+    "Accept a request straight away: the 'Accept & send lease' button is there, but a lease template is needed first, and the requests page doesn't say so"
+  ],
+  "issues": [
+    {
+      "severity": "major",
+      "title": "Student profile shows almost nothing to screen applicants on",
+      "page": "/landlord/tenants/demo-student-2",
+      "what_happened": "Clicking View profile on an applicant shows only name, university and email, plus 'No active tenancy' and an empty payment history. No course, level, phone number, guarantor or who pays the rent. The landlord page promised I'd see each student's profile to choose my tenant.",
+      "expected": "Course, level, phone number and ideally a sponsor/guarantor, so I can screen out time-wasters before accepting.",
+      "steps": ["Sign in as landlord", "Go to Requests", "Click Message on Amaka Eze", "Click View profile"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-53-47-123Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "'Email already in use' only shown after all four signup steps",
+      "page": "/auth/signup?type=landlord",
+      "what_happened": "I filled in name, email and password, then country, state and phone, then reached the profile picture step and pressed Create Account. Only then was I sent back to step 2 with 'This email address is already in use'.",
+      "expected": "Tell me on the email step, and offer a 'Sign in instead' link right there.",
+      "steps": ["Go to /auth/signup?type=landlord", "Use an email that already has an account", "Complete all four steps", "Click Create Account"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-52-29-405Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "'Accept & send lease' shown with no warning that a lease template is missing",
+      "page": "/landlord/requests",
+      "what_happened": "The requests page shows a prominent 'Accept & send lease' button. Only on the property page did I learn 'Lease template: needed before you can accept a request'.",
+      "expected": "A note on the request card such as 'Add a lease template for this home first', linking to it.",
+      "steps": ["Sign in as landlord", "Open Requests", "Compare with the 'Improve this listing' box on the property page"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-52-53-639Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Photo requirement contradicts itself (5 vs 3)",
+      "page": "/landlord/properties/demo-prop-2",
+      "what_happened": "The property page says 'At least 5 photos. Required: add at least 3 (kitchen, bathroom, bedroom)' while the listing had 1. The edit page says 'Listings need at least 3 photos' and 'This listing has 1 of the 3 photos it needs'.",
+      "expected": "One clear number used everywhere.",
+      "steps": ["Open a property with 1 photo", "Read 'Improve this listing'", "Click Edit listing and read the Photos section"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-54-45-171Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Map pin for the Yaba flat sits on the UNILAG campus",
+      "page": "/landlord/properties/demo-prop-2",
+      "what_happened": "The flat's address is 4 Herbert Macaulay Way, Yaba, but the map pin is on the University of Lagos grounds in Akoka.",
+      "expected": "The pin on Herbert Macaulay Way, so students can judge the commute properly.",
+      "steps": ["Open Modern 2-bed flat in Yaba in the landlord dashboard", "Scroll to Location"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-54-45-171Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Notifications say 'You're all caught up' above three unread items, and times don't match",
+      "page": "/landlord/notifications",
+      "what_happened": "The heading reads 'You're all caught up.' while three unread notifications are listed under it. Amaka's request shows 'about 2 hours ago' here but '2 days ago' on the Requests page. Tunde's studio request has no notification at all.",
+      "expected": "A heading that matches the unread count, consistent times, and a notification for every request.",
+      "steps": ["Sign in as landlord", "Open Notifications", "Compare with Requests"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-57-09-964Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Rent figure breaks onto two lines on property page",
+      "page": "/landlord/properties/demo-prop-2",
+      "what_happened": "On my laptop the Rent box shows '₦120,00' on one line and '0' on the next.",
+      "expected": "The full amount on one line.",
+      "steps": ["Open Modern 2-bed flat in Yaba in the dashboard on a 1366px-wide screen"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-54-38-252Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Home page headline shows an empty olive box after 'minus the'",
+      "page": "/",
+      "what_happened": "The big headline reads 'Your room near campus, minus the' followed by a blank olive bar with no word in it.",
+      "expected": "The full headline, e.g. 'minus the guesswork'.",
+      "steps": ["Open / on a laptop"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-51-23-852Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Small wording issues: 'Lagos, Lagos', '0 seconds', US-style WhatsApp example",
+      "page": "/landlord/properties/demo-prop-2",
+      "what_happened": "Addresses show 'Yaba, Lagos, Lagos'. Just-sent messages show '0 seconds' in the conversation list. The signup WhatsApp example is 'https://wa.me/11234567890', and I wasn't sure what a 'WhatsApp URL' even is.",
+      "expected": "'Yaba, Lagos', 'just now', and simply asking for my WhatsApp number.",
+      "steps": ["Open any property page", "Send a message and look at the list", "Look at signup step 3"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-52-11-893Z.png"
+    }
+  ],
+  "liked": [
+    "The landlord dashboard is clean and shows what needs me first (requests, repairs)",
+    "Messaging is quick and familiar, like WhatsApp",
+    "The maintenance board: one click to move a repair to In progress",
+    "Photos upload and save straight away",
+    "The listing quality score and 'Improve this listing' checklist",
+    "The public page shows a 'To move in' total (first rent plus caution fee) and a 'never pay before signing' warning, which makes me look professional",
+    "Generating a lease template from the listing details"
+  ],
+  "quote": "It's neat and makes my flats look professional, but it doesn't tell me enough about the students yet, so I still have to interrogate them myself.",
+  "waiting_for": [
+    "Tunde Bello's reply: is he leaving the self-contain, plus his course, level and who pays (studio request)",
+    "Amaka Eze's reply: alone or sharing, course, who pays (2-bed flat request)",
+    "Chiamaka Okafor's reply and possible request for the budget room on St. Finbarr's Road",
+    "Plumber to fix Tunde's kitchen tap (marked In progress)"
+  ]
+}

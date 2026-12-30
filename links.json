@@ -1,6 +1,15 @@
 {
+  "run1": {
+    "note": "First run of days 1-2, before the fixes",
+    "timelines": {
+      "1": "https://claude.ai/artifact/8HJZ48CiUXJv1AAkn9U1jw",
+      "2": "https://claude.ai/artifact/A9cAE2sW9JYpFPZJmq3xGN"
+    }
+  },
   "timelines": {
-    "1": "https://claude.ai/artifact/8HJZ48CiUXJv1AAkn9U1jw",
-    "2": "https://claude.ai/artifact/A9cAE2sW9JYpFPZJmq3xGN"
+    "1": "https://claude.ai/artifact/LRyiL1tywmiZLhtz1pyCpm"
+  },
+  "videos": {
+    "1": "https://claude.ai/artifact/DkLB4c4pH2oqYc9ez1pSf1"
   }
 }
