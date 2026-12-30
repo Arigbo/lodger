@@ -62,21 +62,33 @@ const directives: Record<string, string[]> = {
   'frame-ancestors': ["'self'"],
 };
 
-export function buildContentSecurityPolicy(): string {
-  const policy = Object.entries(directives).map(([name, values]) => `${name} ${values.join(' ')}`);
+/**
+ * Sites that may show the landing page (and only that page) in a frame.
+ * The portfolio previews it live. Keep sign-in, payment and dashboard pages out
+ * of frames: being framed by another site is how clickjacking works.
+ */
+export const LANDING_FRAME_ANCESTORS = ['https://arigbo-jesse.vercel.app'];
+
+export function buildContentSecurityPolicy(extraFrameAncestors: string[] = []): string {
+  const policy = Object.entries(directives).map(([name, values]) =>
+    [name, ...values, ...(name === 'frame-ancestors' ? extraFrameAncestors : [])].join(' '),
+  );
   // The emulators speak plain http, so don't upgrade requests when using them.
   if (!usesEmulators) policy.push('upgrade-insecure-requests');
   return policy.join('; ');
 }
 
-export function securityHeaders() {
-  const cspHeader =
-    process.env.CSP_REPORT_ONLY === 'true' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
+export function securityHeaders(extraFrameAncestors: string[] = []) {
+  const reportOnly = process.env.CSP_REPORT_ONLY === 'true';
+  const cspHeader = reportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
+  // X-Frame-Options can't name another site, so it is left out where one is allowed and
+  // frame-ancestors does the job. In report-only mode nothing else blocks framing: keep it.
+  const allowsFraming = extraFrameAncestors.length > 0 && !reportOnly;
 
   return [
-    { key: cspHeader, value: buildContentSecurityPolicy() },
+    { key: cspHeader, value: buildContentSecurityPolicy(extraFrameAncestors) },
     { key: 'X-Content-Type-Options', value: 'nosniff' },
-    { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+    ...(allowsFraming ? [] : [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }]),
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self), payment=(self "https://js.stripe.com")' },
     { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },

@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 import { OPTIMIZED_IMAGE_HOSTS } from './src/config/images';
-import { securityHeaders } from './src/config/security';
+import { LANDING_FRAME_ANCESTORS, securityHeaders } from './src/config/security';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -13,7 +13,10 @@ const nextConfig: NextConfig = {
   },
 
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders() }];
+    return [
+      { source: '/', headers: securityHeaders(LANDING_FRAME_ANCESTORS) },
+      { source: '/:path+', headers: securityHeaders() },
+    ];
   },
 
   async redirects() {

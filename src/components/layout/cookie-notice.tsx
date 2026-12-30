@@ -23,17 +23,26 @@ function hasSeenNotice() {
 }
 
 /**
+ * True when another page shows Lodger in a frame, as the portfolio's preview does.
+ * Nobody can press "Got it" there, so the notice would only cover the page.
+ */
+function isFramed() {
+  return window.self !== window.top;
+}
+
+/**
  * Tells visitors which cookies and storage Lodger uses. Lodger sets only
  * strictly necessary ones (sign-in, payment security, this choice), so there
  * is nothing to opt in to. If analytics or advertising cookies are ever
- * added, this must become a consent prompt that blocks them until accepted.
+ * added, this must become a consent prompt that blocks them until accepted,
+ * and they must stay off in a frame, where no one can accept.
  */
 export function CookieNotice() {
-  // Hidden on the server and until the browser says whether the notice was seen.
-  const seen = useSyncExternalStore(subscribe, hasSeenNotice, () => true);
+  // Hidden on the server and until the browser says whether the notice is needed.
+  const hidden = useSyncExternalStore(subscribe, () => isFramed() || hasSeenNotice(), () => true);
   const [dismissed, setDismissed] = useState(false);
 
-  if (seen || dismissed) return null;
+  if (hidden || dismissed) return null;
 
   const dismiss = () => {
     try {
