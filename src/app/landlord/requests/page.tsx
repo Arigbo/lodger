@@ -1,5 +1,6 @@
 'use client';
 
+import { perPeriod } from "@/lib/rent";
 import * as React from 'react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -211,7 +212,7 @@ export default function RentalRequestsPage() {
         propertyId: propertyId,
         amount: leaseData.offlinePaymentAmount || property?.price || 0,
         months: leaseData.offlinePaymentMonths || 1,
-        currency: leaseData.currency || property?.currency || 'USD',
+        currency: leaseData.currency || property?.currency || 'NGN',
         date: new Date().toISOString(),
         type: 'Rent',
         paymentMethod: 'Offline',
@@ -382,7 +383,7 @@ export default function RentalRequestsPage() {
                         <Link href={`/landlord/properties/${property?.id}`} className="font-medium text-foreground hover:underline">
                           {property?.title ?? 'a property'}
                         </Link>
-                        {property && <> · {formatPrice(property.price, property.currency)}/mo</>}
+                        {property && <> · {formatPrice(property.price, property.currency)}{perPeriod(property)}</>}
                       </p>
                       {applicant?.school && (
                         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

@@ -17,7 +17,7 @@ interface StripeCheckoutFormProps {
     onSuccess: (paymentIntentId: string) => void;
 }
 
-export default function StripeCheckoutForm({ amount, currency = 'USD', onSuccess }: StripeCheckoutFormProps) {
+export default function StripeCheckoutForm({ amount, currency = 'NGN', onSuccess }: StripeCheckoutFormProps) {
     const stripe = useStripe();
     const elements = useElements();
     const [errorMessage, setErrorMessage] = useState<string | null>(null);

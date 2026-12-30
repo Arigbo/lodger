@@ -29,6 +29,12 @@ export type Property = {
     currentTenantId?: string | null;
     leaseStartDate?: string | null; // YYYY-MM-DD
     leaseTemplate?: string;
+    /** How rent is paid. Older listings have none and mean monthly. */
+    rentPeriod?: 'month' | 'year';
+    /** Refundable caution fee (security deposit), in the listing's currency. */
+    cautionFee?: number | null;
+    /** Length of the tenancy in months (12 when not set). */
+    leaseMonths?: number | null;
 };
 
 export type PropertyReview = {
@@ -44,4 +50,9 @@ export type PropertyReview = {
     tenancyEndDate?: string;
 };
 
-export const amenities = ["Furnished", "Wi-Fi", "In-unit Laundry", "Pet Friendly", "Parking Spot", "Gym Access", "Rooftop Access", "Dishwasher", "All Utilities Included", "Secure Entry", "Private Yard"];
+/** Amenities, most asked-about near Nigerian campuses first (the search filter shows the first six). */
+export const amenities = [
+  "Borehole water", "Generator or inverter", "Prepaid meter", "Wi-Fi", "Furnished", "Own toilet and bathroom",
+  "Own kitchen", "Fenced and gated", "Security guard", "Parking Spot", "In-unit Laundry", "All Utilities Included",
+  "Secure Entry", "Pet Friendly", "Gym Access", "Dishwasher", "Rooftop Access", "Private Yard",
+];

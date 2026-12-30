@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import type { UserProfile, UserContactDetails, Property } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Signature, Send, FileText, ShieldCheck } from 'lucide-react';
-import { generateLeaseText } from '@/lib/lease';
+import { generateLeaseText, signLease } from '@/lib/lease';
 
 interface LeaseGenerationDialogProps {
   isOpen: boolean;
@@ -46,14 +46,7 @@ export default function LeaseGenerationDialog({
   };
 
   const handleSend = () => {
-    let textToSend = finalLeaseText;
-    if (isSigned) {
-      // Match "Landlord: Nill" and "Date: Nill" specifically in the signature block or globally
-      const dateStr = new Date().toLocaleDateString();
-      textToSend = textToSend
-        .replace(/Landlord:\s*Nill/g, `Landlord: ${landlord.legalName || landlord.name}`)
-        .replace(/(Landlord:[^\n]*\n\s*Date:\s*)Nill/g, `$1${dateStr}`);
-    }
+    const textToSend = isSigned ? signLease(finalLeaseText, 'Landlord', landlord.legalName || landlord.name) : finalLeaseText;
     onLeaseSigned(textToSend);
     onClose();
   }

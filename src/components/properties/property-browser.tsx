@@ -80,18 +80,13 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
   const [filters, setFilters] = useState<FilterState>({ useCurrentLocation: false });
   const [currentLocation, setCurrentLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [schoolsInArea, setSchoolsInArea] = useState<string[] | null>(null);
-  const [hasAppliedDefaults, setHasAppliedDefaults] = useState(false);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [sortBy, setSortBy] = useState("newest");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const userCurrency = profile?.currency || (profile?.country ? getCurrencyByCountry(profile.country) : "USD");
-
-  // Start from the student's own area (state adjusted during render, not in an effect).
-  if (profile && !hasAppliedDefaults) {
-    setHasAppliedDefaults(true);
-    setFilters((prev) => ({ ...prev, country: profile.country || prev.country, state: profile.state || prev.state }));
-  }
+  // Lodger lists homes in naira; other currencies only if the student set one.
+  const userCurrency = profile?.currency || (profile?.country ? getCurrencyByCountry(profile.country) : "NGN");
+  // No hidden filters: every home counted in the header is in the results until the student filters.
 
   const availableStates = useMemo(() => {
     const props = (allProperties ?? []).filter((p) => !filters.country || p.location.country === filters.country);
@@ -111,7 +106,8 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
         (p) =>
           (!filters.country || p.location.country === filters.country) &&
           has(p.location.state, filters.state) &&
-          has(p.location.city, filters.city) &&
+          // "Akoka" is often in the address while the city says Lagos.
+          (has(p.location.city, filters.city) || has(p.location.address, filters.city)) &&
           has(p.location.school, filters.school),
       );
     }
@@ -165,8 +161,7 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
     ...(filters.bathrooms && filters.bathrooms !== "any" ? [{ key: "bathrooms" as const, label: `${filters.bathrooms} bath` }] : []),
     ...(filters.amenities ?? []).map((a) => ({ key: "amenities" as const, label: a })),
   ];
-  // Location defaults from the profile don't count as "searching".
-  const userFilterCount = chips.filter((c) => !(c.key === "state" && filters.state === profile?.state)).length;
+  const userFilterCount = chips.length;
   const isSearching = userFilterCount > 0 || sortBy !== "newest";
 
   const removeChip = (chip: (typeof chips)[number]) => {
@@ -281,7 +276,8 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
             <SheetTrigger asChild>
               <Button variant="outline" className="h-11 rounded-xl px-3 sm:px-4">
                 <SlidersHorizontal className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Filters</span>
+                <span className="sr-only sm:not-sr-only">Filters</span>
+                <span className="sr-only">and sort</span>
                 {userFilterCount > 0 && (
                   <span className="ml-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs text-primary-foreground">
                     {userFilterCount}
@@ -292,9 +288,28 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
             <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
               <SheetHeader className="border-b p-5 text-left">
                 <SheetTitle>Filters</SheetTitle>
-                <SheetDescription>{results.length} homes match</SheetDescription>
+                <SheetDescription>
+                  {results.length} home{results.length === 1 ? "" : "s"} match
+                </SheetDescription>
               </SheetHeader>
               <div className="flex-1 overflow-y-auto p-5">
+                <div className="mb-6 grid gap-2 sm:hidden">
+                  <label htmlFor="sort-mobile" className="text-sm font-medium">
+                    Sort by
+                  </label>
+                  <Select value={sortBy} onValueChange={setSortBy}>
+                    <SelectTrigger id="sort-mobile">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SORTS.map((s) => (
+                        <SelectItem key={s.value} value={s.value}>
+                          {s.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <SearchFilters
                   onFilterChange={handleFilterChange}
                   initialFilters={filters}

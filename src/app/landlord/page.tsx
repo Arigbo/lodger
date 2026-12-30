@@ -1,5 +1,6 @@
 "use client";
 
+import { perPeriod } from "@/lib/rent";
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -71,7 +72,7 @@ export default function LandlordHomePage() {
   const byId = new Map(props.map((p) => [p.id, p]));
   const occupied = props.filter((p) => p.status === "occupied");
   const occupancy = props.length ? Math.round((occupied.length / props.length) * 100) : 0;
-  const currency = props[0]?.currency || profile?.currency || "USD";
+  const currency = props[0]?.currency || profile?.currency || "NGN";
   const rentRoll = occupied.filter((p) => p.currency === currency).reduce((sum, p) => sum + (p.price || 0), 0);
   const payoutsReady = !!profile?.stripeAccountId && !!profile?.stripeDetailsSubmitted;
   const name = (id: string) => people?.get(id)?.name ?? "A student";
@@ -235,7 +236,7 @@ export default function LandlordHomePage() {
                       <Building2 aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">{p.title}</span>
-                        <span className="block text-xs text-muted-foreground">{formatPrice(p.price, p.currency)}/mo</span>
+                        <span className="block text-xs text-muted-foreground">{formatPrice(p.price, p.currency)}{perPeriod(p)}</span>
                       </span>
                       <StatusBadge status={p.status} />
                     </Link>

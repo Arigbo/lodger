@@ -1,5 +1,6 @@
 "use client";
 
+import { perPeriod } from "@/lib/rent";
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -326,7 +327,7 @@ export default function LandlordPropertiesPage() {
                         <span className="flex items-center gap-1"><Bath aria-hidden className="h-4 w-4" /> {property.bathrooms}</span>
                         <span className="ml-auto font-semibold text-foreground">
                           {formatPrice(property.price, property.currency)}
-                          <span className="font-normal text-muted-foreground">/mo</span>
+                          <span className="font-normal text-muted-foreground">{perPeriod(property)}</span>
                         </span>
                       </div>
 

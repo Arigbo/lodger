@@ -1,39 +1,41 @@
-import { FormValues } from '@/app/landlord/properties/new/schemas';
+import { signatureLine } from '@/lib/lease';
 
-export function generateLeaseTextForTemplate(propertyData: Partial<FormValues>): string {
-    const amenitiesList = propertyData.amenities && propertyData.amenities.length > 0
-        ? propertyData.amenities.join(', ')
-        : 'None';
+/**
+ * The starting lease template for a listing. Everything in {{DOUBLE_BRACES}}
+ * is filled in from the listing, the landlord and the student when the lease
+ * is sent, so later changes to the rent or rules are picked up. Landlords can
+ * edit the wording freely.
+ */
+export function generateLeaseTextForTemplate(_propertyData?: unknown): string {
+    return `TENANCY AGREEMENT
 
-    const rulesList = propertyData.rules || 'None';
-    const rentAmount = propertyData.price ? `${propertyData.currency} ${propertyData.price}` : '{{MONTHLY_RENT}}';
-    return `LEASE AGREEMENT
+This agreement is made on {{DATE_TODAY}} between:
 
-This Lease Agreement (the "Agreement") is made and entered into on {{DATE_TODAY}}, by and between:
+Landlord: {{LANDLORD_NAME}}
+Tenant: {{TENANT_NAME}}
 
-Landlord: Nill
-Tenant: Nill
+1. THE PROPERTY. The Landlord lets to the Tenant the property at:
+   {{PROPERTY_ADDRESS}}, {{PROPERTY_CITY}}, {{PROPERTY_STATE}}.
 
-1. PROPERTY. Landlord agrees to lease to Tenant the property located at:
-   ${propertyData.address || '{{PROPERTY_ADDRESS}}'}, ${propertyData.city || '{{PROPERTY_CITY}}'}, ${propertyData.state || '{{PROPERTY_STATE}}'}, ${propertyData.country || '{{PROPERTY_COUNTRY}}'}, ${propertyData.zip || '{{PROPERTY_ZIP}}'}
+2. TERM. The tenancy runs for {{LEASE_LENGTH}}, from {{LEASE_START_DATE}} to {{LEASE_END_DATE}}.
 
-2. TERM. The lease term will begin on {{LEASE_START_DATE}} and will terminate on {{LEASE_END_DATE}}.
+3. RENT. The rent is {{RENT}}, {{RENT_DUE}}.
 
-3. RENT. Tenant agrees to pay Landlord the sum of ${rentAmount} per month, due on the 1st day of each month.
+4. CAUTION FEE. {{CAUTION_FEE}}
 
-4. SECURITY DEPOSIT. Upon execution of this Agreement, Tenant shall deposit with Landlord the sum of {{SECURITY_DEPOSIT}} as security for the faithful performance by Tenant of the terms hereof.
+5. UTILITIES. The Tenant pays for electricity (including prepaid meter units), water and other services, unless they are listed below as included.
 
-5. UTILITIES. Tenant is responsible for the payment of all utilities and services for the Property.
+6. AMENITIES. The following are provided with the property: {{AMENITIES}}.
 
-6. AMENITIES. The following amenities are included: ${amenitiesList}.
+7. HOUSE RULES. The Tenant agrees to follow these rules:
+{{RULES}}
 
-7. RULES. Tenant agrees to abide by the following rules: ${rulesList}.
+8. REPAIRS. The Landlord keeps the structure, roof, plumbing and wiring in good repair. The Tenant keeps the room clean and pays for damage they or their visitors cause.
 
-8. SIGNATURES. By signing below, the parties agree to the terms and conditions of this Lease Agreement.
+9. ENDING THE TENANCY. Either side may end the tenancy by giving at least one month's notice in writing.
 
-Landlord: Nill
-Date: Nill
+10. SIGNATURES. By signing, both sides agree to these terms.
 
-Tenant: Nill
-Date: Nill`;
+${signatureLine('Landlord')}
+${signatureLine('Tenant')}`;
 }

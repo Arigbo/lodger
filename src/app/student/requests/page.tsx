@@ -1,5 +1,6 @@
 "use client";
 
+import { perPeriod } from "@/lib/rent";
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -197,7 +198,7 @@ export default function StudentRequestsPage() {
                           {property?.title ?? 'Property'}
                         </Link>
                         <p className="text-sm text-muted-foreground">
-                          {property && `${formatPrice(property.price, property.currency)}/mo · `}
+                          {property && `${formatPrice(property.price, property.currency)}${perPeriod(property)} · `}
                           Sent {formatDistanceToNow(new Date(request.applicationDate), { addSuffix: true })}
                         </p>
                       </div>

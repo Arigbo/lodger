@@ -24,19 +24,15 @@ export const RulesSection: React.FC<RulesSectionProps> = ({ form }) => {
         name="rules"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>
-              Property Rules
-            </FormLabel>
+            <FormLabel>House rules</FormLabel>
             <FormControl>
               <Textarea
-                placeholder="NO SMOKING, NO PETS, QUIET HOURS 10PM-6AM..."
+                placeholder={"No smoking indoors\nQuiet hours 10pm to 6am\nVisitors leave by 9pm"}
                 {...field}
                 className="min-h-[120px]"
               />
             </FormControl>
-            <FormDescription className="text-xs font-medium tracking-tight text-muted-foreground/40 mt-3 pl-2">
-              Separate each rule with a comma.
-            </FormDescription>
+            <FormDescription>Put each rule on its own line.</FormDescription>
             <FormMessage />
           </FormItem>
         )}

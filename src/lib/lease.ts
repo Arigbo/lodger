@@ -1,7 +1,34 @@
 
 import type { UserWithContact, Property } from '@/types';
 import { formatPrice } from '@/lib/utils';
-import { format, addYears } from 'date-fns';
+import { format, addMonths } from 'date-fns';
+import { leaseLengthText, rentPeriodOf, rentText } from '@/lib/rent';
+
+/** Signature lines in lease templates; filled in when each side signs. */
+export const UNSIGNED = 'not signed yet';
+export const signatureLine = (role: 'Landlord' | 'Tenant') => `${role} signature: ${UNSIGNED}`;
+
+/**
+ * Older templates wrote "Nill" where names and signatures go. Turn those into
+ * the current placeholders so nobody sees "Landlord: Nill".
+ */
+export function upgradeLegacyTemplate(template: string): string {
+    return template
+        .replace(/Landlord:\s*Nill\s*\n\s*Tenant:\s*Nill/, 'Landlord: {{LANDLORD_NAME}}\nTenant: {{TENANT_NAME}}')
+        .replace(/Landlord:\s*Nill\s*\n\s*Date:\s*Nill/, signatureLine('Landlord'))
+        .replace(/Tenant:\s*Nill\s*\n\s*Date:\s*Nill/, signatureLine('Tenant'));
+}
+
+/** Records one side's electronic signature in a generated lease. */
+export function signLease(text: string, role: 'Landlord' | 'Tenant', name: string, when = new Date()): string {
+    const stamp = `signed electronically by ${name} on ${format(when, 'MMMM do, yyyy')}`;
+    const line = signatureLine(role);
+    if (text.includes(line)) return text.replace(line, `${role} signature: ${stamp}`);
+    // Leases generated from an older template.
+    const legacy = new RegExp(`${role}:\\s*Nill(\\s*\\n\\s*Date:\\s*)Nill`);
+    if (legacy.test(text)) return text.replace(legacy, `${role}: ${name}$1${format(when, 'MMMM do, yyyy')}`);
+    return `${text}\n\n${role} signature: ${stamp}`;
+}
 
 export interface LeaseData {
     landlord: UserWithContact;
@@ -15,7 +42,8 @@ export function generateLeaseText(template: string, data: LeaseData): string {
     const { landlord, tenant, property, startDate, endDate } = data;
 
     const leaseStartDate = startDate ? new Date(startDate) : new Date();
-    const leaseEndDate = endDate ? new Date(endDate) : addYears(leaseStartDate, 1);
+    const leaseEndDate = endDate ? new Date(endDate) : addMonths(leaseStartDate, property.leaseMonths || 12);
+    const caution = property.cautionFee && property.cautionFee > 0 ? formatPrice(property.cautionFee, property.currency) : null;
 
     const replacements: Record<string, string> = {
         '{{LANDLORD_NAME}}': landlord.legalName || landlord.name || '[Landlord Name]',
@@ -28,13 +56,22 @@ export function generateLeaseText(template: string, data: LeaseData): string {
         '{{LEASE_START_DATE}}': format(leaseStartDate, 'MMMM do, yyyy'),
         '{{LEASE_END_DATE}}': format(leaseEndDate, 'MMMM do, yyyy'),
         '{{MONTHLY_RENT}}': formatPrice(property.price, property.currency),
-        '{{SECURITY_DEPOSIT}}': formatPrice(property.price, property.currency),
-        '{{AMENITIES}}': (property.amenities || []).join(', '),
-        '{{RULES}}': (property.rules || []).join(', '),
+        '{{RENT}}': rentText(property),
+        '{{RENT_PERIOD}}': rentPeriodOf(property),
+        '{{RENT_DUE}}': rentPeriodOf(property) === 'year'
+            ? 'paid in full before the Tenant moves in, and before the start of each further year of the tenancy'
+            : 'due on the 1st day of each month',
+        '{{LEASE_LENGTH}}': leaseLengthText(property),
+        '{{SECURITY_DEPOSIT}}': caution ?? 'None',
+        '{{CAUTION_FEE}}': caution
+            ? `The Tenant pays a refundable caution fee of ${caution} before moving in. The Landlord refunds it within 30 days of the Tenant moving out, less the reasonable cost of repairing any damage beyond normal wear and tear.`
+            : 'No caution fee is charged.',
+        '{{AMENITIES}}': (property.amenities || []).join(', ') || 'None listed',
+        '{{RULES}}': (property.rules || []).map((r) => `- ${r}`).join('\n') || 'None',
         '{{DATE_TODAY}}': format(new Date(), 'MMMM do, yyyy'),
     };
 
-    let result = template;
+    let result = upgradeLegacyTemplate(template);
     Object.entries(replacements).forEach(([placeholder, value]) => {
         // Escape special regex characters if any were in placeholders, though {{}} are fine
         const regex = new RegExp(placeholder, 'g');

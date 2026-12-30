@@ -1,5 +1,6 @@
 "use client";
 
+import { perPeriod } from "@/lib/rent";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -50,7 +51,10 @@ function toFormValues(property: Property): EditFormValues {
     title: property.title || "",
     description: property.description || "",
     price: property.price || 0,
-    currency: property.currency || "USD",
+    currency: property.currency || "NGN",
+    rentPeriod: property.rentPeriod ?? "month",
+    cautionFee: property.cautionFee ?? "",
+    leaseMonths: property.leaseMonths ?? 12,
     type: property.type,
     address: property.location?.address || "",
     country: property.location?.country || "",
@@ -64,7 +68,7 @@ function toFormValues(property: Property): EditFormValues {
     bathrooms: property.bathrooms || 1,
     area: property.area || 0,
     amenities: property.amenities || [],
-    rules: property.rules?.join(", ") || "",
+    rules: property.rules?.join("\n") || "",
     leaseTemplate: property.leaseTemplate || "",
   } as EditFormValues;
 }
@@ -185,6 +189,9 @@ export default function EditPropertyPage() {
         description: values.description,
         price: values.price,
         currency: values.currency,
+        rentPeriod: values.rentPeriod,
+        cautionFee: Number(values.cautionFee) || null,
+        leaseMonths: values.leaseMonths || 12,
         type: values.type,
         location: {
           address: values.address,
@@ -214,9 +221,20 @@ export default function EditPropertyPage() {
     }
   }
 
-  const onInvalid = () => {
-    toast({ variant: "destructive", title: "Some details need fixing", description: "Check the highlighted fields." });
-    document.querySelector('[aria-invalid="true"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const onInvalid = (errors: Partial<Record<keyof EditFormValues, { message?: string }>>) => {
+    const fields = Object.keys(errors) as (keyof EditFormValues)[];
+    const messages = fields.map((f) => errors[f]?.message).filter(Boolean);
+    toast({
+      variant: "destructive",
+      title: fields.length === 1 ? "One detail needs fixing" : `${fields.length} details need fixing`,
+      description: messages.join(" "),
+    });
+    // Jump to the first problem, whichever section it's in.
+    const first = fields[0];
+    if (first) {
+      form.setFocus(first);
+      document.querySelector(`[name="${first}"], [aria-invalid="true"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   };
 
   if (isUserLoading || isLoading) return <PageSkeleton variant="form" />;
@@ -295,8 +313,8 @@ export default function EditPropertyPage() {
             {(property.images?.length ?? 0) < MIN_LISTING_PHOTOS && (
               <p className="mb-5 flex gap-2 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-sm text-amber-900">
                 <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-                This listing has {property.images?.length ?? 0} of the {MIN_LISTING_PHOTOS} photos students expect. Until you add more, students see an
-                example photo instead.
+                This listing has {property.images?.length ?? 0} of the {MIN_LISTING_PHOTOS} photos it needs. Students see only your photos
+                {(property.images?.length ?? 0) === 0 ? " (for now, a photo clearly labelled as an example)" : ""}, so add the kitchen, bathroom and bedroom.
               </p>
             )}
             <MediaSection
@@ -348,7 +366,7 @@ export default function EditPropertyPage() {
           <div className="fixed inset-x-0 bottom-16 z-30 border-t bg-background/95 backdrop-blur-xl md:bottom-0 md:left-[var(--sidebar-width,0px)]">
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
               <p className="text-sm text-muted-foreground">
-                {isDirty ? "You have unsaved changes" : `${formatPrice(form.watch("price") || 0, form.watch("currency"))} / month · all changes saved`}
+                {isDirty ? "You have unsaved changes" : `${formatPrice(form.watch("price") || 0, form.watch("currency"))} ${perPeriod({ rentPeriod: form.watch("rentPeriod") })} · all changes saved`}
               </p>
               <div className="flex gap-2">
                 {isDirty && (

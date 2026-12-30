@@ -21,7 +21,9 @@
  *   think <text>            note what you're thinking (shown beside your screens)
  *
  * Every action also saves a screenshot to the day's visual timeline
- * (state/timeline/day-N/<tester>.jsonl), so each tester's run can be replayed.
+ * (state/timeline/day-N/<tester>.jsonl), and each tester's browser is recorded
+ * on video (state/video/day-N/), so each run can be replayed. Videos are
+ * written when the driver stops (down.sh), then video.mjs edits them.
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -55,8 +57,13 @@ async function serve() {
   const { chromium } = createRequire(import.meta.url)('playwright');
   const browser = await chromium.launch();
   const tabs = new Map(); // tester id -> { context, page, events }
+  // Closing each context first is what writes its video to disk.
   for (const signal of ['SIGTERM', 'SIGINT']) {
-    process.on(signal, async () => { await browser.close().catch(() => {}); process.exit(0); });
+    process.on(signal, async () => {
+      await Promise.all([...tabs.values()].map((t) => t.context.close().catch(() => {})));
+      await browser.close().catch(() => {});
+      process.exit(0);
+    });
   }
 
   async function tab(id) {
@@ -64,13 +71,22 @@ async function serve() {
     const persona = personas.find((p) => p.id === id);
     if (!persona) throw new Error(`Unknown tester "${id}". Known: ${personas.map((p) => p.id).join(', ')}`);
     const sessionFile = path.join(STATE, 'sessions', `${id}.json`);
+    const device = DEVICES[persona.device];
+    const videoDir = path.join(STATE, 'video', `day-${dayNumber()}`, 'raw', id);
+    fs.mkdirSync(videoDir, { recursive: true });
+    const startedAt = new Date().toISOString();
     const context = await browser.newContext({
-      ...DEVICES[persona.device],
+      ...device,
+      recordVideo: { dir: videoDir, size: device.viewport.width > 1000 ? { width: 1280, height: 720 } : device.viewport },
       locale: 'en-NG',
       timezoneId: 'Africa/Lagos',
       storageState: fs.existsSync(sessionFile) ? sessionFile : undefined,
     });
     const page = await context.newPage();
+    // Remember when this recording started, to line the video up with the timeline.
+    page.video()?.path().then((file) => {
+      fs.writeFileSync(`${file}.json`, JSON.stringify({ tester: id, startedAt }));
+    }).catch(() => {});
     const events = [];
     page.on('pageerror', (e) => events.push(`page crashed: ${e.message.slice(0, 200)}`));
     page.on('console', (m) => {
@@ -188,7 +204,7 @@ async function serve() {
   }
 
   /** Saves a screenshot and a line in the tester's timeline for today. */
-  async function record(id, t, cmd, args) {
+  async function record(id, t, cmd, args, label = null) {
     const dir = path.join(STATE, 'timeline', `day-${dayNumber()}`, id);
     fs.mkdirSync(dir, { recursive: true });
     t.seq += 1;
@@ -196,7 +212,7 @@ async function serve() {
     await t.page.screenshot({ path: file, type: 'jpeg', quality: 60, scale: 'css' }).catch(() => {});
     const entry = {
       time: new Date().toISOString(), cmd, args, url: new URL(t.page.url()).pathname,
-      shot: path.relative(path.join(STATE, 'timeline'), file), thought: t.lastThought,
+      shot: path.relative(path.join(STATE, 'timeline'), file), thought: t.lastThought, label,
     };
     t.lastThought = null;
     fs.appendFileSync(path.join(STATE, 'timeline', `day-${dayNumber()}`, `${id}.jsonl`), `${JSON.stringify(entry)}\n`);
@@ -213,6 +229,14 @@ async function serve() {
       const loc = page.locator(`[data-ai-id="${Number(n)}"]`);
       return loc;
     };
+    // What the tester tapped or typed into, in words, for the video captions.
+    const label = ['click', 'type', 'select', 'upload'].includes(cmd)
+      ? await el(args[0]).evaluate((n) => {
+        const own = n.getAttribute('aria-label') || n.innerText || n.getAttribute('placeholder') || n.getAttribute('name') || '';
+        const byFor = n.id ? document.querySelector(`label[for="${CSS.escape(n.id)}"]`)?.innerText : '';
+        return (byFor || own).replace(/\s+/g, ' ').trim().slice(0, 60);
+      }, undefined, { timeout: 2000 }).catch(() => null)
+      : null;
     switch (cmd) {
       case 'open': await page.goto(new URL(args[0] || '/', BASE).toString(), { timeout: 30000 }); break;
       case 'look': break;
@@ -257,7 +281,7 @@ async function serve() {
     }
     await settle(page);
     const description = await describe(t);
-    await record(id, t, cmd, args);
+    await record(id, t, cmd, args, label);
     return description;
   }
 

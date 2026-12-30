@@ -55,7 +55,7 @@ export const exchangeRates: { [key: string]: number } = {
 };
 
 export function getCurrencyByCountry(countryName: string): string {
-    return countryToCurrency[countryName] || "USD";
+    return countryToCurrency[countryName] || "NGN"; // Lodger serves Nigeria first
 }
 
 export function convertCurrency(amount: number, from: string, to: string): number {

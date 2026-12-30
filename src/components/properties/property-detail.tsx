@@ -1,5 +1,6 @@
 "use client";
 
+import { leaseLengthText, moveInCost, perPeriod, rentPeriodOf, rentText } from "@/lib/rent";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -298,7 +299,7 @@ function PropertyView({
       <span className="text-2xl font-bold tracking-tight">
         {formatPrice(property.price, property.currency)}
       </span>
-      <span className="text-sm text-muted-foreground"> / month</span>
+      <span className="text-sm text-muted-foreground"> {perPeriod(property)}</span>
     </>
   );
 
@@ -430,6 +431,28 @@ function PropertyView({
               </li>
             ))}
           </ul>
+
+          <Section title="Costs and lease">
+            <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+              {[
+                { label: rentPeriodOf(property) === "year" ? "Rent, paid yearly" : "Rent, paid monthly", value: rentText(property) },
+                {
+                  label: "Caution fee",
+                  value: property.cautionFee ? `${formatPrice(property.cautionFee, property.currency)}, refundable` : "None",
+                },
+                { label: "To move in", value: `${formatPrice(moveInCost(property), property.currency)} (first rent${property.cautionFee ? " + caution fee" : ""})` },
+                { label: "Lease length", value: leaseLengthText(property) },
+              ].map((row) => (
+                <div key={row.label} className="rounded-xl border p-3">
+                  <dt className="text-muted-foreground">{row.label}</dt>
+                  <dd className="mt-0.5 font-semibold">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Ask the landlord about any other charges (agency, legal or service fees) before you request.
+            </p>
+          </Section>
 
           {property.description && (
             <Section title="About this home">
@@ -634,7 +657,7 @@ function PropertyView({
               <p>{price}</p>
               {converted && (
                 <p className="text-xs text-muted-foreground">
-                  About {converted} / month
+                  About {converted} {perPeriod(property)}
                 </p>
               )}
             </div>

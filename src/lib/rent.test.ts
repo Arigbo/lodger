@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { leaseLengthText, moveInCost, perPeriod, rentText } from './rent';
+
+describe('rent terms', () => {
+  it('treats listings without a period as monthly', () => {
+    expect(perPeriod({})).toBe('/month');
+    expect(rentText({ price: 45000, currency: 'NGN' })).toBe('₦45,000 a month');
+  });
+  it('shows yearly rent', () => {
+    expect(rentText({ price: 540000, currency: 'NGN', rentPeriod: 'year' })).toBe('₦540,000 a year');
+  });
+  it('adds the caution fee to the move-in cost', () => {
+    expect(moveInCost({ price: 540000, currency: 'NGN', cautionFee: 50000 })).toBe(590000);
+    expect(moveInCost({ price: 540000, currency: 'NGN' })).toBe(540000);
+  });
+  it('describes the lease length', () => {
+    expect(leaseLengthText({})).toBe('1 year');
+    expect(leaseLengthText({ leaseMonths: 6 })).toBe('6 months');
+    expect(leaseLengthText({ leaseMonths: 24 })).toBe('2 years');
+  });
+});

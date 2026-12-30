@@ -51,7 +51,7 @@ function listingChecklist(property: Property) {
       label: `At least ${Math.max(5, MIN_LISTING_PHOTOS)} photos`,
       done: (property.images?.length ?? 0) >= Math.max(5, MIN_LISTING_PHOTOS),
       hint: (property.images?.length ?? 0) < MIN_LISTING_PHOTOS
-        ? `Required: students see an example photo until you add ${MIN_LISTING_PHOTOS}.`
+        ? `Required: add at least ${MIN_LISTING_PHOTOS} (kitchen, bathroom, bedroom).`
         : "Listings with more photos get more requests.",
     },
     { label: "Lease template", done: !!property.leaseTemplate?.trim(), hint: "Needed before you can accept a request." },

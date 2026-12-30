@@ -16,6 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AlertCircle, Info } from "lucide-react";
+import { RentTermsFields } from "@/components/properties/rent-terms-fields";
+import { currencySymbols } from "@/lib/currencies";
 import { UseFormReturn } from "react-hook-form";
 import { EditFormValues } from "@/app/landlord/properties/[id]/edit/edit-schemas";
 
@@ -84,9 +86,7 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
             name="price"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  Price per Month
-                </FormLabel>
+                <FormLabel>Rent</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -121,12 +121,12 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Protocol" />
+                        <SelectValue placeholder="Currency" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent className="rounded-lg">
-                      <SelectItem value="USD">USD ($)</SelectItem>
                       <SelectItem value="NGN">NGN (₦)</SelectItem>
+                      <SelectItem value="USD">USD ($)</SelectItem>
                       <SelectItem value="GHS">GHS (₵)</SelectItem>
                       <SelectItem value="KES">KES (KSh)</SelectItem>
                       <SelectItem value="GBP">GBP (£)</SelectItem>
@@ -146,13 +146,13 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
                     Property Type
                   </FormLabel>
                   <Select
-                    onValueChange={field.onChange}
+                    onValueChange={(v) => v && field.onChange(v)} /* Radix sends "" when the form resets */
                     defaultValue={field.value}
                     value={field.value}
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Class" />
+                        <SelectValue placeholder="Choose a type" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent className="rounded-lg">
@@ -189,6 +189,7 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
           </div>
         </div>
       </div>
+      <RentTermsFields control={form.control} currencySymbol={currencySymbols[form.watch("currency")] ?? form.watch("currency")} />
     </div>
   );
 };

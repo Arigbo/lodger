@@ -94,6 +94,7 @@ export function toListingSummary(p: Property): Property {
     location: p.location, bedrooms: p.bedrooms, bathrooms: p.bathrooms, area: p.area,
     amenities: p.amenities ?? [], images: cover ? [cover] : [], landlordId: p.landlordId,
     description: '', rules: [],
+    rentPeriod: p.rentPeriod, cautionFee: p.cautionFee ?? null, leaseMonths: p.leaseMonths ?? null,
   };
 }
 

@@ -89,7 +89,7 @@ export const LocationStep = ({ form, showPinError }: LocationStepProps) => {
                 <FormLabel>
                   Nation
                 </FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select onValueChange={(v) => v && field.onChange(v)} /* Radix sends "" when the form resets */ value={field.value}>
                   <FormControl>
                     <SelectTrigger >
                       <SelectValue placeholder="Select Country" />

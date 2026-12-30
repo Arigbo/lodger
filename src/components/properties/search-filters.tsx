@@ -1,7 +1,6 @@
 "use client";
 
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
 import {
   Select,
   SelectContent,
@@ -22,6 +21,13 @@ import { SchoolCombobox } from "@/components/shared/school-combobox";
 import { cn, formatPrice } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+/** Quick "up to" budgets, per currency. */
+const BUDGETS: Record<string, number[]> = {
+  NGN: [50000, 100000, 200000, 400000],
+  GHS: [1000, 2000, 4000],
+  USD: [200, 500, 1000],
+};
 
 export type FilterState = {
   country?: string;
@@ -52,28 +58,20 @@ export default function SearchFilters({
   onLocationSuccess,
   schoolsInArea,
   availableStates,
-  userCurrency = "USD",
+  userCurrency = "NGN",
   className,
 }: SearchFiltersProps) {
   const { toast } = useToast();
   const [filters, setFilters] = useState<FilterState>(initialFilters || {});
-  const [price, setPrice] = useState(initialFilters?.price || 3000);
 
   // Re-sync local state when the parent passes new filters (adjusted during
   // render rather than in an effect).
-  const [syncedFrom, setSyncedFrom] = useState({ initialFilters, userCurrency });
-  if (initialFilters && (syncedFrom.initialFilters !== initialFilters || syncedFrom.userCurrency !== userCurrency)) {
-    setSyncedFrom({ initialFilters, userCurrency });
+  const [syncedFrom, setSyncedFrom] = useState(initialFilters);
+  if (initialFilters && syncedFrom !== initialFilters) {
+    setSyncedFrom(initialFilters);
     setFilters(initialFilters);
-    setPrice(
-        initialFilters.price ||
-          (userCurrency === "NGN"
-            ? 1000000
-            : userCurrency === "GHS"
-              ? 10000
-              : 3000),
-      );
   }
+  const budgets = BUDGETS[userCurrency] ?? BUDGETS.NGN;
 
   const handleInputChange = <K extends keyof FilterState>(field: K, value: FilterState[K]) => {
     const newFilters = { ...filters, [field]: value };
@@ -82,8 +80,8 @@ export default function SearchFilters({
       newFilters.useCurrentLocation = false;
     }
     setFilters(newFilters);
-    // Auto-apply filters immediately
-    onFilterChange({ ...newFilters, price });
+    // Auto-apply filters immediately. No price limit unless the student sets one.
+    onFilterChange(newFilters);
   };
 
   const handleAmenityChange = (amenity: string, checked: boolean) => {
@@ -158,10 +156,10 @@ export default function SearchFilters({
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="city">City</Label>
+            <Label htmlFor="city">City or area</Label>
             <Input
               id="city"
-              placeholder="Enter city"
+              placeholder="e.g. Akoka, Choba"
               value={filters.city || ""}
               onChange={(e) => handleInputChange("city", e.target.value)}
               disabled={filters.useCurrentLocation}
@@ -210,36 +208,48 @@ export default function SearchFilters({
           )}
         </div>
         <div className="grid gap-2">
-          <Label>Max Price: {formatPrice(price, userCurrency)}</Label>
-          <Slider
-            value={[price]}
-            onValueChange={(value) => {
-              setPrice(value[0]);
-              onFilterChange({ ...filters, price: value[0] });
-            }}
-            max={
-              userCurrency === "NGN"
-                ? 5000000
-                : userCurrency === "GHS"
-                  ? 50000
-                  : 10000
-            }
-            min={
-              userCurrency === "NGN"
-                ? 50000
-                : userCurrency === "GHS"
-                  ? 500
-                  : 100
-            }
-            step={
-              userCurrency === "NGN" ? 10000 : userCurrency === "GHS" ? 100 : 50
-            }
-          />
+          <Label htmlFor="max-rent">Most you can pay</Label>
+          <div className="relative">
+            <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+              {formatPrice(0, userCurrency).replace(/[\d.,\s]/g, "")}
+            </span>
+            <Input
+              id="max-rent"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={5000}
+              placeholder="Any price"
+              value={filters.price ?? ""}
+              onChange={(e) => handleInputChange("price", e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)))}
+              className="pl-8"
+              aria-describedby="max-rent-hint"
+            />
+          </div>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick budgets">
+            {budgets.map((amount) => (
+              <button
+                key={amount}
+                type="button"
+                aria-pressed={filters.price === amount}
+                onClick={() => handleInputChange("price", filters.price === amount ? undefined : amount)}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-xs transition-colors",
+                  filters.price === amount ? "border-foreground bg-foreground text-background" : "hover:bg-accent",
+                )}
+              >
+                Up to {formatPrice(amount, userCurrency)}
+              </button>
+            ))}
+          </div>
+          <p id="max-rent-hint" className="text-xs text-muted-foreground">
+            The listed rent, before any fees. Leave empty for any price.
+          </p>
         </div>
         <div className="grid gap-2">
           <Label htmlFor="property-type">Property Type</Label>
           <Select
-            value={filters.propertyType}
+            value={filters.propertyType ?? "any"}
             onValueChange={(value) => handleInputChange("propertyType", value)}
           >
             <SelectTrigger id="property-type">
@@ -282,7 +292,7 @@ export default function SearchFilters({
           <div className="grid gap-2">
             <Label htmlFor="bedrooms">Beds</Label>
             <Select
-              value={filters.bedrooms}
+              value={filters.bedrooms ?? "any"}
               onValueChange={(value) => handleInputChange("bedrooms", value)}
             >
               <SelectTrigger id="bedrooms">
@@ -300,7 +310,7 @@ export default function SearchFilters({
           <div className="grid gap-2">
             <Label htmlFor="bathrooms">Baths</Label>
             <Select
-              value={filters.bathrooms}
+              value={filters.bathrooms ?? "any"}
               onValueChange={(value) => handleInputChange("bathrooms", value)}
             >
               <SelectTrigger id="bathrooms">

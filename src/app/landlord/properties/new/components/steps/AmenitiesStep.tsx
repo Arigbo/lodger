@@ -124,14 +124,12 @@ export const AmenitiesStep = ({ form }: AmenitiesStepProps) => {
             </FormLabel>
             <FormControl>
               <Textarea
-                placeholder="e.g., No parties after 10PM, Pets allowed with deposit..."
+                placeholder={"No parties after 10pm\nVisitors leave by 9pm\nPay for your own prepaid meter units"}
                 className="min-h-[120px]"
                 {...field}
               />
             </FormControl>
-            <FormDescription className="text-xs font-bold text-muted-foreground/40 mt-3">
-              Clear rules reduce tenant conflicts by up to 60%.
-            </FormDescription>
+            <FormDescription>Put each rule on its own line.</FormDescription>
             <FormMessage />
           </FormItem>
         )}

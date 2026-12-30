@@ -41,6 +41,7 @@ import { StepNavigation } from '@/app/landlord/properties/new/components/step-na
 import { BasicInfoStep } from '@/app/landlord/properties/new/components/steps/BasicInfoStep';
 import { LocationStep } from '@/app/landlord/properties/new/components/steps/LocationStep';
 import { AmenitiesStep } from '@/app/landlord/properties/new/components/steps/AmenitiesStep';
+import { parseRules } from '@/app/landlord/properties/[id]/edit/edit-utils';
 import { LeaseTemplateStep } from '@/app/landlord/properties/new/components/steps/LeaseTemplateStep';
 import { MediaUploadStep } from '@/app/landlord/properties/new/components/steps/MediaUploadStep';
 import { AIStep } from '@/app/landlord/properties/new/components/steps/AIStep';
@@ -101,7 +102,10 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
             amenities: [],
             rules: '',
             leaseTemplate: '',
-            currency: 'USD',
+            currency: 'NGN',
+            rentPeriod: 'year',
+            cautionFee: '',
+            leaseMonths: 12,
             // Empty strings (not undefined) keep the coordinate inputs controlled.
             lat: '',
             lng: '',
@@ -350,8 +354,11 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
                 bedrooms: values.bedrooms,
                 bathrooms: values.bathrooms,
                 amenities: values.amenities,
-                rules: values.rules ? values.rules.split(',').map(r => r.trim()).filter(Boolean) : [],
+                rules: parseRules(values.rules || ''),
                 leaseTemplate: values.leaseTemplate,
+                rentPeriod: values.rentPeriod,
+                cautionFee: Number(values.cautionFee) || null,
+                leaseMonths: values.leaseMonths || 12,
                 location: {
                     address: values.address,
                     city: values.city,

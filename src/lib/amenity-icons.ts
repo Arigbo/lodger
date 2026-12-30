@@ -14,11 +14,24 @@ import {
   Trees, 
   Flame, 
   Waves,
+  Droplets,
+  BatteryCharging,
+  Gauge,
+  Bath,
+  CookingPot,
+  Fence,
   type LucideIcon,
 } from 'lucide-react';
 
 export const AMENITY_ICONS: Record<string, LucideIcon> = {
   // Property.ts values
+  "Borehole water": Droplets,
+  "Generator or inverter": BatteryCharging,
+  "Prepaid meter": Gauge,
+  "Own toilet and bathroom": Bath,
+  "Own kitchen": CookingPot,
+  "Fenced and gated": Fence,
+  "Security guard": ShieldCheck,
   "Furnished": Sofa,
   "Wi-Fi": Wifi,
   "In-unit Laundry": WashingMachine, // WashingMachine might not exist in old lucide versions, fallback to Sparkles if error

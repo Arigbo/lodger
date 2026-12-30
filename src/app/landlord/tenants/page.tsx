@@ -1,5 +1,6 @@
 "use client";
 
+import { perPeriod } from "@/lib/rent";
 import * as React from 'react';
 import Link from 'next/link';
 import { Building2, GraduationCap, Mail, MessageSquare, Phone, Search, Users } from 'lucide-react';
@@ -114,7 +115,7 @@ export default function TenantsPage() {
                         {property.title}
                       </Link>
                     </dd>
-                    <dd className="shrink-0 text-muted-foreground">{formatPrice(property.price, property.currency)}/mo</dd>
+                    <dd className="shrink-0 text-muted-foreground">{formatPrice(property.price, property.currency)}{perPeriod(property)}</dd>
                   </div>
                   {contacts[tenant.id]?.email && (
                     <div className="flex items-center gap-2">

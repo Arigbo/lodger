@@ -1,5 +1,6 @@
 "use client";
 
+import { perPeriod } from "@/lib/rent";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -89,7 +90,7 @@ export default function PropertyCard({ property, as = "link", className, priorit
 
         {image && cover.isFallback && (
           <span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
-            Example photo
+            Example photo, not this home
           </span>
         )}
 
@@ -126,7 +127,7 @@ export default function PropertyCard({ property, as = "link", className, priorit
         <p className="mt-0.5 text-sm text-muted-foreground">{facts.join(" · ")}</p>
         <p className="mt-auto pt-2">
           <span className="font-semibold">{formatPrice(property.price, property.currency)}</span>
-          <span className="text-sm text-muted-foreground"> / month</span>
+          <span className="text-sm text-muted-foreground"> {perPeriod(property)}</span>
         </p>
       </div>
     </article>
