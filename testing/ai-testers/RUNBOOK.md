@@ -58,8 +58,9 @@ order.
 
 ## State
 
-`testing/ai-testers/state/` (git-ignored) holds the emulator export, browser
-sessions, journals, daily feedback, screenshots, videos and reports. Between days
+`testing/ai-testers/state/` (git-ignored) holds the emulator export, the
+testers' test-copy logins (`credentials.json`, made by `brief.mjs`; they only
+work on the emulators), browser sessions, journals, daily feedback, screenshots, videos and reports. Between days
 `save-state.sh` keeps all of it except the screenshots and videos (each day's
 timeline and video pages hold those) on the `claude/ai-testers-state` branch, and
 `restore-state.sh` brings it back. That branch is data, never merged.

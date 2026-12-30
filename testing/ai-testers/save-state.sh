@@ -26,13 +26,15 @@ fi
 cp "$STATE/day.txt" "$WT/"
 for d in emulator sessions personas reports; do [ -d "$STATE/$d" ] && cp -r "$STATE/$d" "$WT/"; done
 [ -f "$STATE/links.json" ] && cp "$STATE/links.json" "$WT/"
+[ -f "$STATE/credentials.json" ] && cp "$STATE/credentials.json" "$WT/"
 [ -d "$STATE/timeline" ] && (cd "$STATE" && find timeline -name '*.jsonl' -exec cp --parents {} "$WT/" \;)
 cat > "$WT/README.md" <<'MD'
 # AI tester state (not code)
 
 Saved test data for the 10-day AI tester group in `testing/ai-testers` on the
 main code branches: emulator export, tester browser logins (test copy only),
-diaries, daily feedback, reports and timeline logs. Restore with
+diaries, daily feedback, reports, timeline logs and the testers' test-copy
+logins (credentials.json; emulator accounts only). Restore with
 `testing/ai-testers/restore-state.sh`. Never merge this branch.
 MD
 cd "$WT"

@@ -1,4 +1,5 @@
 /** Prints a tester's filled-in brief for a day: node testing/ai-testers/brief.mjs <tester> [day] */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,10 +42,20 @@ const FOCUS = {
     'Final visit. Check on everything, then reflect honestly: would you use Lodger for real and recommend it? Why or why not?',
   ],
 };
+// Test-copy logins live with the test data (state/credentials.json, saved on the
+// claude/ai-testers-state branch), not in the code. A new tester gets a random one.
+const credsFile = path.join(STATE, 'credentials.json');
+const creds = fs.existsSync(credsFile) ? JSON.parse(fs.readFileSync(credsFile, 'utf8')) : {};
+if (!creds[id]) {
+  creds[id] = `${crypto.randomBytes(9).toString('base64url')}#7`;
+  fs.mkdirSync(STATE, { recursive: true });
+  fs.writeFileSync(credsFile, `${JSON.stringify(creds, null, 2)}\n`);
+}
+
 const journalFile = path.join(STATE, 'personas', id, 'journal.md');
 const journal = fs.existsSync(journalFile) ? fs.readFileSync(journalFile, 'utf8').trim() : 'This is your first day. You have never used Lodger before.';
 const values = {
-  ...persona, day, state: STATE, device: DEVICE[persona.device] + (persona.slowNetwork ? ', on slow mobile data' : ''),
+  ...persona, password: creds[id], day, state: STATE, device: DEVICE[persona.device] + (persona.slowNetwork ? ', on slow mobile data' : ''),
   role: persona.role === 'student' ? 'student' : 'landlord', focus: FOCUS[persona.role][day - 1], journal,
 };
 const brief = fs.readFileSync(path.join(HERE, 'tester-brief.md'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => String(values[k] ?? ''));
