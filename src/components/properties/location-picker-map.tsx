@@ -75,8 +75,15 @@ export default function LocationPickerMap({ lat, lng, onChange, near, areaHint, 
   const [searching, setSearching] = useState(false);
   const [searchFailed, setSearchFailed] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  // The address last picked: putting it in the box must not start a new search
+  // (that reopened the list over the map).
+  const chosenRef = useRef<string | null>(null);
+  const closeResults = () => {
+    abortRef.current?.abort();
+    setResults([]);
+  };
   useEffect(() => {
-    if (!hasMapbox() || query.trim().length < 3) return;
+    if (!hasMapbox() || query.trim().length < 3 || query === chosenRef.current) return;
     const timer = setTimeout(() => {
       abortRef.current?.abort();
       const controller = new AbortController();
@@ -125,7 +132,13 @@ export default function LocationPickerMap({ lat, lng, onChange, near, areaHint, 
   return (
     <div id="location-map" className="space-y-3">
       {hasMapbox() && (
-        <div className="relative z-10">
+        <div
+          className="relative z-10"
+          onBlur={(e) => {
+            // Close the list when focus leaves the search box and its results.
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) closeResults();
+          }}
+        >
           <label htmlFor="address-search" className="mb-1.5 block text-sm font-medium">
             Search the address
           </label>
@@ -138,8 +151,15 @@ export default function LocationPickerMap({ lat, lng, onChange, near, areaHint, 
               placeholder="e.g. 12 University Road, Akoka"
               value={query}
               onChange={(e) => {
+                chosenRef.current = null;
                 setQuery(e.target.value);
                 if (e.target.value.trim().length < 3) setResults([]);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && results.length) {
+                  e.preventDefault();
+                  closeResults();
+                }
               }}
               className="h-11 rounded-xl pl-9"
               aria-describedby="address-search-hint"
@@ -154,9 +174,11 @@ export default function LocationPickerMap({ lat, lng, onChange, near, areaHint, 
                     type="button"
                     className="flex w-full items-start gap-2 px-3 py-2.5 text-left text-sm hover:bg-muted focus:bg-muted focus:outline-none"
                     onClick={() => {
+                      const label = r.detail ? `${r.name}, ${r.detail}` : r.name;
+                      chosenRef.current = label;
                       pick(r.lat, r.lng, true);
-                      setQuery(r.detail ? `${r.name}, ${r.detail}` : r.name);
-                      setResults([]);
+                      setQuery(label);
+                      closeResults();
                     }}
                   >
                     <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />

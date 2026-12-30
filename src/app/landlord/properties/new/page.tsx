@@ -388,7 +388,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
             };
 
             await setDoc(propertyRef, propertyData);
-            refreshPublicListings();
+            refreshPublicListings(propertyRef.id);
             if (draftId) await deleteDoc(doc(firestore, 'propertyDrafts', draftId)).catch(() => undefined);
             form.reset(form.getValues()); // clean, so the leave-page warning doesn't fire
             

@@ -79,6 +79,7 @@ export function RequestToRent({ property, landlord, state, compact }: RequestToR
   const [withFriend, setWithFriend] = useState(false);
   const [friendName, setFriendName] = useState("");
   const [friendPhone, setFriendPhone] = useState("");
+  const [friendError, setFriendError] = useState<string | null>(null);
   const loginHref = `/auth/login?redirect=${encodeURIComponent(`/student/properties/${property.id}`)}`;
   const size = compact ? "default" : "lg";
   const full = compact ? "" : "w-full";
@@ -87,10 +88,12 @@ export function RequestToRent({ property, landlord, state, compact }: RequestToR
     if (!user || !landlord) return;
     const coName = friendName.trim().replace(/\s+/g, " ");
     if (withFriend && coName.split(" ").length < 2) {
-      toast({ variant: "destructive", title: "Add your friend's full name", description: "Their first name and surname, as they should appear on the lease." });
+      // Shown under the field: a toast can sit hidden behind the dialog.
+      setFriendError("Add your friend's surname too, as it should appear on the lease (for example, Adaeze Obi).");
       document.getElementById("friend-name")?.focus();
       return;
     }
+    setFriendError(null);
     setSending(true);
     const text = message.trim() || `Hi, I'm interested in renting ${property.title}.`;
     try {
@@ -264,15 +267,32 @@ export function RequestToRent({ property, landlord, state, compact }: RequestToR
               <span>
                 <span className="font-medium">I&apos;m renting with a friend</span>
                 <span className="block text-xs text-muted-foreground">
-                  You&apos;ll both be named on the lease. You sign in Lodger; your friend signs the printed copy.
+                  You&apos;ll both be named on the lease as joint tenants, so you&apos;re both responsible for the whole rent; how you split it is up to you. You sign in Lodger; your friend signs the printed copy, because they don&apos;t have a Lodger account.
                 </span>
               </span>
             </label>
             {withFriend && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="friend-name">Friend&apos;s full name</Label>
-                  <Input id="friend-name" value={friendName} onChange={(e) => setFriendName(e.target.value)} placeholder="First name and surname" autoComplete="off" maxLength={80} />
+                  <Label htmlFor="friend-name">Friend&apos;s first name and surname</Label>
+                  <Input
+                    id="friend-name"
+                    value={friendName}
+                    onChange={(e) => {
+                      setFriendName(e.target.value);
+                      if (friendError) setFriendError(null);
+                    }}
+                    placeholder="e.g. Adaeze Obi"
+                    autoComplete="off"
+                    maxLength={80}
+                    aria-invalid={!!friendError}
+                    aria-describedby={friendError ? "friend-name-error" : undefined}
+                  />
+                  {friendError && (
+                    <p id="friend-name-error" role="alert" className="text-xs font-medium text-destructive">
+                      {friendError}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="friend-phone">Their phone (optional)</Label>

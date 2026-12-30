@@ -127,33 +127,64 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
           setUserAuthState({ user, profile, role, isUserLoading: false, userError: null });
         };
 
-        const unsubscribePublic = onSnapshot(
-          doc(firestore, "users", user.uid),
-          (snap) => {
-            publicData = snap.exists() ? (snap.data() as UserProfile & PrivateUserDetails) : null;
-            publish();
-          },
-          (error) => {
-            console.error("Error loading user profile:", error);
-            failed = true;
-            setUserAuthState({ user, profile: null, role: null, isUserLoading: false, userError: error });
-          },
-        );
+        // Right after sign-up the first listen can reach Firestore before the new
+        // sign-in does and be refused; a listener that fails stays dead, which left
+        // new accounts on a loading screen until they reloaded. So retry a few times.
+        let unsubscribePublicListener: () => void = () => {};
+        let retryTimer: ReturnType<typeof setTimeout> | undefined;
+        const listenPublic = (attempt: number) => {
+          unsubscribePublicListener = onSnapshot(
+            doc(firestore, "users", user.uid),
+            (snap) => {
+              publicData = snap.exists() ? (snap.data() as UserProfile & PrivateUserDetails) : null;
+              publish();
+            },
+            (error) => {
+              if (error.code === "permission-denied" && attempt < 4) {
+                retryTimer = setTimeout(() => listenPublic(attempt + 1), 500 * 2 ** attempt);
+                return;
+              }
+              console.error("Error loading user profile:", error);
+              failed = true;
+              setUserAuthState({ user, profile: null, role: null, isUserLoading: false, userError: error });
+            },
+          );
+        };
+        listenPublic(0);
+        const unsubscribePublic = () => {
+          clearTimeout(retryTimer);
+          unsubscribePublicListener();
+        };
 
-        const unsubscribePrivate = onSnapshot(
-          doc(firestore, "users", user.uid, PRIVATE_COLLECTION, PRIVATE_DOC_ID),
-          (snap) => {
-            privateData = snap.exists() ? (snap.data() as PrivateUserDetails) : null;
-            publish();
-          },
-          (error) => {
-            // Don't lock the user out over their private details: carry on
-            // with the public profile alone.
-            console.error("Error loading private profile details:", error);
-            privateData = null;
-            publish();
-          },
-        );
+        let unsubscribePrivateListener: () => void = () => {};
+        let privateRetryTimer: ReturnType<typeof setTimeout> | undefined;
+        const listenPrivate = (attempt: number) => {
+          unsubscribePrivateListener = onSnapshot(
+            doc(firestore, "users", user.uid, PRIVATE_COLLECTION, PRIVATE_DOC_ID),
+            (snap) => {
+              privateData = snap.exists() ? (snap.data() as PrivateUserDetails) : null;
+              publish();
+            },
+            (error) => {
+              // Don't lock the user out over their private details: carry on
+              // with the public profile alone, and keep trying in the background.
+              if (privateData === undefined) {
+                privateData = null;
+                publish();
+              }
+              if (error.code === "permission-denied" && attempt < 4) {
+                privateRetryTimer = setTimeout(() => listenPrivate(attempt + 1), 500 * 2 ** attempt);
+                return;
+              }
+              console.error("Error loading private profile details:", error);
+            },
+          );
+        };
+        listenPrivate(0);
+        const unsubscribePrivate = () => {
+          clearTimeout(privateRetryTimer);
+          unsubscribePrivateListener();
+        };
 
         unsubscribeProfile = () => {
           unsubscribePublic();

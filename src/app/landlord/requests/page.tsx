@@ -23,6 +23,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useUserContacts } from '@/hooks/use-user-contacts';
 import LeaseGenerationDialog from '@/components/leases/lease-generation-dialog';
+import { refreshPublicListings } from '@/lib/api-client';
 import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { collection, doc, query, where, addDoc, updateDoc, getDoc } from 'firebase/firestore';
 import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -204,6 +205,7 @@ export default function RentalRequestsPage() {
         currentTenantId: tenantId,
         leaseStartDate: leaseData.startDate
       });
+      refreshPublicListings(propertyId); // it's let now: take it off the public pages
 
       const property = pendingOfflinePayments.find(p => p.lease.id === leaseId)?.property;
       await addDoc(collection(firestore, 'transactions'), {

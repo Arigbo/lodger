@@ -243,7 +243,7 @@ export default function SearchFilters({
             ))}
           </div>
           <p id="max-rent-hint" className="text-xs text-muted-foreground">
-            The listed rent, before any fees. Leave empty for any price.
+            The rent the landlord asks. Lodger charges students nothing on top. Leave empty for any price.
           </p>
         </div>
         <div className="grid gap-2">

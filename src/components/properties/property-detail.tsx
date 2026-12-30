@@ -464,7 +464,7 @@ function PropertyView({
               ))}
             </dl>
             <p className="mt-3 text-xs text-muted-foreground">
-              Ask the landlord about any other charges (agency, legal or service fees) before you request.
+              Lodger charges you nothing on top. Ask the landlord whether the rent covers service charge, electricity and water before you request.
             </p>
           </Section>
 

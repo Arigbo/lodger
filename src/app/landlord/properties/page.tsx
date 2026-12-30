@@ -12,6 +12,7 @@ import { toDate, toMillis } from '@/lib/dates';
 import { deleteMedia } from '@/lib/media/upload-media';
 import { draftProgress, type PropertyDraft } from '@/lib/property-drafts';
 import { collection, deleteDoc, doc, getDocs, query, where } from 'firebase/firestore';
+import { refreshPublicListings } from '@/lib/api-client';
 import { EmptyState, PageHeader, PageSkeleton, SectionCard, StatusBadge } from '@/components/dashboard';
 import {
   AlertDialog,
@@ -111,6 +112,7 @@ export default function LandlordPropertiesPage() {
 
       await Promise.all(notificationPromises);
       await deleteDoc(doc(firestore, 'properties', propertyToDelete));
+      refreshPublicListings(propertyToDelete);
 
       toast({
         title: "Property deleted",

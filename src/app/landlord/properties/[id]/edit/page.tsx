@@ -210,7 +210,7 @@ export default function EditPropertyPage() {
         rules: parseRules(values.rules || ""),
         leaseTemplate: values.leaseTemplate ?? "",
       });
-      refreshPublicListings();
+      refreshPublicListings(id);
       // Existing leases keep the terms they were sent with; changes apply to new ones.
       form.reset(values);
       toast({ title: "Listing updated", description: "Students now see your changes." });
