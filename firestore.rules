@@ -94,6 +94,16 @@ service cloud.firestore {
       allow update, delete: if signedIn() && resource.data.authorId == request.auth.uid;
     }
 
+    // View counts (src/lib/property-views.ts): anyone may add exactly one view
+    // at a time; only the listing's landlord can read them.
+    match /propertyStats/{propertyId} {
+      allow read: if signedIn()
+        && get(/databases/$(database)/documents/properties/$(propertyId)).data.landlordId == request.auth.uid;
+      allow create: if request.resource.data.keys().hasOnly(['views']) && request.resource.data.views == 1;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+        && request.resource.data.views == resource.data.views + 1;
+    }
+
     match /properties/{propertyId} {
       // Listings are public (public pages and real-time listeners).
       allow read: if true;
@@ -207,7 +217,10 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.senderId == request.auth.uid
         && request.auth.uid in request.resource.data.participantIds;
-      allow update, delete: if signedIn() && request.auth.uid in resource.data.participantIds;
+      // The recipient can only mark a message read; only the sender can unsend (delete) it.
+      allow update: if signedIn() && request.auth.uid == resource.data.recipientId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if signedIn() && request.auth.uid == resource.data.senderId;
     }
 
     match /transactions/{transactionId} {

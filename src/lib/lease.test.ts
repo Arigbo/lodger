@@ -89,3 +89,19 @@ describe('lease names and signatures', () => {
         );
     });
 });
+
+describe("joint tenants", () => {
+  it("names both tenants and adds a line for the co-tenant to sign", async () => {
+    const { generateLeaseText, signatureLine } = await import("./lease");
+    const template = `Landlord: {{LANDLORD_NAME}}\nTenant: {{TENANT_NAME}}\n\n${signatureLine("Landlord")}\n${signatureLine("Tenant")}`;
+    const text = generateLeaseText(template, {
+      landlord: { id: "l", name: "Grace Okafor" } as never,
+      tenant: { id: "t", name: "Ngozi Eze" } as never,
+      coTenant: { name: "Adaeze Obi" },
+      property: { price: 300000, currency: "NGN", location: {}, rentPeriod: "year" } as never,
+    });
+    expect(text).toContain('Tenant: Ngozi Eze and Adaeze Obi (joint tenants, together "the Tenant")');
+    expect(text).toContain("Co-tenant signature (Adaeze Obi): to be signed on the printed copy");
+    expect(text.indexOf("Co-tenant signature")).toBeGreaterThan(text.indexOf(signatureLine("Tenant")));
+  });
+});

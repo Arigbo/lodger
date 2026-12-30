@@ -1,7 +1,7 @@
 "use client";
 
 import { leaseLengthText, moveInCost, perPeriod, rentPeriodOf, rentText } from "@/lib/rent";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -40,6 +40,7 @@ import {
 import { ReviewDialog } from "@/components/properties/review-dialog";
 import { SharePropertyModal } from "@/components/properties/share-property-modal";
 import { ReportUserDialog } from "@/components/shared/report-user-dialog";
+import { recordPropertyView } from "@/lib/property-views";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -233,11 +234,19 @@ function PropertyView({
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
-  const { user, profile } = useUser();
+  const { user, profile, isUserLoading } = useUser();
   const [shareOpen, setShareOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [showAllAmenities, setShowAllAmenities] = useState(false);
   const rentState = useRentState(property);
+
+  // Count the visit for the landlord's view counter (not their own visits).
+  useEffect(() => {
+    if (isUserLoading || user?.uid === property.landlordId) return;
+    recordPropertyView(firestore, property.id).catch(() => {
+      // A missed view isn't worth bothering the visitor about.
+    });
+  }, [firestore, property.id, property.landlordId, user?.uid, isUserLoading]);
   const isStudent = profile?.role === "student";
   const saved = !!profile?.bookmarkedPropertyIds?.includes(property.id);
   const rating = reviews.length

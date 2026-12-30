@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { UserProfile, Property, RentalApplication, LeaseAgreement } from '@/types/';
-import { Check, GraduationCap, Inbox, MessageSquare, Wallet, X } from 'lucide-react';
+import { Check, GraduationCap, Inbox, MessageSquare, Users, Wallet, X } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -390,6 +390,13 @@ export default function RentalRequestsPage() {
                           <GraduationCap aria-hidden className="h-3.5 w-3.5" /> {applicant.school}
                         </p>
                       )}
+                      {request.coTenant?.name && (
+                        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Users aria-hidden className="h-3.5 w-3.5" /> Renting together with{' '}
+                          <span className="font-medium text-foreground">{request.coTenant.name}</span>
+                          {request.coTenant.phone && <> · {request.coTenant.phone}</>}. Both are named on the lease.
+                        </p>
+                      )}
                       {request.messageToLandlord && (
                         <blockquote className="rounded-xl bg-muted/60 px-4 py-3 text-sm italic text-foreground/80">
                           &ldquo;{request.messageToLandlord}&rdquo;
@@ -455,6 +462,7 @@ export default function RentalRequestsPage() {
           tenant={{ ...selectedRequest.applicant, ...contacts[selectedRequest.applicant.id] }}
           property={selectedRequest.property}
           templateText={selectedRequest.property.leaseTemplate}
+          coTenant={selectedRequest.request.coTenant}
         />
       )}
     </div>

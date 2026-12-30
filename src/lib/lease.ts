@@ -1,5 +1,5 @@
 
-import type { UserWithContact, Property } from '@/types';
+import type { UserWithContact, Property, CoTenant } from '@/types';
 import { formatPrice } from '@/lib/utils';
 import { format, addMonths } from 'date-fns';
 import { leaseLengthText, rentPeriodOf, rentText } from '@/lib/rent';
@@ -30,16 +30,23 @@ export function signLease(text: string, role: 'Landlord' | 'Tenant', name: strin
     return `${text}\n\n${role} signature: ${stamp}`;
 }
 
+/** The co-tenant's line: they aren't on Lodger, so they sign the printed copy. */
+export const coTenantLine = (name: string) => `Co-tenant signature (${name}): to be signed on the printed copy`;
+
 export interface LeaseData {
     landlord: UserWithContact;
     tenant: UserWithContact;
+    /** A second tenant renting jointly with the first. */
+    coTenant?: CoTenant | null;
     property: Property;
     startDate?: string;
     endDate?: string;
 }
 
 export function generateLeaseText(template: string, data: LeaseData): string {
-    const { landlord, tenant, property, startDate, endDate } = data;
+    const { landlord, tenant, coTenant, property, startDate, endDate } = data;
+    const tenantName = tenant.legalName || tenant.name || '[Tenant Name]';
+    const coName = coTenant?.name?.trim();
 
     const leaseStartDate = startDate ? new Date(startDate) : new Date();
     const leaseEndDate = endDate ? new Date(endDate) : addMonths(leaseStartDate, property.leaseMonths || 12);
@@ -47,7 +54,7 @@ export function generateLeaseText(template: string, data: LeaseData): string {
 
     const replacements: Record<string, string> = {
         '{{LANDLORD_NAME}}': landlord.legalName || landlord.name || '[Landlord Name]',
-        '{{TENANT_NAME}}': tenant.legalName || tenant.name || '[Tenant Name]',
+        '{{TENANT_NAME}}': coName ? `${tenantName} and ${coName} (joint tenants, together "the Tenant")` : tenantName,
         '{{PROPERTY_ADDRESS}}': property.location.address || '[Address]',
         '{{PROPERTY_CITY}}': property.location.city || '[City]',
         '{{PROPERTY_STATE}}': property.location.state || '[State]',
@@ -77,6 +84,13 @@ export function generateLeaseText(template: string, data: LeaseData): string {
         const regex = new RegExp(placeholder, 'g');
         result = result.replace(regex, value);
     });
+
+    if (coName) {
+        const line = signatureLine('Tenant');
+        result = result.includes(line)
+            ? result.replace(line, `${line}\n${coTenantLine(coName)}`)
+            : `${result}\n\n${coTenantLine(coName)}`;
+    }
 
     return result;
 }

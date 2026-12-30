@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from '@/components/ui/button';
-import type { UserProfile, UserContactDetails, Property } from '@/types';
+import type { UserProfile, UserContactDetails, Property, CoTenant } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Signature, Send, FileText, ShieldCheck } from 'lucide-react';
 import { generateLeaseText, signLease } from '@/lib/lease';
@@ -24,6 +24,8 @@ interface LeaseGenerationDialogProps {
   tenant: UserProfile & Partial<UserContactDetails>;
   property: Property;
   templateText: string;
+  /** A friend renting together with the applicant. */
+  coTenant?: CoTenant | null;
 }
 
 export default function LeaseGenerationDialog({
@@ -34,12 +36,13 @@ export default function LeaseGenerationDialog({
   tenant,
   property,
   templateText,
+  coTenant,
 }: LeaseGenerationDialogProps) {
   const [isSigned, setIsSigned] = useState(false);
 
   const finalLeaseText = useMemo(() => {
-    return generateLeaseText(templateText, { landlord, tenant, property });
-  }, [templateText, landlord, tenant, property]);
+    return generateLeaseText(templateText, { landlord, tenant, coTenant, property });
+  }, [templateText, landlord, tenant, coTenant, property]);
 
   const handleSign = () => {
     setIsSigned(true);

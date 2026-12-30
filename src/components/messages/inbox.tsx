@@ -1,12 +1,12 @@
 "use client";
 
 import { useNotifications } from "@/hooks/useNotifications";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { format, formatDistanceToNowStrict, isToday, isYesterday } from "date-fns";
-import { ArrowLeft, Check, CheckCheck, Clock, Flag, Home, MessageSquare, Search, SendHorizontal } from "lucide-react";
-import { addDoc, collection, doc, query, serverTimestamp, where, writeBatch } from "firebase/firestore";
+import { ArrowLeft, Check, CheckCheck, Clock, Flag, Home, MessageSquare, Search, SendHorizontal, Undo2 } from "lucide-react";
+import { addDoc, collection, deleteDoc, doc, query, serverTimestamp, where, writeBatch } from "firebase/firestore";
 import { EmptyState, PageSkeleton } from "@/components/dashboard";
 import { ReportUserDialog } from "@/components/shared/report-user-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -50,6 +50,9 @@ function Person({ person, className }: { person: UserProfile; className?: string
   );
 }
 
+/** When a message was sent. One still on its way has no server time yet: it is the newest. */
+const sentAt = (m: Message | null) => (!m ? 0 : m.timestamp ? toMillis(m.timestamp) : Number.POSITIVE_INFINITY);
+
 function dayLabel(date: Date) {
   if (isToday(date)) return "Today";
   if (isYesterday(date)) return "Yesterday";
@@ -70,6 +73,8 @@ export function Inbox({ role }: { role: Role }) {
   const { toast } = useToast();
   const [search, setSearch] = useState("");
   const [draft, setDraft] = useState("");
+  // The message of mine whose "Unsend" option is showing (tap a message to show it).
+  const [actionsFor, setActionsFor] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -123,7 +128,7 @@ export function Inbox({ role }: { role: Role }) {
       const person = otherId && personFor(otherId);
       if (!otherId || !person) continue;
       const convo = map.get(otherId) ?? { id: otherId, person, last: null, unread: 0 };
-      if (!convo.last || toMillis(message.timestamp) >= toMillis(convo.last.timestamp)) convo.last = message;
+      if (!convo.last || sentAt(message) >= sentAt(convo.last)) convo.last = message;
       if (!message.read && message.senderId !== user.uid) convo.unread += 1;
       map.set(otherId, convo);
     }
@@ -131,7 +136,8 @@ export function Inbox({ role }: { role: Role }) {
       const person = personFor(id);
       if (person && !map.has(id)) map.set(id, { id, person, last: null, unread: 0 });
     }
-    return [...map.values()].sort((a, b) => toMillis(b.last?.timestamp) - toMillis(a.last?.timestamp));
+    // Newest first; ties (two messages still sending) keep a stable order so the list never jumps.
+    return [...map.values()].sort((a, b) => sentAt(b.last) - sentAt(a.last) || a.id.localeCompare(b.id));
   }, [messages, people, otherIds, user]);
 
   const selected = conversations.find((c) => c.id === selectedId) ?? null;
@@ -140,7 +146,7 @@ export function Inbox({ role }: { role: Role }) {
       selectedId
         ? (messages ?? [])
             .filter((m) => m.participantIds.includes(selectedId))
-            .sort((a, b) => (toMillis(a.timestamp) || Infinity) - (toMillis(b.timestamp) || Infinity))
+            .sort((a, b) => sentAt(a) - sentAt(b) || a.id.localeCompare(b.id))
         : [],
     [messages, selectedId],
   );
@@ -204,6 +210,16 @@ export function Inbox({ role }: { role: Role }) {
 
   const term = search.trim().toLowerCase();
   const visible = conversations.filter((c) => !term || c.person.name?.toLowerCase().includes(term));
+  const unsend = async (m: Message) => {
+    setActionsFor(null);
+    try {
+      await deleteDoc(doc(firestore, "messages", m.id));
+      toast({ description: "Message unsent." });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Couldn't unsend", description: getErrorMessage(error, "Please try again.") });
+    }
+  };
+
   const lastMineId = [...thread].reverse().find((m) => m.senderId === user?.uid)?.id;
 
   return (
@@ -327,8 +343,24 @@ export function Inbox({ role }: { role: Role }) {
                     )}
                     <div className={cn("flex", mine ? "justify-end" : "justify-start", !grouped && "mt-3")}>
                       <div
+                        {...(mine && m.timestamp
+                          ? {
+                              role: "button",
+                              tabIndex: 0,
+                              "aria-expanded": actionsFor === m.id,
+                              "aria-label": `Your message: ${m.text.slice(0, 60)}. Show options`,
+                              onClick: () => setActionsFor((id) => (id === m.id ? null : m.id)),
+                              onKeyDown: (e: KeyboardEvent) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  setActionsFor((id) => (id === m.id ? null : m.id));
+                                }
+                              },
+                            }
+                          : {})}
                         className={cn(
                           "max-w-[80%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm shadow-sm",
+                          mine && m.timestamp && "cursor-pointer",
                           mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-card",
                         )}
                       >
@@ -357,7 +389,15 @@ export function Inbox({ role }: { role: Role }) {
                         </span>
                       </div>
                     </div>
-                    {mine && m.id === lastMineId && m.read && <p className="mt-1 text-right text-[11px] text-muted-foreground">Seen</p>}
+                    {mine && actionsFor === m.id && (
+                      <div className="mt-1 flex items-center justify-end gap-2 text-[11px] text-muted-foreground">
+                        <span>Removes it for both of you{m.read ? "; they've already seen it" : ""}.</span>
+                        <Button type="button" size="sm" variant="outline" className="h-7 rounded-full px-3 text-xs" onClick={() => void unsend(m)}>
+                          <Undo2 aria-hidden className="mr-1 h-3.5 w-3.5" /> Unsend
+                        </Button>
+                      </div>
+                    )}
+                    {mine && m.id === lastMineId && m.read && actionsFor !== m.id && <p className="mt-1 text-right text-[11px] text-muted-foreground">Seen</p>}
                   </div>
                 );
               })}
