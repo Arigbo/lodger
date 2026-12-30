@@ -6,6 +6,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 STATE=testing/ai-testers/state
 mkdir -p "$STATE/logs" "$STATE/sessions"
+# Optional: AI_TESTERS_BYPASS_HEADER="x-name: secret" matching a Vercel firewall
+# bypass rule (keep the value out of the repo, e.g. in state/bypass-header).
+[ -z "${AI_TESTERS_BYPASS_HEADER:-}" ] && [ -f "$STATE/bypass-header" ] && export AI_TESTERS_BYPASS_HEADER="$(cat "$STATE/bypass-header")"
 export AI_TESTERS_APP_URL="${AI_TESTERS_APP_URL:-https://lodger-ancient.vercel.app}"
 curl -s -o /dev/null --max-time 20 -w '' "$AI_TESTERS_APP_URL/" || { echo "Can't reach $AI_TESTERS_APP_URL"; exit 1; }
 nohup node testing/ai-testers/browser.mjs serve > "$STATE/logs/driver.log" 2>&1 &

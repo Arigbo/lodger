@@ -16,7 +16,12 @@ export function Numbers({ stats }: { stats: Stat[] }) {
         {stats.map((s) => (
           <div key={s.label} className="text-center md:text-left">
             <dd className="font-headline text-4xl font-bold tracking-tight sm:text-5xl">
-              <CountUp to={s.value} prefix={s.prefix} suffix={s.suffix} duration={1.6} separator="," />
+              {/* Small numbers show as they are: counting up from 0 read as "0 steps" before it ran. */}
+              {s.value < 10 ? (
+                `${s.prefix ?? ""}${s.value}${s.suffix ?? ""}`
+              ) : (
+                <CountUp to={s.value} prefix={s.prefix} suffix={s.suffix} duration={1.6} separator="," />
+              )}
             </dd>
             <dt className="mt-2 text-sm text-muted-foreground">{s.label}</dt>
           </div>
