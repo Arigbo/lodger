@@ -55,7 +55,8 @@ const SLOW = { offline: false, latency: 400, downloadThroughput: (400 * 1024) / 
 async function serve() {
   // The machine's pre-installed Playwright resolves through require(), not ESM import.
   const { chromium } = createRequire(import.meta.url)('playwright');
-  const browser = await chromium.launch();
+  // We close the browser ourselves on stop, after each tester's video is written.
+  const browser = await chromium.launch({ handleSIGTERM: false, handleSIGINT: false, handleSIGHUP: false });
   const tabs = new Map(); // tester id -> { context, page, events }
   // Closing each context first is what writes its video to disk.
   for (const signal of ['SIGTERM', 'SIGINT']) {

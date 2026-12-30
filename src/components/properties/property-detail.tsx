@@ -654,7 +654,7 @@ function PropertyView({
             </Section>
           )}
 
-          {landlord && user?.uid !== property.landlordId && (
+          {user?.uid !== property.landlordId && (
             <p className="border-t pt-6 text-sm text-muted-foreground">
               Something wrong with this listing?{" "}
               <button
@@ -774,12 +774,12 @@ function PropertyView({
         />
       </div>
 
-      {landlord && (
+      {user && (
         <ReportUserDialog
           isOpen={reportOpen}
           onClose={() => setReportOpen(false)}
-          reportedUserId={landlord.id}
-          reportedUserName={landlord.name}
+          reportedUserId={property.landlordId}
+          reportedUserName={landlord?.name ?? "the landlord"}
           property={{ id: property.id, title: property.title }}
         />
       )}

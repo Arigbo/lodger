@@ -26,7 +26,16 @@ Run from the repository root, on the latest code branch.
 7. Write `state/reports/day-N.md` from the testers' `day-N.json` files: what
    happened, issues ranked by severity and how many testers hit each, what was
    fixed, what is pending for tomorrow.
-8. `testing/ai-testers/save-state.sh` (exports today's database and saves everything; it refuses to save if the export fails), then `testing/ai-testers/down.sh`.
+8. `testing/ai-testers/down.sh driver` stops the browser driver, which writes
+   each tester's browser recording. Then `node testing/ai-testers/video.mjs <day>`
+   turns them into videos with idle time cut, captions of what they tapped,
+   chapters by flow and their thoughts beside it (`state/video/day-N/`).
+   Publish `index.html` with every `*.mp4` and `*.vtt` in that folder as one
+   page (a file is at most 32 MB, a batch 64 MB: send the rest in later
+   batches) and add its link to `state/links.json` under `videos`.
+9. `testing/ai-testers/save-state.sh` (exports today's database and saves
+   everything; it refuses to save if the export fails), then
+   `testing/ai-testers/down.sh`.
 
 On day 10, also write `state/reports/final.md`: the top problems across all ten
 days with evidence, each persona's story, what worked, and recommended fixes in
@@ -50,7 +59,7 @@ order.
 ## State
 
 `testing/ai-testers/state/` (git-ignored) holds the emulator export, browser
-sessions, journals, daily feedback, screenshots and reports. Between days
-`save-state.sh` keeps all of it except the screenshots (each day's timeline
-page holds those) on the `claude/ai-testers-state` branch, and
+sessions, journals, daily feedback, screenshots, videos and reports. Between days
+`save-state.sh` keeps all of it except the screenshots and videos (each day's
+timeline and video pages hold those) on the `claude/ai-testers-state` branch, and
 `restore-state.sh` brings it back. That branch is data, never merged.

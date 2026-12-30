@@ -13,7 +13,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -73,7 +73,11 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 function duration(file) {
   const out = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString();
-  return Number(out.trim()) || 0;
+  if (Number(out.trim())) return Number(out.trim());
+  // Browser recordings carry no length in their header: decode once to measure.
+  const log = spawnSync('ffmpeg', ['-i', file, '-f', 'null', '-'], { encoding: 'utf8' }).stderr ?? '';
+  const last = [...log.matchAll(/time=(\d+):(\d+):([\d.]+)/g)].at(-1);
+  return last ? Number(last[1]) * 3600 + Number(last[2]) * 60 + Number(last[3]) : 0;
 }
 
 /** Cuts one raw recording down to the moments around its actions. */

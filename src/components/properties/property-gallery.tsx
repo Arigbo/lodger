@@ -123,7 +123,7 @@ export function PropertyGallery({ images, videos = [], title, className }: Prope
         >
           <DialogTitle className="sr-only">{title}</DialogTitle>
           <DialogDescription className="sr-only">Use the arrow keys to move between photos.</DialogDescription>
-          <div className="flex h-full flex-col">
+          <div className="flex h-full w-full min-w-0 flex-col overflow-hidden">
             <header className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
               {/* min-w-0 lets a long title shrink instead of pushing Close off small screens. */}
               <span className="min-w-0 flex-1 truncate text-white/80">{title}</span>
