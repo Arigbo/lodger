@@ -161,6 +161,7 @@ export const GeographySection: React.FC<GeographySectionProps> = ({ form }) => {
 
         <div className="space-y-6">
           <LocationPickerMap
+            areaHint={[form.watch("city"), form.watch("state")].filter(Boolean).join(", ")}
             lat={Number(lat)}
             lng={Number(lng)}
             onChange={(newLat, newLng) => {

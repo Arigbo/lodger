@@ -307,7 +307,7 @@ export default function LandlordPropertiesPage() {
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem asChild>
-                              <Link href={`/properties/${property.id}`} target="_blank">
+                              <Link href={`/properties/${property.id}`}>
                                 <ExternalLink className="mr-2 h-4 w-4" /> View public page
                               </Link>
                             </DropdownMenuItem>

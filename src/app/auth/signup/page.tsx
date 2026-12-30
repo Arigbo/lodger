@@ -229,6 +229,13 @@ export default function SignupPage() {
 
     if (!output) return;
 
+    // The schema's "passwords match" check only runs once every field is valid,
+    // so check it here too or the step lets mismatched passwords through.
+    if (fields.includes("confirmPassword") && form.getValues("password") !== form.getValues("confirmPassword")) {
+      form.setError("confirmPassword", { type: "manual", message: "Passwords don't match" }, { shouldFocus: true });
+      return;
+    }
+
     if (currentStep < totalSteps) {
       setCurrentStep((step) => step + 1);
     }
@@ -358,12 +365,13 @@ export default function SignupPage() {
         link: `/${values.userType}/account`,
       });
 
+      // Creating the account already signed them in: go straight to their dashboard.
       toast({
-        title: "Account Created!",
-        description: "Welcome to Lodger! Please sign in.",
+        title: "Welcome to Lodger",
+        description: values.userType === "landlord" ? "Your account is ready. Add your first property when you're ready." : "Your account is ready. Start browsing homes.",
       });
 
-      router.push("/auth/login");
+      router.push(`/${values.userType}`);
     } catch (error) {
       console.error("Signup error:", error);
       if (getErrorCode(error) === "auth/email-already-in-use") {

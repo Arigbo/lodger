@@ -1,10 +1,11 @@
 "use client";
 
+import { useNotifications } from "@/hooks/useNotifications";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { format, formatDistanceToNowStrict, isToday, isYesterday } from "date-fns";
-import { ArrowLeft, Check, CheckCheck, Clock, Flag, MessageSquare, Search, SendHorizontal } from "lucide-react";
+import { ArrowLeft, Check, CheckCheck, Clock, Flag, Home, MessageSquare, Search, SendHorizontal } from "lucide-react";
 import { addDoc, collection, doc, query, serverTimestamp, where, writeBatch } from "firebase/firestore";
 import { EmptyState, PageSkeleton } from "@/components/dashboard";
 import { ReportUserDialog } from "@/components/shared/report-user-dialog";
@@ -73,6 +74,9 @@ export function Inbox({ role }: { role: Role }) {
   const endRef = useRef<HTMLDivElement>(null);
 
   const selectedId = searchParams.get("conversationId") ?? searchParams.get("contact");
+  // Set when the student came from a listing's "Ask a question" button.
+  const aboutId = searchParams.get("about");
+  const aboutTitle = searchParams.get("aboutTitle");
 
   // All messages I'm part of, live.
   const messagesQuery = useMemoFirebase(
@@ -151,6 +155,15 @@ export function Inbox({ role }: { role: Role }) {
     batch.commit().catch((error) => console.error("Could not mark messages as read:", error));
   }, [thread, selectedId, user, firestore]);
 
+  // Reading the conversation also clears its "New message" notifications from the bell.
+  const { notifications, markAsRead } = useNotifications(user?.uid ?? null);
+  useEffect(() => {
+    if (!selectedId) return;
+    notifications
+      .filter((n) => !n.read && n.link?.includes(`conversationId=${selectedId}`))
+      .forEach((n) => void markAsRead(n.id));
+  }, [notifications, selectedId, markAsRead]);
+
   // Keep the newest message in view.
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
@@ -170,6 +183,7 @@ export function Inbox({ role }: { role: Role }) {
         participantIds: [user.uid, selected.id].sort(),
         timestamp: serverTimestamp(),
         read: false,
+        ...(aboutId && aboutTitle && !thread.some((m) => m.propertyId === aboutId) ? { propertyId: aboutId, propertyTitle: aboutTitle } : {}),
       });
       const otherRole = role === "student" ? "landlord" : "student";
       void sendNotification({
@@ -318,6 +332,17 @@ export function Inbox({ role }: { role: Role }) {
                           mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-card",
                         )}
                       >
+                        {m.propertyId && m.propertyTitle && (
+                          <Link
+                            href={`/properties/${m.propertyId}`}
+                            className={cn(
+                              "mb-1.5 flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium underline-offset-2 hover:underline",
+                              mine ? "bg-primary-foreground/15" : "bg-muted",
+                            )}
+                          >
+                            <Home aria-hidden className="h-3.5 w-3.5 shrink-0" /> About: {m.propertyTitle}
+                          </Link>
+                        )}
                         {m.text}
                         <span className={cn("mt-1 flex items-center justify-end gap-1 text-[10px]", mine ? "text-primary-foreground/70" : "text-muted-foreground")}>
                           {date ? format(date, "HH:mm") : "Sending"}
@@ -342,6 +367,12 @@ export function Inbox({ role }: { role: Role }) {
             {selected.id === SYSTEM_ID ? (
               <p className="border-t px-4 py-3 text-center text-xs text-muted-foreground">You can't reply to automated notices.</p>
             ) : (
+              <>
+              {aboutId && aboutTitle && !thread.some((m) => m.propertyId === aboutId) && (
+                <p className="flex items-center gap-1.5 border-t bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
+                  <Home aria-hidden className="h-3.5 w-3.5 shrink-0" /> Your message will mention <span className="font-medium text-foreground">{aboutTitle}</span>
+                </p>
+              )}
               <form
                 className="flex items-end gap-2 border-t p-3"
                 onSubmit={(e) => {
@@ -370,6 +401,7 @@ export function Inbox({ role }: { role: Role }) {
                   <SendHorizontal className="h-4 w-4" />
                 </Button>
               </form>
+              </>
             )}
 
             <ReportUserDialog

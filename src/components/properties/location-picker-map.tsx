@@ -28,6 +28,8 @@ interface LocationPickerMapProps {
   onChange: (lat: number, lng: number) => void;
   /** Where to look first when searching (e.g. the chosen campus). */
   near?: { lat: number; lng: number };
+  /** The city and state already entered (e.g. "Akoka, Lagos"), added to searches so results stay local. */
+  areaHint?: string;
   /** Highlights the map after someone tried to continue without a pin. */
   showError?: boolean;
   zoom?: number;
@@ -47,7 +49,7 @@ function FlyTo({ lat, lng, zoom }: { lat: number; lng: number; zoom: number }) {
   return null;
 }
 
-export default function LocationPickerMap({ lat, lng, onChange, near, showError, zoom = 16 }: LocationPickerMapProps) {
+export default function LocationPickerMap({ lat, lng, onChange, near, areaHint, showError, zoom = 16 }: LocationPickerMapProps) {
   const { toast } = useToast();
   const hasPin = Boolean(lat && lng);
   const [target, setTarget] = useState<{ lat: number; lng: number; zoom: number }>(
@@ -80,7 +82,9 @@ export default function LocationPickerMap({ lat, lng, onChange, near, showError,
       const controller = new AbortController();
       abortRef.current = controller;
       setSearching(true);
-      searchAddress(query, { near, signal: controller.signal })
+      const hint = areaHint?.trim();
+      const q = hint && !query.toLowerCase().includes(hint.split(",")[0].trim().toLowerCase()) ? `${query}, ${hint}` : query;
+      searchAddress(q, { near, signal: controller.signal })
         .then((found) => {
           setResults(found);
           setSearchFailed(false);
@@ -91,7 +95,7 @@ export default function LocationPickerMap({ lat, lng, onChange, near, showError,
         .finally(() => setSearching(false));
     }, 350);
     return () => clearTimeout(timer);
-  }, [query, near]);
+  }, [query, near, areaHint]);
 
   const handleGetCurrentLocation = () => {
     if (!navigator.geolocation) {

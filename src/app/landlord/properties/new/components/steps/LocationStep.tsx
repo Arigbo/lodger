@@ -203,6 +203,7 @@ export const LocationStep = ({ form, showPinError }: LocationStepProps) => {
           lat={Number(lat) || 0}
           lng={Number(lng) || 0}
           showError={showPinError}
+          areaHint={[form.watch("city"), form.watch("state")].filter(Boolean).join(", ")}
           onChange={(newLat, newLng) => {
             form.setValue("lat", newLat, { shouldDirty: true });
             form.setValue("lng", newLng, { shouldDirty: true });

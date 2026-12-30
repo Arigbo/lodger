@@ -262,7 +262,7 @@ export default function EditPropertyPage() {
         description="Changes go live as soon as you save."
         actions={
           <Button asChild variant="outline" className="rounded-xl">
-            <Link href={`/properties/${id}`} target="_blank">
+            <Link href={`/properties/${id}`}>
               <ExternalLink className="mr-1.5 h-4 w-4" /> View as a student
             </Link>
           </Button>

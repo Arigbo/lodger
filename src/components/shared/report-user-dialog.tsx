@@ -16,9 +16,28 @@ interface ReportUserDialogProps {
     onClose: () => void;
     reportedUserId: string;
     reportedUserName: string;
+    /** When reporting a listing rather than a person. */
+    property?: { id: string; title: string };
 }
 
-export function ReportUserDialog({ isOpen, onClose, reportedUserId, reportedUserName }: ReportUserDialogProps) {
+const USER_REASONS = [
+    ['spam', 'Spam or scam'],
+    ['harassment', 'Harassment or bullying'],
+    ['inappropriate', 'Inappropriate content'],
+    ['fake', 'Fake account'],
+    ['other', 'Other'],
+] as const;
+
+const LISTING_REASONS = [
+    ['photos', "Photos aren't of this home"],
+    ['scam', 'Fake listing or scam'],
+    ['details', 'Wrong price or details'],
+    ['let', 'Already rented'],
+    ['other', 'Other'],
+] as const;
+
+export function ReportUserDialog({ isOpen, onClose, reportedUserId, reportedUserName, property }: ReportUserDialogProps) {
+    const reasons = property ? LISTING_REASONS : USER_REASONS;
     const { user } = useUser();
     const firestore = useFirestore();
     const { toast } = useToast();
@@ -45,7 +64,7 @@ export function ReportUserDialog({ isOpen, onClose, reportedUserId, reportedUser
         if (!user) {
             toast({
                 variant: 'destructive',
-                description: 'You must be logged in to report a user.'
+                description: 'Sign in to send a report.'
             });
             return;
         }
@@ -58,6 +77,7 @@ export function ReportUserDialog({ isOpen, onClose, reportedUserId, reportedUser
                 reportedUserName, // Save name for easier admin viewing without join
                 reason,
                 description,
+                ...(property ? { propertyId: property.id, propertyTitle: property.title } : {}),
                 status: 'pending',
                 createdAt: serverTimestamp(),
             });
@@ -87,10 +107,14 @@ export function ReportUserDialog({ isOpen, onClose, reportedUserId, reportedUser
                         <div className="p-2 bg-destructive/10 rounded-full">
                             <Flag className="h-5 w-5" />
                         </div>
-                        <DialogTitle className="text-xl font-bold tracking-tight">Report User</DialogTitle>
+                        <DialogTitle className="text-xl font-bold tracking-tight">{property ? 'Report this listing' : 'Report user'}</DialogTitle>
                     </div>
                     <DialogDescription>
-                        You are reporting <span className="font-bold text-foreground">{reportedUserName}</span>. This action is serious and will be reviewed by our team.
+                        {property ? (
+                            <>Tell us what&apos;s wrong with <span className="font-bold text-foreground">{property.title}</span>. Our team reviews every report; the landlord isn&apos;t told who sent it.</>
+                        ) : (
+                            <>You are reporting <span className="font-bold text-foreground">{reportedUserName}</span>. Our team reviews every report.</>
+                        )}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -102,11 +126,9 @@ export function ReportUserDialog({ isOpen, onClose, reportedUserId, reportedUser
                                 <SelectValue placeholder="Select a reason" />
                             </SelectTrigger>
                             <SelectContent className="rounded-xl font-medium">
-                                <SelectItem value="spam">Spam or Scam</SelectItem>
-                                <SelectItem value="harassment">Harassment or Bullying</SelectItem>
-                                <SelectItem value="inappropriate">Inappropriate Content</SelectItem>
-                                <SelectItem value="fake">Fake Account</SelectItem>
-                                <SelectItem value="other">Other</SelectItem>
+                                {reasons.map(([value, label]) => (
+                                    <SelectItem key={value} value={value}>{label}</SelectItem>
+                                ))}
                             </SelectContent>
                         </Select>
                     </div>

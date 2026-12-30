@@ -20,6 +20,7 @@ import {
   Share2,
   ShieldCheck,
   Star,
+  Flag,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import {
@@ -38,6 +39,7 @@ import {
 } from "@/components/properties/request-to-rent";
 import { ReviewDialog } from "@/components/properties/review-dialog";
 import { SharePropertyModal } from "@/components/properties/share-property-modal";
+import { ReportUserDialog } from "@/components/shared/report-user-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -233,6 +235,7 @@ function PropertyView({
   const { toast } = useToast();
   const { user, profile } = useUser();
   const [shareOpen, setShareOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [showAllAmenities, setShowAllAmenities] = useState(false);
   const rentState = useRentState(property);
   const isStudent = profile?.role === "student";
@@ -291,7 +294,9 @@ function PropertyView({
   const messageLandlord = () => {
     if (!user) return router.push(loginHref);
     if (landlord)
-      router.push(`/student/messages?conversationId=${landlord.id}`);
+      router.push(
+        `/student/messages?${new URLSearchParams({ conversationId: landlord.id, about: property.id, aboutTitle: property.title })}`,
+      );
   };
 
   const price = (
@@ -648,6 +653,19 @@ function PropertyView({
               </p>
             </Section>
           )}
+
+          {landlord && user?.uid !== property.landlordId && (
+            <p className="border-t pt-6 text-sm text-muted-foreground">
+              Something wrong with this listing?{" "}
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-2"
+                onClick={() => (user ? setReportOpen(true) : router.push(loginHref))}
+              >
+                <Flag aria-hidden className="h-3.5 w-3.5" /> Report it
+              </button>
+            </p>
+          )}
         </div>
 
         {/* Booking card */}
@@ -739,8 +757,9 @@ function PropertyView({
             : "bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
         )}
       >
-        <div className="min-w-0">
-          <p className="truncate">{price}</p>
+        {/* The price never gets cut off; the button text can wrap instead. */}
+        <div className="shrink-0">
+          <p className="whitespace-nowrap">{price}</p>
           {converted && (
             <p className="truncate text-xs text-muted-foreground">
               About {converted}
@@ -754,6 +773,16 @@ function PropertyView({
           compact
         />
       </div>
+
+      {landlord && (
+        <ReportUserDialog
+          isOpen={reportOpen}
+          onClose={() => setReportOpen(false)}
+          reportedUserId={landlord.id}
+          reportedUserName={landlord.name}
+          property={{ id: property.id, title: property.title }}
+        />
+      )}
 
       <SharePropertyModal
         isOpen={shareOpen}

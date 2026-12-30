@@ -147,7 +147,7 @@ export default function LandlordPropertyDetailPage() {
               <Share2 className="mr-1.5 h-4 w-4" /> Share
             </Button>
             <Button asChild variant="outline" className="rounded-xl">
-              <Link href={`/properties/${property.id}`} target="_blank">
+              <Link href={`/properties/${property.id}`}>
                 <ExternalLink className="mr-1.5 h-4 w-4" /> Public page
               </Link>
             </Button>
@@ -440,7 +440,7 @@ export default function LandlordPropertyDetailPage() {
       {tenant && (
         <ReportUserDialog isOpen={reportOpen} onClose={() => setReportOpen(false)} reportedUserId={tenant.id} reportedUserName={tenant.name} />
       )}
-      <SharePropertyModal isOpen={showShare} onClose={() => setShowShare(false)} propertyId={property.id} propertyTitle={property.title} />
+      <SharePropertyModal isOpen={showShare} onClose={() => setShowShare(false)} propertyId={property.id} propertyTitle={property.title} justPublished={searchParams.get("new") === "true"} />
     </div>
   );
 }
