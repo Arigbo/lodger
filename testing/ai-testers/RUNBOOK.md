@@ -72,6 +72,13 @@ Firebase project (all emails end in `@testers.lodger`):
 
 - Start only the browser driver: `testing/ai-testers/live-up.sh` (no emulators,
   no local build). Stop it with `testing/ai-testers/down.sh driver`.
+- **Landlords go first.** Students can only browse, save and request homes that
+  are already published, and a landlord takes 15 to 20 minutes to publish one.
+  Start the four landlords, then start the students only once the `properties`
+  collection has at least two listings (a read-only count every few minutes).
+  On later days, start students once every landlord who is listing that day has
+  published. If a student finishes having seen no homes anyway, resume them to
+  browse once homes are live.
 - Vercel's security checkpoint blocks several automated browsers from one
   address ("Failed to verify your browser, Code 21"). The site owner adds a
   firewall rule in Vercel that bypasses a secret header, and the header goes in
