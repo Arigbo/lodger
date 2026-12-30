@@ -64,3 +64,17 @@ work on the emulators), browser sessions, journals, daily feedback, screenshots,
 `save-state.sh` keeps all of it except the screenshots and videos (each day's
 timeline and video pages hold those) on the `claude/ai-testers-state` branch, and
 `restore-state.sh` brings it back. That branch is data, never merged.
+
+## Live site (real accounts)
+
+Since 30 Dec 2026 the testers use the live site with real accounts on the real
+Firebase project (all emails end in `@testers.lodger`):
+
+- Start only the browser driver: `testing/ai-testers/live-up.sh` (no emulators,
+  no local build). Stop it with `testing/ai-testers/down.sh driver`.
+- Vercel's security checkpoint blocks several automated browsers from one
+  address ("Failed to verify your browser, Code 21"). The site owner adds a
+  firewall rule in Vercel that bypasses a secret header, and the header goes in
+  `state/bypass-header` as `name: value` (never committed or saved).
+- Remove everything the testers made: `node scripts/remove-tester-data.mjs`
+  (dry run) then `--yes`.

@@ -83,6 +83,15 @@ async function serve() {
       timezoneId: 'Africa/Lagos',
       storageState: fs.existsSync(sessionFile) ? sessionFile : undefined,
     });
+    // The site owner's Vercel firewall rule can let the testers past the bot
+    // checkpoint by a secret header. It goes to the site's own address only.
+    const bypass = process.env.AI_TESTERS_BYPASS_HEADER; // "name: value"
+    if (bypass?.includes(':')) {
+      const [name, ...rest] = bypass.split(':');
+      const origin = new URL(BASE).origin;
+      await context.route((url) => url.origin === origin, (route) =>
+        route.continue({ headers: { ...route.request().headers(), [name.trim().toLowerCase()]: rest.join(':').trim() } }));
+    }
     const page = await context.newPage();
     // Remember when this recording started, to line the video up with the timeline.
     page.video()?.path().then((file) => {
