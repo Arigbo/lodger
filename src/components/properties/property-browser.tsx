@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Home as HomeIcon, Search, SlidersHorizontal, X } from "lucide-react";
 import { collection, getDocs, limit, query, where } from "firebase/firestore";
 import { EmptyState, PageHeader } from "@/components/dashboard";
+import { HomeAlertCard, HomeAlertLink, useHomeAlert } from "@/components/properties/home-alert-offer";
 import PropertyCard from "@/components/properties/property-card";
 import SearchFilters, { type FilterState } from "@/components/properties/search-filters";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useFirestore, useUser } from "@/firebase";
 import { NIGERIAN_UNIVERSITIES, schoolMatches } from "@/data/nigerian-universities";
 import { convertCurrency, getCurrencyByCountry } from "@/lib/currencies";
+import { browseSearchHref } from "@/lib/browse-search";
+import { criteriaFromSearch } from "@/lib/home-alerts";
 import { cn, formatPrice, haversineDistance } from "@/lib/utils";
 import type { Property } from "@/types";
 
@@ -51,9 +54,13 @@ type PropertyBrowserProps = {
   initialProperties?: Property[];
   /** Pre-fills the search box (e.g. from `?q=`). */
   initialQuery?: string;
+  /** Pre-sets filters (e.g. from a link back after signing up). */
+  initialFilters?: FilterState;
+  /** Turn on a home alert for this search as soon as a student is signed in (`?notify=1`). */
+  autoNotify?: boolean;
 };
 
-export default function PropertyBrowser({ initialProperties, initialQuery = "" }: PropertyBrowserProps) {
+export default function PropertyBrowser({ initialProperties, initialQuery = "", initialFilters, autoNotify = false }: PropertyBrowserProps) {
   const { profile, isUserLoading } = useUser();
   const firestore = useFirestore();
   const inDashboard = usePathname().startsWith("/student");
@@ -77,7 +84,7 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
   const arePropertiesLoading = needsFetch && fetchedProperties === null;
   const allProperties = initialProperties ?? fetchedProperties;
 
-  const [filters, setFilters] = useState<FilterState>({ useCurrentLocation: false });
+  const [filters, setFilters] = useState<FilterState>(initialFilters ?? { useCurrentLocation: false });
   const [currentLocation, setCurrentLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [schoolsInArea, setSchoolsInArea] = useState<string[] | null>(null);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
@@ -163,6 +170,37 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
   ];
   const userFilterCount = chips.length;
   const isSearching = userFilterCount > 0 || sortBy !== "newest";
+
+  // "Notify me when a home is listed" for this search (needs a school or area in it).
+  const alertCriteria = useMemo(
+    () =>
+      criteriaFromSearch({
+        school: filters.school,
+        city: filters.city,
+        state: filters.state,
+        query: searchQuery,
+        maxPrice: filters.price,
+        currency: userCurrency,
+        propertyType: filters.propertyType,
+      }),
+    [filters.school, filters.city, filters.state, filters.price, filters.propertyType, searchQuery, userCurrency],
+  );
+  const homeAlert = useHomeAlert(alertCriteria);
+  const alertReturnTo = browseSearchHref(searchQuery, filters, { notify: "1" });
+
+  // Back from signing up or in with ?notify=1: finish what they asked for, once.
+  const autoNotifyDone = useRef(false);
+  const saveAlertNow = useEffectEvent(() => void homeAlert.save());
+  useEffect(() => {
+    if (!autoNotify || autoNotifyDone.current || !homeAlert.ready) return;
+    autoNotifyDone.current = true;
+    if (homeAlert.audience === "student" && alertCriteria) saveAlertNow();
+    // Drop ?notify=1 so a refresh or a shared link doesn't repeat it.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("notify");
+    window.history.replaceState(window.history.state, "", url);
+  }, [autoNotify, homeAlert.ready, homeAlert.audience, alertCriteria]);
+  const canOfferAlert = !!alertCriteria && !!homeAlert.audience;
 
   const removeChip = (chip: (typeof chips)[number]) => {
     if (chip.key === "q") return setSearchQuery("");
@@ -368,7 +406,11 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
       </div>
 
       {total === 0 ? (
-        <EmptyState icon={HomeIcon} title="No homes listed yet" description="New homes are added every week. Check back soon." />
+        canOfferAlert ? (
+          <HomeAlertCard criteria={alertCriteria!} alert={homeAlert} returnTo={alertReturnTo} />
+        ) : (
+          <EmptyState icon={HomeIcon} title="No homes listed yet" description="New homes are added every week. Check back soon." />
+        )
       ) : isSearching ? (
         <section aria-live="polite" className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -393,7 +435,21 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
             )}
           </div>
           {results.length ? (
-            <ResultsGrid key={resultsKey} properties={results} />
+            <>
+              {canOfferAlert && <HomeAlertLink criteria={alertCriteria!} alert={homeAlert} returnTo={alertReturnTo} />}
+              <ResultsGrid key={resultsKey} properties={results} />
+            </>
+          ) : canOfferAlert ? (
+            <HomeAlertCard
+              criteria={alertCriteria!}
+              alert={homeAlert}
+              returnTo={alertReturnTo}
+              secondaryAction={
+                <Button variant="ghost" className="rounded-xl" onClick={resetFilters}>
+                  Clear all filters
+                </Button>
+              }
+            />
           ) : (
             <EmptyState
               icon={Search}

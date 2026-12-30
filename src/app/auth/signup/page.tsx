@@ -44,6 +44,7 @@ import { countries } from "@/data/countries";
 import { SchoolCombobox } from "@/components/shared/school-combobox";
 import { sendNotification } from "@/lib/notifications";
 import { getErrorMessage, getErrorCode } from "@/lib/errors";
+import { pickRedirect, withRedirect } from "@/lib/redirects";
 import { uploadProfileImage } from "@/firebase/storage";
 
 const formSchema = z
@@ -160,10 +161,15 @@ export default function SignupPage() {
 
   const { setError, watch } = form;
 
-  // Preselect the account type from links such as /auth/signup?type=landlord.
+  // Preselect the account type from links such as /auth/signup?type=landlord,
+  // and remember ?redirect= (e.g. a search started signed out) for afterwards.
+  const [redirect, setRedirect] = useState<string | null>(null);
   useEffect(() => {
-    const type = new URLSearchParams(window.location.search).get("type");
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get("type");
     if (type === "landlord" || type === "student") form.setValue("userType", type);
+    // Read once after mount: the page is pre-rendered without the query string.
+    setRedirect(params.get("redirect"));
   }, [form]);
   const userType = watch("userType");
   const countryValue = watch("country");
@@ -365,13 +371,14 @@ export default function SignupPage() {
         link: `/${values.userType}/account`,
       });
 
-      // Creating the account already signed them in: go straight to their dashboard.
+      // Creating the account already signed them in: go straight to their dashboard,
+      // or back to where they started (e.g. a home alert they asked for).
       toast({
         title: "Welcome to Lodger",
         description: values.userType === "landlord" ? "Your account is ready. Add your first property when you're ready." : "Your account is ready. Start browsing homes.",
       });
 
-      router.push(`/${values.userType}`);
+      router.push(pickRedirect(redirect, `/${values.userType}`));
     } catch (error) {
       console.error("Signup error:", error);
       if (getErrorCode(error) === "auth/email-already-in-use") {
@@ -968,7 +975,7 @@ export default function SignupPage() {
           <p className="text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link
-              href="/auth/login"
+              href={withRedirect("/auth/login", redirect)}
               className="font-medium text-primary underline-offset-4 hover:underline"
             >
               Sign in

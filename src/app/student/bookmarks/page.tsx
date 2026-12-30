@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Heart, Search } from 'lucide-react';
 import { EmptyState, PageHeader, PageSkeleton } from '@/components/dashboard';
+import { HomeAlertsSection } from '@/components/properties/home-alerts-section';
 import PropertyCard from '@/components/properties/property-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -86,6 +87,8 @@ export default function SavedHomesPage() {
           )}
         </>
       )}
+
+      <HomeAlertsSection />
     </div>
   );
 }

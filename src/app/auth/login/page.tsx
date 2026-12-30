@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
 import type { UserProfile } from '@/types';
 import { getErrorMessage, getErrorCode } from "@/lib/errors";
+import { pickRedirect, withRedirect } from "@/lib/redirects";
 
 const loginSchema = z.object({
     email: z.string().email("Please enter a valid email address."),
@@ -101,9 +102,7 @@ function LoginForm({ userType }: { userType: 'student' | 'landlord' }) {
 
             const home = userData?.role === 'landlord' ? '/landlord' : '/student';
             // Honour ?redirect= when it points inside the user's own area.
-            const redirect = new URLSearchParams(window.location.search).get('redirect');
-            const target = redirect && redirect.startsWith(home) && !redirect.startsWith('//') ? redirect : home;
-            router.push(target);
+            router.push(pickRedirect(new URLSearchParams(window.location.search).get('redirect'), home));
 
         } catch (error: unknown) {
             console.error("Error during login process:", error);
@@ -202,6 +201,14 @@ function LoginForm({ userType }: { userType: 'student' | 'landlord' }) {
 
 export default function LoginPage() {
     const [userType, setUserType] = useState<'student' | 'landlord' | null>(null);
+    // Keep ?redirect= when switching to sign up, so a new account lands back where it started.
+    const [signupHref, setSignupHref] = useState('/auth/signup');
+    useEffect(() => {
+        const redirect = new URLSearchParams(window.location.search).get('redirect');
+        // Read once after mount: the page is pre-rendered without the query string.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        if (redirect) setSignupHref(withRedirect('/auth/signup', redirect));
+    }, []);
 
     // If no user type selected, show selection screen
     if (!userType) {
@@ -230,7 +237,7 @@ export default function LoginPage() {
                     <CardFooter className="justify-center">
                         <p className="text-sm text-muted-foreground">
                             Don't have an account?{" "}
-                            <Link href="/auth/signup" className="font-medium text-primary underline-offset-4 hover:underline">
+                            <Link href={signupHref} className="font-medium text-primary underline-offset-4 hover:underline">
                                 Sign up
                             </Link>
                         </p>
@@ -262,7 +269,7 @@ export default function LoginPage() {
                     </Button>
                     <p className="text-sm text-muted-foreground">
                         Don't have an account?{" "}
-                        <Link href="/auth/signup" className="font-medium text-primary underline-offset-4 hover:underline">
+                        <Link href={signupHref} className="font-medium text-primary underline-offset-4 hover:underline">
                             Sign up
                         </Link>
                     </p>

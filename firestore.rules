@@ -172,6 +172,40 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.userId == request.auth.uid;
     }
 
+    // "Notify me when a home is listed" (src/lib/home-alerts.ts). Each student
+    // sees and manages only their own; the server reads them with the Admin
+    // SDK when a landlord publishes. Limits match HOME_ALERT_LIMITS.
+    match /homeAlerts/{alertId} {
+      function optionalText(d, field, max) {
+        return !(field in d) || (d[field] is string && d[field].size() > 0 && d[field].size() <= max);
+      }
+      function validAlert(d) {
+        return d.keys().hasAll(['id', 'userId', 'createdAt', 'active'])
+          && d.keys().hasOnly(['id', 'userId', 'school', 'city', 'query', 'maxPrice', 'propertyType', 'createdAt', 'active'])
+          && d.id == alertId
+          && d.userId == request.auth.uid
+          && d.active is bool
+          && d.createdAt is string && d.createdAt.size() <= 40
+          && optionalText(d, 'school', 120)
+          && optionalText(d, 'city', 80)
+          && (!('city' in d) || d.city == d.city.lower())
+          && optionalText(d, 'query', 80)
+          && optionalText(d, 'propertyType', 40)
+          && (!('maxPrice' in d) || (d.maxPrice is number && d.maxPrice > 0 && d.maxPrice <= 1000000000))
+          // New listings find alerts by school or area, so one is required.
+          && ('school' in d || 'city' in d);
+      }
+      // Getting an alert that doesn't exist yet is how the app avoids duplicates.
+      allow get: if signedIn() && (resource == null || resource.data.userId == request.auth.uid);
+      allow list: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn() && validAlert(request.resource.data);
+      // Students may only turn an alert on or off.
+      allow update: if signedIn() && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
+        && request.resource.data.active is bool;
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
     match /leaseAgreements/{leaseId} {
       function isParticipant() {
         return request.auth.uid == resource.data.landlordId ||

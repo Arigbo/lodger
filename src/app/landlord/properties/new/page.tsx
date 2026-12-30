@@ -388,7 +388,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
             };
 
             await setDoc(propertyRef, propertyData);
-            refreshPublicListings(propertyRef.id);
+            refreshPublicListings(propertyRef.id, { published: true }); // also tells students with a matching home alert
             if (draftId) await deleteDoc(doc(firestore, 'propertyDrafts', draftId)).catch(() => undefined);
             form.reset(form.getValues()); // clean, so the leave-page warning doesn't fire
             
