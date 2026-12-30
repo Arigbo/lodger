@@ -1,113 +1,143 @@
 {
   "tester": "emeka",
   "day": 1,
-  "mood": 4,
-  "summary": "I signed up as a landlord and published my Obi Lodge listing near UNIPORT with 4 photos, but I couldn't show all six rooms and I still don't know when card payouts would reach my bank.",
+  "mood": 2,
+  "summary": "I signed up and filled in all seven steps for my first self-con room, but Publish failed twice with no reason, and then my dashboard stopped loading altogether.",
   "did": [
-    "Read the landlord page and the fee table",
-    "Created a landlord account (emeka.obi@testers.lodger)",
-    "Listed Obi Lodge as a Self Contain at ₦50,000/month with a ₦50,000 caution fee, nearest campus UNIPORT",
-    "Picked amenities and wrote house rules",
-    "Generated a lease template from my listing details",
-    "Uploaded 4 photos (bedroom, study desk, building front, building block)",
-    "Wrote my own description and published the listing",
-    "Checked the public listing page and saw it in a UNIPORT search",
-    "Tried Connect with Stripe in Settings > Payouts"
+    "Read the homepage and the For landlords page, including the fee table",
+    "Created a landlord account (Nigeria / Rivers, phone number, no profile picture)",
+    "Filled in all 7 listing steps: details at ₦50,000 monthly with a ₦50,000 caution fee, location near UNIPORT, 7 amenities and house rules, a generated lease, 3 photos and my own description",
+    "Reached the Review & publish screen, which showed 'Audit Passed'"
   ],
   "could_not": [
-    "Say that I have 6 identical rooms available in one listing (no field for number of units, and no Hostel type)",
-    "Add more than one photo per room box, or upload several photos at once",
-    "Choose which photo is the cover",
-    "Connect Stripe payouts (error: payments not configured on this server)",
-    "Find out how long it takes for card rent to reach my bank"
+    "Publish my listing (failed twice with 'Could not publish')",
+    "Save the draft from the review step ('Could not save draft. Check your connection')",
+    "Open my Properties page or dashboard afterwards (stuck loading, then 'Something went wrong')",
+    "Find the exact Alakahia address in the map search",
+    "Add more than one photo per room slot (no space for my other room photos)",
+    "Find out when Stripe payouts actually reach my bank"
   ],
   "issues": [
     {
+      "severity": "blocker",
+      "title": "Publish listing fails every time with no reason given",
+      "page": "/landlord/properties/new?draft=E4JMpiSuWPjTeCgSfMB2",
+      "what_happened": "On step 7, after 'Audit Passed' and 'Ready to publish', tapping Publish listing showed 'Publishing…' and then the toast 'Could not publish. Your work is still here — save it as a draft and try again.' A second try did the same. The tool's problem list showed the console error 'Publish failed: Error: Media uploads are not configured.'",
+      "expected": "My listing goes live, or a clear message tells me what to fix.",
+      "steps": [
+        "Sign up as a landlord",
+        "Add property: fill all 7 steps with 3 photos",
+        "On Review & publish, tap Publish listing"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-51-18-636Z.png"
+    },
+    {
+      "severity": "blocker",
+      "title": "Landlord dashboard won't load after the failed publish",
+      "page": "/landlord",
+      "what_happened": "Opening /landlord/properties and then /landlord showed unstyled plain text ('Loading your dashboard / Loading page' plus empty bullet points) for more than 15 seconds. Then it showed 'Something went wrong. Please refresh the page or try again in a moment.' Try again did not help. The public homepage still loaded fine.",
+      "expected": "My dashboard and my saved draft open.",
+      "steps": [
+        "After a failed publish, open /landlord/properties",
+        "Wait, then open /landlord"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-53-01-763Z.png"
+    },
+    {
       "severity": "major",
-      "title": "No way to list a hostel with several identical rooms",
-      "page": "/landlord/properties/new",
-      "what_happened": "The property types are Self Contain, Flat / Apartment, BHK, Studio, Duplex, Bungalow, Terrace, Townhouse, Penthouse, Mansion and House. There is no Hostel, and no field for how many rooms or units are available. I had to make one Self Contain listing showing '1 Bed • 1 Bath' and write '6 rooms' in the description. Students see a card for one room.",
-      "expected": "A Hostel or multi-room type where I can say '6 rooms available' and have it go down as rooms are let, or clear guidance to make one listing per room.",
-      "steps": ["Sign in as a landlord", "Go to Properties > Add property", "Open the Property type dropdown", "Look for Hostel or a number-of-rooms field"],
+      "title": "Save draft on the review step says 'check your connection' when the connection is fine",
+      "page": "/landlord/properties/new?draft=E4JMpiSuWPjTeCgSfMB2",
+      "what_happened": "After the publish failure I tapped Save draft as the message told me to. I got 'Could not save draft. Check your connection, then press Save draft.' (console: 'Request failed (403)'). The header still said 'Draft saved 2 minutes ago · unsaved changes'.",
+      "expected": "The draft saves, or the message gives the real reason instead of blaming my connection.",
+      "steps": [
+        "Reach step 7 and let Publish fail",
+        "Tap Save draft"
+      ],
       "screenshot": ""
     },
     {
       "severity": "major",
-      "title": "Payout timing never explained, and Stripe for a Nigerian bank is unclear",
-      "page": "/landlord/account",
-      "what_happened": "The landlord page, the rent step and Settings > Payouts all say card rent is paid 'straight into your bank via Stripe', but none of them say how many days that takes or whether Nigerian banks work. Connect with Stripe showed 'Couldn't open Stripe: Payments are not configured on this server.'",
-      "expected": "A plain line like 'Card rent reaches your bank X working days after the student pays', plus confirmation that Nigerian bank accounts are supported.",
-      "steps": ["Go to /landlords and read the cost section", "Go to Settings > Payouts", "Click Connect with Stripe"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-57-19-538Z.png"
+      "title": "Only one photo per slot, and the slots don't fit a self-con or hostel",
+      "page": "/landlord/properties/new (step 5)",
+      "what_happened": "The slots are fixed: Kitchen, Living Room, Bedroom, Bathroom, Additional, each taking one photo. When I picked 3 room photos at once for Bedroom, nothing happened and no message appeared. A single photo worked. I had no room for my other room shots, and a self-con has no living room. Element positions also shift after each upload, so my building photo landed in Bathroom by mistake.",
+      "expected": "A gallery where I can add many photos (8 to 10) and order them, or at least several per room.",
+      "steps": [
+        "Go to step 5 Photos & video",
+        "Choose several photos at once for the Bedroom slot"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-50-23-624Z.png"
     },
     {
       "severity": "major",
-      "title": "Address suggestions reopen after picking one and cover the map",
-      "page": "/landlord/properties/new",
-      "what_happened": "On the Location step, every time I picked a suggestion the list popped up again with new suggestions. Pressing Escape didn't close it, and it covered the map, so I couldn't see or drag my pin. The search also didn't know Alakahia, and the first 'Choba Street' result put the pin in town (4.80, 7.00) instead of Choba by UNIPORT.",
-      "expected": "The list closes after I pick a result, so I can see the pin on the map and drag it to my gate.",
-      "steps": ["Add property > step 2 Location", "Type 'Alakahia Choba Port Harcourt' in Search the address", "Pick a suggestion", "The list reopens over the map"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-53-52-580Z.png"
+      "title": "No way to list a multi-room hostel; property types include 'BHK'",
+      "page": "/landlord/properties/new (step 1)",
+      "what_happened": "The property types are Self Contain, Flat, BHK, Studio, Duplex, Bungalow, Terrace, Townhouse, Penthouse, Mansion and House. There is no Hostel, and no way to say 6 identical rooms are available. 'BHK' isn't a term used in Nigeria.",
+      "expected": "A Hostel or 'rooms in a building' option, with the number of rooms available.",
+      "steps": [
+        "Add property",
+        "Open the Property type dropdown"
+      ],
+      "screenshot": ""
     },
     {
       "severity": "minor",
-      "title": "Only one photo per room box, and multi-select fails silently",
-      "page": "/landlord/properties/new",
-      "what_happened": "The photo step has fixed boxes (Kitchen, Living Room, Bedroom, Bathroom, Additional) that take one photo each. When I picked two photos at once for Bedroom, nothing happened and there was no message. It says 'You can add more any time', and after publishing it says 'At least 5 photos', but my hostel rooms have no kitchen or living room, so there's nowhere for my other room photos.",
-      "expected": "Several photos per box, or a general gallery, and an error message if a multi-photo pick isn't allowed.",
-      "steps": ["Add property > step 5 Photos", "Choose 2 photos at once in the Bedroom box", "Nothing is added"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-55-21-733Z.png"
+      "title": "Map search can't find Alakahia and says 'No match' even after I pick a result",
+      "page": "/landlord/properties/new (step 2)",
+      "what_happened": "Typing 'Alakahia' or 'Alakahia, Port Harcourt' only suggested 'Port Harcourt' and Port Harcourt streets in Uyo, Enugu, Abuja and Bonny. 'Choba' worked. After I picked 'Choba, Obia, Rivers, Nigeria', the pin and coordinates filled in, but the text under the field still said 'No match. Try the street and area…'.",
+      "expected": "Local areas near campus are found, and no 'No match' text appears after a successful pick.",
+      "steps": [
+        "Step 2 Location: type Alakahia in Search the address",
+        "Then type Choba and pick 'Choba, Obia, Rivers, Nigeria'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-48-43-687Z.png"
     },
     {
       "severity": "minor",
-      "title": "Can't choose the cover photo",
-      "page": "/properties/WGEvJ6Q2J21DbyFwRdMt",
-      "what_happened": "My listing card and public page lead with the study-desk photo I put under Living Room, not my bedroom or the building front.",
-      "expected": "A way to choose which photo shows first.",
-      "steps": ["Publish a listing with photos in several boxes", "Search UNIPORT on /properties", "Look at the card's cover photo"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-57-38-715Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "20% fee only shown as a percentage",
-      "page": "/landlord/properties/new",
-      "what_happened": "The rent step says 'Lodger keeps 20% and you receive 80%', but it doesn't show the naira amount for the rent I typed.",
-      "expected": "'Students pay ₦50,000, you receive ₦40,000 per month' worked out for me.",
-      "steps": ["Add property > step 1", "Type a rent"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-52-59-886Z.png"
+      "title": "Payout timing isn't explained, and the fee isn't shown in naira",
+      "page": "/landlords and /landlord/properties/new (step 1)",
+      "what_happened": "The pages say Stripe pays card rent to my bank minus a 20% fee, but never say when (same day? weekly?). On the rent field it only says 'you receive 80%'. It doesn't work out the ₦40,000, even though the landlord page says the fee is 'shown when you set your price'.",
+      "expected": "'You'll receive ₦40,000 per month' next to the rent, and a clear payout schedule.",
+      "steps": [
+        "Read the /landlords fee section",
+        "Type 50000 in Rent on step 1"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-47-53-363Z.png"
     },
     {
       "severity": "polish",
-      "title": "Jargon on the review step, and the caution fee is missing there",
-      "page": "/landlord/properties/new",
-      "what_happened": "The review step says 'Location Hub' and 'Proxied: University of Port Harcourt'. My ₦50,000 caution fee isn't in the review, though it does appear on the public page. The listing preview card has an empty grey strip where a photo should be.",
-      "expected": "Plain words like 'Nearest campus: University of Port Harcourt', the caution fee in the summary, and a photo in the preview.",
-      "steps": ["Complete steps 1-6 of Add property", "Look at step 7 Review & publish"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-56-01-864Z.png"
+      "title": "Jargon on the review screen; photo thumbnails blank",
+      "page": "/landlord/properties/new (step 7)",
+      "what_happened": "The review shows 'Location Hub', 'Proxied: University of Port Harcourt' and 'Audit Passed'. The 3 photo thumbnails are empty grey boxes, the listing card has no cover photo, and my description and caution fee aren't shown.",
+      "expected": "Plain words like 'Nearest campus', real photo previews, and every detail I entered.",
+      "steps": [
+        "Complete steps 1 to 6 and open Review & publish"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-50-52-255Z.png"
     },
     {
       "severity": "polish",
-      "title": "Not tuned for Nigeria in small places",
-      "page": "/auth/signup?type=landlord",
-      "what_happened": "The country list starts at Afghanistan, so I had to search for Nigeria. 'BHK' is a property type, which isn't a term we use here. The home page 'Popular' chips are only University of Lagos and Lagos. The dashboard said 'Welcome back' on my first visit. My one notification read 'Complete your profile so landlords...' even though I am the landlord.",
-      "expected": "Nigeria preselected, local property terms, UNIPORT among the popular searches, and landlord-specific wording.",
-      "steps": ["Sign up as a landlord", "Open the Country dropdown", "Open the notifications bell after signing up"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T11-52-35-371Z.png"
+      "title": "'Welcome back' on my very first visit; empty highlight on the homepage headline",
+      "page": "/landlord and /",
+      "what_happened": "Straight after creating my account, the dashboard said 'Welcome back, Emeka'. On the homepage, the headline 'minus the ___' showed an empty olive pill when I first looked.",
+      "expected": "'Welcome, Emeka' for new users, and the headline word visible straight away.",
+      "steps": [
+        "Create a new landlord account",
+        "Open / on a phone"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-45-56-970Z.png"
     }
   ],
   "liked": [
-    "The landlord page is clear about what is free and what costs money",
-    "Amenities in our own language: borehole water, generator or inverter, prepaid meter, own toilet and bathroom",
-    "The lease generator made a simple, sensible tenancy agreement in one tap",
-    "Drafts saved as I went",
-    "The public page shows students the full move-in cost (₦100,000 = first rent + caution fee)",
-    "A Views counter on my listing, so I can tell whether students see it",
-    "Share on WhatsApp straight after publishing",
-    "My listing showed up first when I searched UNIPORT"
+    "The For landlords page is honest and clear about fees, with a simple table",
+    "Sign-up was quick, with a searchable country and state list",
+    "Local amenities like borehole water, generator/inverter, prepaid meter and fenced and gated",
+    "The lease generator produced a simple, fair tenancy agreement that even mentions the prepaid meter",
+    "Monthly rent and a caution fee are supported",
+    "The listing form autosaves drafts, and the dashboard looks clean and professional"
   ],
-  "quote": "Listing my hostel on Lodger was quick and it looks professional, but the 20% card fee is heavy and I still don't know when the money lands.",
+  "quote": "It looks proper and serious, but I filled everything for my hostel and it just refused to publish, so no student can see my rooms yet.",
   "waiting_for": [
-    "My first student request or message on the Obi Lodge listing",
-    "Views to start counting after I share the link in UNIPORT WhatsApp groups"
+    "Lodger to fix publishing so my listing can go live",
+    "Checking whether my draft 'New Self-Contain Rooms at Emeka Lodge' survived"
   ]
 }

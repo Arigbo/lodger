@@ -1,168 +1,109 @@
 {
   "tester": "ngozi",
   "day": 1,
-  "mood": 3,
-  "summary": "Signed up easily and found a 2-bed in Yaba that fits our ₦120k budget, but the request with my friend wouldn't send and gave no reason why.",
+  "mood": 2,
+  "summary": "I signed up and set up my profile easily enough, but there are zero homes listed anywhere, so I couldn't browse or request a 2-bedroom near UNILAG.",
   "did": [
-    "Looked around the home page and opened the Yaba 2-bed listing before signing up",
-    "Created a student account (4 steps) and landed on the dashboard",
-    "Set currency to Naira in Settings and saved my profile",
-    "Filtered homes to 2 beds, up to ₦120,000",
-    "Saved the Modern 2-bed flat in Yaba to my shortlist",
-    "Viewed all 5 photos of the Yaba flat in the gallery",
-    "Opened the Request to rent form and found the 'I'm renting with a friend' option",
-    "Read the FAQ looking for how sharing and rent splitting work",
-    "Opened Share this home to send the flat to Adaeze on WhatsApp"
+    "Explored the homepage, FAQ, How it works and Contact pages",
+    "Created a student account (UNILAG, Lagos, phone 0800 000 0105)",
+    "Set currency to NGN and saved my profile (80% complete, no photo)",
+    "Opened Browse homes, set filters (Flat, 2 beds, up to ₦120,000) and searched UNILAG"
   ],
   "could_not": [
-    "Send a rental request with my friend added: tapping Send request did nothing and showed no error",
-    "Find out how a shared lease splits rent or whether my friend can pay her half herself",
-    "Add anything about myself (course, level, that I'm sharing) to my profile",
-    "Tell whether ₦120,000 / ₦85,000 is for the whole home or per room"
+    "Find any home to look at or request: 0 homes listed",
+    "Find any information about sharing a flat or splitting a lease with a friend",
+    "Contact support inside the app (only WhatsApp, email or phone)",
+    "Add a profile photo (skipped, no selfie in gallery)"
   ],
   "issues": [
     {
-      "severity": "major",
-      "title": "Send request silently does nothing when friend's name is a single name",
-      "page": "/student/properties/demo-prop-2",
-      "what_happened": "I ticked 'I'm renting with a friend', typed 'Adaeze' as her name, wrote my message and tapped Send request twice. Nothing happened: no error text, no toast, the dialog stayed open and the cursor just jumped into the friend's name box.",
-      "expected": "Either the request is sent, or a clear message under the field telling me what's wrong (e.g. 'Please enter first name and surname').",
-      "steps": [
-        "Sign in as a student and open /student/properties/demo-prop-2",
-        "Tap Request to rent",
-        "Type a message, tick 'I'm renting with a friend'",
-        "Enter only a first name in Friend's full name, leave phone empty",
-        "Tap Send request"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T11-56-40-457Z.png"
-    },
-    {
-      "severity": "major",
-      "title": "No explanation of how a shared lease or split rent works",
-      "page": "/student/properties/demo-prop-2",
-      "what_happened": "The friend option says 'You sign in Lodger; your friend signs the printed copy.' Nothing on the listing, request form or FAQ says who pays the rent, whether my friend can pay her half, or why she can't sign on her phone like me.",
-      "expected": "A short explanation of shared leases: who pays, whether rent can be split, and whether my friend can have her own Lodger account to sign and pay.",
-      "steps": [
-        "Open any listing while signed in and tap Request to rent",
-        "Tick 'I'm renting with a friend'",
-        "Look for how rent is split; check /faq too"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T11-56-09-488Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Typed message is lost when I cancel the request",
-      "page": "/student/properties/demo-prop-2",
-      "what_happened": "After the request wouldn't send I cancelled; the message I had typed to the landlord was gone.",
-      "expected": "Keep my draft message so I can come back and send it later.",
-      "steps": [
-        "Open Request to rent, type a message",
-        "Tap Cancel and open Request to rent again"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "minor",
-      "title": "Listing shows only 1 photo when signed out but 5 when signed in",
-      "page": "/properties/demo-prop-2",
-      "what_happened": "Before signing up, the Yaba flat showed 'Open image 1 of 1' with one photo that didn't fill the width. After signing in, the same listing showed 5 photos and 'View all 5 photos'.",
-      "expected": "Show all photos to everyone, so I can judge the place before making an account.",
-      "steps": [
-        "Signed out, open /properties/demo-prop-2 and count photos",
-        "Sign in and open /student/properties/demo-prop-2"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T11-52-25-804Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Unclear if rent is for the whole home or per room",
-      "page": "/student/properties/demo-prop-4",
-      "what_happened": "'Shared duplex with study room' is 3 bed at ₦85,000 a month and the Yaba flat is 2 bed at ₦120,000; neither says if that's the whole place or per room/person.",
-      "expected": "Say clearly 'for the whole flat' or 'per room'.",
-      "steps": [
-        "Open /student/properties/demo-prop-4 and read Costs and lease"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "minor",
-      "title": "Filters and currency don't use what I gave at signup",
+      "severity": "blocker",
+      "title": "No homes listed at all, though the homepage promises rooms you can request today",
       "page": "/student/properties",
-      "what_happened": "I chose Nigeria, Lagos and University of Lagos at signup, but Settings had Currency on 'Choose' and the filters had no school or state selected.",
-      "expected": "Naira and my school preselected.",
+      "what_happened": "Browse homes says '0 homes available to rent right now' and 'No homes listed yet', with or without filters, and searching UNILAG also returns nothing. The public /properties page shows the same. The homepage 'Available now: Rooms near campus you can request today' section shows no rooms either.",
+      "expected": "At least a few listings near UNILAG, or an honest homepage message and a way to get notified when homes near my school are listed.",
       "steps": [
-        "Sign up as a student choosing Nigeria / Lagos / UNILAG",
-        "Open Settings and look at Currency; open Browse homes > Filters"
+        "Sign in as a student",
+        "Tap Browse homes in the bottom bar",
+        "See 0 homes; open Filters, choose Flat / 2 beds / ₦120,000, tap Show 0 homes"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T11-54-18-850Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T14-50-44-721Z.png"
     },
     {
-      "severity": "minor",
-      "title": "No delay feedback after Create Account",
-      "page": "/auth/signup?type=student",
-      "what_happened": "After the 'Welcome to Lodger' message the button went back to 'Create Account' and the page sat there for a few seconds before moving to my dashboard. I almost tapped it again.",
-      "expected": "Keep showing a loading state until the dashboard opens.",
+      "severity": "major",
+      "title": "Nothing about sharing a flat, flatmates or splitting a lease",
+      "page": "/faq",
+      "what_happened": "I looked through the homepage, FAQ, How it works, my profile settings and the dashboard menu. There is no mention of sharing a home with a friend, adding a co-tenant to a request or lease, or splitting rent. My profile has no field to say I'm looking with a flatmate.",
+      "expected": "A FAQ answer or feature explaining how two students can request and sign for one flat together and split rent.",
       "steps": [
-        "Complete signup and tap Create Account on step 4"
+        "Open /faq and /how-it-works and look for anything about sharing",
+        "Open dashboard More menu and Settings; no flatmate or co-tenant option"
       ],
       "screenshot": ""
     },
     {
       "severity": "minor",
-      "title": "No 'about me' field in profile",
-      "page": "/student/account",
-      "what_happened": "Settings says personal details are shared with landlords, but there's only name, phone, school. Nowhere to add my course, level, or that I'm looking with a friend.",
-      "expected": "A short bio so landlords know who I am.",
+      "title": "Browse homes stuck on grey loading skeleton for 12+ seconds when opened directly",
+      "page": "/student/properties",
+      "what_happened": "Right after saving my profile I opened Browse homes and it showed only grey placeholder boxes ('Loading your dashboard / Loading page') for over 12 seconds. It only loaded after I went back to the dashboard and tapped Browse homes from the bottom bar.",
+      "expected": "The page loads in a few seconds, or shows an error with a retry button.",
       "steps": [
-        "Open /student/account and look at Personal details"
+        "Sign in, go to Settings and save a change",
+        "Go straight to /student/properties",
+        "Watch the grey skeleton stay on screen"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T11-53-40-504Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T14-49-49-325Z.png"
     },
     {
-      "severity": "polish",
-      "title": "Floating help button covers things on a small screen",
+      "severity": "minor",
+      "title": "Signup step 1 'Next' button did nothing at first",
       "page": "/auth/signup?type=student",
-      "what_happened": "The round ? button sits over the show-password eye on Confirm Password, and on the home page it covers the edge of the 'Lagos' popular chip.",
-      "expected": "Help button not covering controls on a 360px phone.",
+      "what_happened": "With Student already selected I tapped Next twice (even re-tapping Student first) and the form stayed on Step 1. After reloading and waiting a few seconds it worked. The button looks a bit faded while it isn't working.",
+      "expected": "Next works on the first tap, or clearly shows it is still loading.",
       "steps": [
-        "On a 360px wide screen, go to signup step 2 and look at Confirm Password"
+        "Open /auth/signup?type=student on a slow connection",
+        "Tap Next right away"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T11-52-46-991Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T14-47-10-305Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Rent filter doesn't say per month or per year",
+      "page": "/student/properties",
+      "what_happened": "The 'Most you can pay' box and the Up to ₦50,000 / ₦100,000 buttons don't say whether this is monthly or yearly rent. In Lagos many landlords quote yearly.",
+      "expected": "A clear '/month' or '/year' label.",
+      "steps": ["Open Browse homes", "Tap Filters and sort", "Look at 'Most you can pay'"],
+      "screenshot": ""
     },
     {
       "severity": "polish",
-      "title": "Home page headline shows as empty green block while loading",
-      "page": "/",
-      "what_happened": "On first load the word 'guesswork' was a blank green box and the headline looked half-faded until it finished animating.",
-      "expected": "Readable headline straight away on slow data.",
-      "steps": [
-        "Open / on slow mobile data and look at the headline immediately"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T11-51-39-143Z.png"
+      "title": "'BHK' property type is unfamiliar in Nigeria",
+      "page": "/student/properties",
+      "what_happened": "The Property Type list includes 'BHK' next to Self Contain and Flat. I have no idea what BHK means; Mansion and Penthouse also feel out of place for students.",
+      "expected": "Nigerian terms like Self Contain, Mini flat, Room and parlour, 2-bedroom flat.",
+      "steps": ["Open Filters and sort", "Open Property Type"],
+      "screenshot": ""
     },
     {
       "severity": "polish",
-      "title": "Listing pages titled 'Browse homes' instead of the home's name",
-      "page": "/student/properties/demo-prop-2",
-      "what_happened": "When signed in, the page/tab title on a listing says 'Browse homes · Lodger' rather than the listing name.",
-      "expected": "The home's name in the title, like the signed-out page.",
-      "steps": [
-        "Sign in and open any listing; check the tab title / top bar"
-      ],
+      "title": "School list not filtered by chosen state; currency not defaulted to Naira",
+      "page": "/auth/signup",
+      "what_happened": "After choosing Nigeria and Lagos, the school list still showed schools in every state (UNIPORT, UI, ABU...). Later in Settings, Currency said 'Choose' instead of NGN even though I'm in Nigeria. The country list also starts with Afghanistan, so I had to search for Nigeria.",
+      "expected": "Schools in Lagos first, Nigeria and NGN set by default.",
+      "steps": ["Sign up, choose Nigeria and Lagos, open School", "After signup open Settings and look at Currency"],
       "screenshot": ""
     }
   ],
   "liked": [
-    "No agent fee and the rent, caution fee and move-in cost are spelled out clearly",
-    "Signup was short and the dashboard greeted me by name",
-    "Filters with quick price buttons and Naira amounts",
-    "The 'I'm renting with a friend' option on the request form, exactly what I need",
-    "Photo gallery with thumbnails is easy to swipe",
-    "Share on WhatsApp button for sending a flat to my friend",
-    "Safety note: never send money before signing the lease in Lodger"
+    "Clear homepage message: free for students, no agent in the middle",
+    "Parents and sponsors section, my dad will like the payment records",
+    "Signup only takes a few steps and UNILAG search worked",
+    "Dashboard is clean and friendly ('Good afternoon, Ngozi')",
+    "Filters for borehole, generator/inverter, prepaid meter and own toilet are exactly what we care about",
+    "Short, plain FAQ answers"
   ],
-  "quote": "Lodger found us a 2-bed in Yaba for exactly our budget, but I couldn't send the request with Adaeze on it yet.",
+  "quote": "It looks nice and the sign-up is easy, but there's literally nothing to rent on it yet, so don't delete your agent's number.",
   "waiting_for": [
-    "Adaeze's full name (as on her ID) and phone number so I can send the shared request for the Yaba flat"
+    "Landlords to list 2-bedroom homes near UNILAG (Akoka / Bariga)"
   ]
 }

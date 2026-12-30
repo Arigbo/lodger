@@ -1,134 +1,168 @@
 {
   "tester": "chinedu",
   "day": 1,
-  "mood": 3,
-  "summary": "Signed up and published one room easily, but with no way to copy a listing, the other 7 rooms in the same compound mean typing everything again.",
+  "mood": 2,
+  "summary": "Signed up as a landlord and filled in all 7 steps for one room, but Publish failed with no reason and then the dashboard, properties page and sign-in all stopped working, so nothing is listed.",
   "did": [
-    "Read the landlord page and the 20% card fee",
-    "Created a landlord account (Chinedu Nwosu, Rivers, Nigeria)",
-    "Listed and published 'Self-contain room in Choba, 5 mins to UNIPORT gate' at ₦50,000/month with 3 photos, amenities, house rules and a generated lease",
-    "Saw the public listing page as a student would",
-    "Opened Add property again to start the next room"
+    "Read the For landlords page and the fees (free to list, 20% on card rent, no fee on offline transfers)",
+    "Created a landlord account (Rivers state, phone 0800 000 0107)",
+    "Filled all 7 listing steps for Room 3: self-contain, ₦45,000/month, ₦45,000 caution, UNIPORT, amenities, house rules",
+    "Generated a lease template from property data",
+    "Uploaded 3 photos (bedroom, living room, additional) that passed the photo check",
+    "Wrote my own description after the auto-draft came out too generic"
   ],
   "could_not": [
-    "Duplicate my first listing for the other rooms in the same building",
-    "Add one building with several rooms at different prices",
-    "Find Choba itself in the map address search",
-    "See the map pin clearly, because the address suggestions stayed open on top of it"
+    "Publish the listing ('Could not publish', tried 3 times)",
+    "Save the listing as a draft after publishing failed ('Could not save draft. Check your connection')",
+    "Open my Properties page ('Something went wrong')",
+    "Load the landlord dashboard (stuck on 'Loading your dashboard')",
+    "Sign in again ('Sign in as Landlord' button does nothing)",
+    "Upload more than one photo at once"
   ],
   "issues": [
     {
-      "severity": "major",
-      "title": "No way to duplicate a listing or add several rooms in one building",
+      "severity": "blocker",
+      "title": "Publish listing fails with 'Could not publish', no reason given",
+      "page": "/landlord/properties/new?draft=PhDil0xx6Tfd0ZQpWEuh",
+      "what_happened": "On Review & Submit it showed 'Audit Passed' and 'Ready to publish'. Pressing Publish listing showed 'Publishing...' and then a red toast: 'Could not publish. Your work is still here — save it as a draft and try again.' The first time I pressed it nothing seemed to happen at all. The browser tool also showed a console error: 'Publish failed: Error: Media uploads are not configured.'",
+      "expected": "My listing goes live, or a clear reason why not and what to fix.",
+      "steps": [
+        "Sign up as a landlord",
+        "Add property and fill all 7 steps with 3 photos",
+        "On Review & Submit press Publish listing"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-51-48-220Z.png"
+    },
+    {
+      "severity": "blocker",
+      "title": "After failed publish: Save draft fails, Properties errors, dashboard never loads, sign-in button dead",
       "page": "/landlord/properties",
-      "what_happened": "The actions menu on my listing only has Edit listing, View public page and Delete. A new listing starts blank, so for 7 more rooms in the same compound I have to type the address, search the map, tick the amenities, write the rules and generate the lease again for each room.",
-      "expected": "A 'Duplicate' action, or a way to add one building with many rooms, so only the title, rent and photos change per room.",
+      "what_happened": "Save draft said 'Could not save draft. Check your connection, then press Save draft.' (the browser tool showed a 403 console error, and my connection was fine). /landlord/properties showed 'Something went wrong' and Try again didn't help. /landlord stayed on 'Loading your dashboard' for over 15 seconds. On /auth/login, 'Sign in as Landlord' did nothing.",
+      "expected": "My draft is kept and I can get back into my account.",
       "steps": [
-        "Publish one listing",
-        "Go to Properties",
-        "Open the actions menu on the listing (only Edit / View public page / Delete)",
-        "Click Add property: the new form is blank"
+        "After the failed publish above, press Save draft",
+        "Open /landlord/properties",
+        "Open /landlord",
+        "Open /auth/login and press Sign in as Landlord"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T11-55-13-136Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-52-37-700Z.png"
     },
     {
-      "severity": "minor",
-      "title": "Address suggestions stay open on top of the map after choosing one",
-      "page": "/landlord/properties/new (step 2, Location)",
-      "what_happened": "I picked 'East - West Road, Obia' from the suggestions. The pin was set, but the list stayed open, even after I pressed Escape, and covered the map, so I couldn't check where the pin was.",
-      "expected": "The list closes when I pick a match, so I can see the pin and drag it to my gate.",
-      "steps": [
-        "Add property, go to step 2",
-        "Type 'East-West Road Choba' in Search the address",
-        "Pick the first match",
-        "The list stays over the map"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T11-53-39-947Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Map address search doesn't know Choba",
-      "page": "/landlord/properties/new (step 2, Location)",
-      "what_happened": "Searching 'Choba, Port Harcourt' gave 'Choba Street Port Harcourt' and some streets in Uyo and Enugu, but not Choba town by UNIPORT. Even though Choba is in the campus list as 'Choba, Port Harcourt'.",
-      "expected": "Choba (Obio-Akpor, near UNIPORT) shows up, since it's one of the two areas Lodger says it is starting in.",
-      "steps": [
-        "Add property, step 2",
-        "Type 'Choba, Port Harcourt' in Search the address",
-        "Look at the suggestions"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "minor",
-      "title": "'Draft for me' description reads like a robot ('and 1 more')",
-      "page": "/landlord/properties/new (step 6, Description)",
-      "what_happened": "The drafted description began 'Welcome to Self-contain room in Choba, 5 mins to UNIPORT gate, a beautiful self contain...' and listed amenities ending in 'and 1 more', like a button label, inside the sentence. It also said 'ample space' for a single self-contain.",
-      "expected": "A short, natural description that names all the amenities, which I could use without rewriting.",
-      "steps": [
-        "Add property with 6 amenities ticked",
-        "At step 6 click 'Draft for me'"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "minor",
-      "title": "No way to show I'm the caretaker, not the owner",
-      "page": "/landlord/properties/new (step 4, Lease Template)",
-      "what_happened": "The lease puts {{LANDLORD_NAME}}, which will be my name. The owner lives in Houston and I manage the block for him. I couldn't find anywhere to name the owner or show that I'm the agent or caretaker.",
-      "expected": "A way to put the owner's name on the lease, or to sign as 'caretaker for' the owner.",
-      "steps": [
-        "Add property, step 4",
-        "Click Generate from Property Data",
-        "Look at the Landlord line"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "polish",
-      "title": "Nigeria buried in the country list at signup",
-      "page": "/auth/signup?type=landlord (step 3)",
-      "what_happened": "The country list starts at Afghanistan, and I had to search to find Nigeria.",
-      "expected": "Nigeria at the top or already chosen, since Lodger is for Nigerian students.",
-      "steps": ["Sign up as landlord", "On step 3 open Select Country"],
-      "screenshot": ""
-    },
-    {
-      "severity": "polish",
-      "title": "Confusing words: 'Proxied', 'Location Hub', 'BHK'",
+      "severity": "major",
+      "title": "Address search can't find Choba and drops the pin far from campus",
       "page": "/landlord/properties/new",
-      "what_happened": "The review step says 'Location Hub' and 'Proxied: University of Port Harcourt'. The property type list includes 'BHK', which nobody here uses.",
-      "expected": "Plain words like 'Nearest campus: University of Port Harcourt', and types that we use here (single room, room and parlour).",
-      "steps": ["Add property", "Open the property type list at step 1", "Look at the Review & Submit step"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T11-55-00-649Z.png"
+      "what_happened": "Searching 'Choba, Port Harcourt' only offered a 'Choba Street' in Port Harcourt town. Picking it put the pin near D-Line/Agudama St, about 10km from UNIPORT, and the field still said 'No match. Try the street and area'. I had to type the coordinates in by hand.",
+      "expected": "Choba (the area next to UNIPORT) is found, since UNIPORT is one of the two launch campuses.",
+      "steps": [
+        "Add property, Location step",
+        "Search 'Choba, Port Harcourt'",
+        "Pick 'Choba Street Port Harcourt'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-48-24-668Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "No way to list a caretaker/managing agent separately from the owner on the lease",
+      "page": "/landlord/properties/new",
+      "what_happened": "The generated lease puts {{LANDLORD_NAME}} (my account name) as Landlord. I'm the caretaker managing for an owner abroad, and there's no field for the owner's name or for 'managed by'.",
+      "expected": "A way to name the property owner and show me as the managing caretaker, so the owner's proof is correct.",
+      "steps": [
+        "Add property, Lease Template step",
+        "Press Generate from Property Data"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-49-34-366Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "No way to list several rooms in one block",
+      "page": "/landlord/properties/new",
+      "what_happened": "I manage 8 rooms in one block. The listing flow is 7 steps for a single unit, with no 'units' or 'duplicate listing' option, so it looks like I'd have to do all of it 8 times.",
+      "expected": "Add several rooms in one building with shared address, amenities, rules and lease, and set each room's rent.",
+      "steps": [
+        "Add property",
+        "Look for a way to add several units"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Picking several photos at once silently uploads none",
+      "page": "/landlord/properties/new",
+      "what_happened": "On the Media step I picked 3 photos for the Bedroom box. Nothing was added and no message appeared. One photo at a time worked. Each box takes one photo only.",
+      "expected": "All the photos I picked get added, or a message tells me only one is allowed.",
+      "steps": [
+        "Media step",
+        "Choose 3 files in 'Add Bedroom'"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Photo slots don't fit a self-contain room",
+      "page": "/landlord/properties/new",
+      "what_happened": "The slots are Kitchen, Living Room, Bedroom, Bathroom and Additional. A self-contain has no living room, so I had to put a desk photo in 'Living Room' to reach 3 photos.",
+      "expected": "Slots that fit the property type, or a general multi-photo upload.",
+      "steps": [
+        "Pick property type Self Contain",
+        "Go to Media step"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-50-17-378Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Review step shows empty photo thumbnails and leaves out the caution fee",
+      "page": "/landlord/properties/new",
+      "what_happened": "Photos & videos showed three blank grey squares with '3 photos'. The caution fee I entered wasn't shown on the review card.",
+      "expected": "Real thumbnails and every price I entered, so I can check before publishing.",
+      "steps": [
+        "Fill all steps with a caution fee and 3 photos",
+        "Open Review & Submit"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-50-58-385Z.png"
     },
     {
       "severity": "polish",
-      "title": "Brand-new account greeted with 'Welcome back'",
+      "title": "Jargon and wrong-market wording in the listing flow",
+      "page": "/landlord/properties/new",
+      "what_happened": "Review shows 'Location Hub' and 'Proxied: University of Port Harcourt'. The property types include 'BHK'. Amenities include Dishwasher, Gym Access and Rooftop Access. The auto-drafted description began 'Welcome to Self-contain room near UNIPORT, Choba (Room 3), a beautiful self contain...'.",
+      "expected": "Plain words like 'Nearest campus', and options that fit student rooms in Nigeria.",
+      "steps": [
+        "Go through the Add property flow"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-50-40-159Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "'Welcome back' on first login; Nigeria not preselected in signup",
       "page": "/landlord",
-      "what_happened": "Right after creating my account, the dashboard said 'Welcome back, Chinedu'.",
-      "expected": "'Welcome, Chinedu' on the first visit.",
-      "steps": ["Create a new landlord account", "Look at the dashboard heading"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T11-52-29-866Z.png"
+      "what_happened": "Right after creating the account the dashboard said 'Welcome back, Chinedu'. In signup the country list started at Afghanistan and I had to search for Nigeria.",
+      "expected": "'Welcome, Chinedu' on the first visit, and Nigeria preselected or at the top.",
+      "steps": [
+        "Sign up as a new landlord"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-47-09-171Z.png"
     },
     {
       "severity": "polish",
-      "title": "Fee note doesn't show what I actually receive",
-      "page": "/landlord/properties/new (step 1)",
-      "what_happened": "Under Rent it says Lodger keeps 20% and I get 80%, but after I typed 50000 it didn't say 'you receive ₦40,000'. The amount also showed as 50000 with no comma.",
-      "expected": "'You receive ₦40,000 when paid by card' under the rent, formatted with commas.",
-      "steps": ["Add property", "Type 50000 in Rent"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T11-52-57-132Z.png"
+      "title": "Homepage headline has an empty highlighted box",
+      "page": "/",
+      "what_happened": "The hero says 'Your room near campus, minus the' followed by an empty olive-coloured box where a word should be.",
+      "expected": "The full headline is readable.",
+      "steps": [
+        "Open / on a 1366x768 laptop"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-45-57-180Z.png"
     }
   ],
   "liked": [
-    "The 20% fee is said plainly on the landlord page and again when you set the rent",
-    "Amenities are the ones students in Choba ask about: borehole, prepaid meter, fenced and gated, security",
-    "The generated lease is short, clear and fills in my rules and amenities",
-    "Drafts save as you go, with 'Draft saved' shown at each step",
-    "The public page adds up first rent plus caution fee (₦100,000 to move in) for students",
-    "Share on WhatsApp pops up right after publishing",
-    "The dashboard (requests, repairs, rent roll, transactions) looks like something I can show the owner"
+    "The For landlords page is honest about the 20% fee, and that transfers recorded offline cost nothing",
+    "Signup was quick and the state was carried into the listing form",
+    "The 7-step listing guide is clear, and drafts saved automatically at first",
+    "Generating a lease from my property details is simple and readable",
+    "UNIPORT was easy to pick as nearest campus"
   ],
-  "quote": "Putting up one room is easy and it looks professional, but if you have a whole block, get ready to type the same thing eight times.",
-  "waiting_for": []
+  "quote": "Lodger looks neat and says the right things, but I spent 20 minutes on one room and it wouldn't publish, so I still have 8 empty rooms.",
+  "waiting_for": [
+    "Lodger to fix publishing so my Room 3 listing can go live (not sure the draft was saved)"
+  ]
 }

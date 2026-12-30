@@ -1,121 +1,147 @@
 {
   "tester": "grace",
   "day": 1,
-  "mood": 4,
-  "summary": "Found my homes already on Lodger, screened two applicants by message, moved a repair along and got my Yaba flat to a 5/5 listing with photos, a caution fee and a lease template, but signup wasted my time and student profiles tell me almost nothing.",
+  "mood": 2,
+  "summary": "Signed up as a landlord and filled in all seven steps for my Akoka self-contain, but 'Publish listing' silently did nothing after a crash and re-login, and the draft lost my photos and description, so nothing is live.",
   "did": [
-    "Read the home page and the landlord page, including the 20% card fee",
-    "Tried to sign up, then signed in to my existing landlord account",
-    "Reviewed two pending rental requests (Tunde Bello, Amaka Eze)",
-    "Messaged both applicants asking about course, level and who pays",
-    "Moved the leaking kitchen tap repair to In progress",
-    "Added 4 photos to the Modern 2-bed flat in Yaba (now 5 photos, listing quality 5/5)",
-    "Generated a lease template, set a N100,000 caution fee, added borehole and generator amenities",
-    "Checked the flat's public page as a student would see it",
-    "Answered a new enquiry from Chiamaka about the budget room"
+    "Read the home page and the For landlords page, including the fee table",
+    "Created a landlord account (grace.okafor@testers.lodger), choosing Nigeria and Lagos",
+    "Started a listing for 'Self-contain near UNILAG main gate, Akoka': N650,000 a year, N100,000 caution fee",
+    "Set the location with a map pin and UNILAG as the nearest campus",
+    "Picked amenities and wrote house rules",
+    "Generated a lease template from the property data",
+    "Uploaded photos (twice) and wrote a description (twice)",
+    "Reached the Review & publish step"
   ],
   "could_not": [
-    "Create an account: the email was already registered, and I was only told after all four signup steps",
-    "See anything useful about applicants (course, level, phone, guarantor) on their profile",
-    "Accept a request straight away: the 'Accept & send lease' button is there, but a lease template is needed first, and the requests page doesn't say so"
+    "Publish the listing: pressing 'Publish listing' three times did nothing, and it stays a draft",
+    "Keep my photos and description in the draft after the crash and re-login",
+    "Open my Notifications page (it showed 'Something went wrong')",
+    "List my other four properties"
   ],
   "issues": [
     {
-      "severity": "major",
-      "title": "Student profile shows almost nothing to screen applicants on",
-      "page": "/landlord/tenants/demo-student-2",
-      "what_happened": "Clicking View profile on an applicant shows only name, university and email, plus 'No active tenancy' and an empty payment history. No course, level, phone number, guarantor or who pays the rent. The landlord page promised I'd see each student's profile to choose my tenant.",
-      "expected": "Course, level, phone number and ideally a sponsor/guarantor, so I can screen out time-wasters before accepting.",
-      "steps": ["Sign in as landlord", "Go to Requests", "Click Message on Amaka Eze", "Click View profile"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-53-47-123Z.png"
+      "severity": "blocker",
+      "title": "'Publish listing' does nothing, so the listing stays a draft",
+      "page": "/landlord/properties/new?draft=sVXSMLWEzjYEd5DnAvtK",
+      "what_happened": "On step 7 (Review & publish), which shows 'Audit Passed' and 'Ready to publish', I clicked 'Publish listing' three times across two attempts. No message, no error and no change of page. The Properties page still lists it under Drafts as 'Step 5 of 7 · 57% complete'. The header kept saying 'Draft saved X minutes ago · unsaved changes'.",
+      "expected": "The listing goes live with a confirmation, or a clear error saying what is missing.",
+      "steps": [
+        "Sign in as a landlord with a draft listing that was interrupted by a crash (see the next issue)",
+        "Continue the draft and fill steps 5-7",
+        "Click 'Publish listing' on Review & publish",
+        "Nothing happens; check /landlord/properties and it is still a draft"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-55-45-786Z.png"
     },
     {
       "severity": "major",
-      "title": "'Email already in use' only shown after all four signup steps",
-      "page": "/auth/signup?type=landlord",
-      "what_happened": "I filled in name, email and password, then country, state and phone, then reached the profile picture step and pressed Create Account. Only then was I sent back to step 2 with 'This email address is already in use'.",
-      "expected": "Tell me on the email step, and offer a 'Sign in instead' link right there.",
-      "steps": ["Go to /auth/signup?type=landlord", "Use an email that already has an account", "Complete all four steps", "Click Create Account"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-52-29-405Z.png"
+      "title": "Crash after step 1 of Add property, then dashboard stuck on 'Loading'",
+      "page": "/landlord/properties/new",
+      "what_happened": "After filling Basic Info and clicking Continue, I got the full-page 'Something went wrong' screen (the browser console showed a ChunkLoadError). 'Try again' did nothing. Reloading the page and opening /landlord/properties both stayed on the 'Loading your dashboard' skeleton for more than 15 seconds. The public header showed neither 'Sign in' nor my account, the login page once showed 'Vercel Security Checkpoint – Failed to verify your browser', and I had to sign in again.",
+      "expected": "Continue goes to step 2 (Location) without an error, and I stay signed in.",
+      "steps": [
+        "Create a new landlord account",
+        "Click Add property and fill in Basic Info",
+        "Click Continue"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-42-22-288Z.png"
     },
     {
-      "severity": "minor",
-      "title": "'Accept & send lease' shown with no warning that a lease template is missing",
-      "page": "/landlord/requests",
-      "what_happened": "The requests page shows a prominent 'Accept & send lease' button. Only on the property page did I learn 'Lease template: needed before you can accept a request'.",
-      "expected": "A note on the request card such as 'Add a lease template for this home first', linking to it.",
-      "steps": ["Sign in as landlord", "Open Requests", "Compare with the 'Improve this listing' box on the property page"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-52-53-639Z.png"
+      "severity": "major",
+      "title": "Draft loses uploaded photos and description; 'Save draft' gives no feedback",
+      "page": "/landlord/properties/new?draft=sVXSMLWEzjYEd5DnAvtK",
+      "what_happened": "I uploaded 4 photos and wrote a description, and went to Review. After the failed publish, I reopened the draft and it was back at step 5 showing '0 of 3 photos added', with the description empty. After I re-uploaded and clicked 'Save draft', the header still said 'Draft saved 6 minutes ago', so the save did not seem to happen.",
+      "expected": "Photos and description are kept in the draft, and 'Save draft' confirms that it saved.",
+      "steps": [
+        "Fill a draft up to Review & publish",
+        "Click 'Publish listing' (nothing happens)",
+        "Go to Properties, then Continue the draft",
+        "Photos and description are gone"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-53-03-833Z.png"
     },
     {
-      "severity": "minor",
-      "title": "Photo requirement contradicts itself (5 vs 3)",
-      "page": "/landlord/properties/demo-prop-2",
-      "what_happened": "The property page says 'At least 5 photos. Required: add at least 3 (kitchen, bathroom, bedroom)' while the listing had 1. The edit page says 'Listings need at least 3 photos' and 'This listing has 1 of the 3 photos it needs'.",
-      "expected": "One clear number used everywhere.",
-      "steps": ["Open a property with 1 photo", "Read 'Improve this listing'", "Click Edit listing and read the Photos section"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-54-45-171Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Map pin for the Yaba flat sits on the UNILAG campus",
-      "page": "/landlord/properties/demo-prop-2",
-      "what_happened": "The flat's address is 4 Herbert Macaulay Way, Yaba, but the map pin is on the University of Lagos grounds in Akoka.",
-      "expected": "The pin on Herbert Macaulay Way, so students can judge the commute properly.",
-      "steps": ["Open Modern 2-bed flat in Yaba in the landlord dashboard", "Scroll to Location"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-54-45-171Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Notifications say 'You're all caught up' above three unread items, and times don't match",
-      "page": "/landlord/notifications",
-      "what_happened": "The heading reads 'You're all caught up.' while three unread notifications are listed under it. Amaka's request shows 'about 2 hours ago' here but '2 days ago' on the Requests page. Tunde's studio request has no notification at all.",
-      "expected": "A heading that matches the unread count, consistent times, and a notification for every request.",
-      "steps": ["Sign in as landlord", "Open Notifications", "Compare with Requests"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-57-09-964Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Rent figure breaks onto two lines on property page",
-      "page": "/landlord/properties/demo-prop-2",
-      "what_happened": "On my laptop the Rent box shows '₦120,00' on one line and '0' on the next.",
-      "expected": "The full amount on one line.",
-      "steps": ["Open Modern 2-bed flat in Yaba in the dashboard on a 1366px-wide screen"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-54-38-252Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Home page headline shows an empty olive box after 'minus the'",
+      "severity": "major",
+      "title": "Home page showed 'Something went wrong' on first visit",
       "page": "/",
-      "what_happened": "The big headline reads 'Your room near campus, minus the' followed by a blank olive bar with no word in it.",
-      "expected": "The full headline, e.g. 'minus the guesswork'.",
-      "steps": ["Open / on a laptop"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-51-23-852Z.png"
+      "what_happened": "The very first load of the home page showed the error screen (ChunkLoadError in the console). 'Try again' did not help; a full reload did.",
+      "expected": "The home page loads first time.",
+      "steps": [
+        "Open / in a fresh browser"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-40-13-909Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Notifications page errors",
+      "page": "/landlord/notifications",
+      "what_happened": "The Notifications page showed 'Something went wrong. Please refresh the page or try again in a moment.' The sidebar has shown '1 new' since I signed up.",
+      "expected": "I can read my notification.",
+      "steps": [
+        "Sign in as a landlord",
+        "Open /landlord/notifications"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-56-23-715Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Address search says 'No match' after I picked a match",
+      "page": "/landlord/properties/new (Location step)",
+      "what_happened": "I chose 'Pedro Rd, Lagos 10, Lagos, Nigeria' from the suggestions and the pin dropped, but the hint under the field said 'No match. Try the street and area, or tap the map'.",
+      "expected": "A confirmation that the pin was placed from my choice.",
+      "steps": [
+        "On the Location step, type 'Pedro Road Akoka' in Search the address",
+        "Pick the first suggestion"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-45-49-315Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Fee note doesn't show what I will actually receive",
+      "page": "/landlord/properties/new (Basic Info)",
+      "what_happened": "The landlord page promises 'you see it when you set your price', but the Rent field only repeats '20% / 80%'. It doesn't say that I'd receive N520,000 from N650,000.",
+      "expected": "A live 'you receive N...' figure under the rent.",
+      "steps": [
+        "Add property, enter a rent"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-42-12-034Z.png"
     },
     {
       "severity": "polish",
-      "title": "Small wording issues: 'Lagos, Lagos', '0 seconds', US-style WhatsApp example",
-      "page": "/landlord/properties/demo-prop-2",
-      "what_happened": "Addresses show 'Yaba, Lagos, Lagos'. Just-sent messages show '0 seconds' in the conversation list. The signup WhatsApp example is 'https://wa.me/11234567890', and I wasn't sure what a 'WhatsApp URL' even is.",
-      "expected": "'Yaba, Lagos', 'just now', and simply asking for my WhatsApp number.",
-      "steps": ["Open any property page", "Send a message and look at the list", "Look at signup step 3"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T11-52-11-893Z.png"
+      "title": "Confusing words and options for Nigerian landlords",
+      "page": "/landlord/properties/new",
+      "what_happened": "The property types include 'BHK' and 'Mansion'. The amenities include Dishwasher, Gym Access and Rooftop Access. The Review step says 'Location Hub' and 'Proxied: University of Lagos'. The Media step has fixed room slots (Living Room etc.) that don't fit a self-contain. The review photo thumbnails show as empty grey boxes. The dashboard says 'Welcome back' to a brand-new user, and '1 item need you'.",
+      "expected": "Plain, local wording ('Nearest campus: University of Lagos'), relevant options, and real photo thumbnails on Review.",
+      "steps": [
+        "Go through Add property up to Review & publish"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-51-36-118Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Nigeria buried in a long world country list at signup",
+      "page": "/auth/signup?type=landlord",
+      "what_happened": "On step 3 the Country list starts at Afghanistan. I had to search to find Nigeria, even though the site is for Nigerian students.",
+      "expected": "Nigeria at the top or preselected.",
+      "steps": [
+        "Sign up, reach step 3, open Country"
+      ],
+      "screenshot": ""
     }
   ],
   "liked": [
-    "The landlord dashboard is clean and shows what needs me first (requests, repairs)",
-    "Messaging is quick and familiar, like WhatsApp",
-    "The maintenance board: one click to move a repair to In progress",
-    "Photos upload and save straight away",
-    "The listing quality score and 'Improve this listing' checklist",
-    "The public page shows a 'To move in' total (first rent plus caution fee) and a 'never pay before signing' warning, which makes me look professional",
-    "Generating a lease template from the listing details"
+    "The For landlords page is upfront about fees, with a clear table",
+    "Signup is short and the steps are clear",
+    "The dashboard looks clean and professional",
+    "The 7-step listing form is well organised, with a progress bar",
+    "The lease generator gave a sensible starting tenancy agreement with my details filled in",
+    "Photo uploads were fast, with a clear 'X of 3 photos added' counter",
+    "The UNILAG / Akoka focus and the nearest-campus picker"
   ],
-  "quote": "It's neat and makes my flats look professional, but it doesn't tell me enough about the students yet, so I still have to interrogate them myself.",
+  "quote": "It looks smart and the fees are honest, but I spent half an hour and couldn't get a single room published.",
   "waiting_for": [
-    "Tunde Bello's reply: is he leaving the self-contain, plus his course, level and who pays (studio request)",
-    "Amaka Eze's reply: alone or sharing, course, who pays (2-bed flat request)",
-    "Chiamaka Okafor's reply and possible request for the budget room on St. Finbarr's Road",
-    "Plumber to fix Tunde's kitchen tap (marked In progress)"
+    "Lodger to fix publishing so my Pedro Road self-contain draft can go live",
+    "Nothing from students yet, because no listing is visible"
   ]
 }

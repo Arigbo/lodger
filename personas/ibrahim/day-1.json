@@ -1,132 +1,135 @@
 {
   "tester": "ibrahim",
   "day": 1,
-  "mood": 3,
-  "summary": "Read the privacy policy and terms, signed up as a UNIPORT student, found nothing in Choba at first, then saved two Choba listings once they appeared and sent one landlord my questions in writing.",
+  "mood": 2,
+  "summary": "Read the policies, signed up and set up my profile without trouble, but there are no homes at all on Lodger, so I could not start my search.",
   "did": [
     "Read the privacy policy, terms of service and FAQ",
-    "Created a student account (UNIPORT, Rivers, phone number), skipped the photo",
-    "Set my currency to Nigerian naira in Settings",
-    "Searched for Choba, Port Harcourt and UNIPORT",
-    "Read the 'Quiet studio for postgraduates' listing (Lagos) to see what a listing shows",
-    "Saved 'Self-contain room in Choba, 5 mins to UNIPORT gate' and 'New self contain rooms at Obi Lodge, Choba'",
-    "Messaged landlord Chinedu Nwosu with four written questions about the Okoro Street room"
+    "Created a student account (UNIPORT, Rivers, phone 0800 000 0104)",
+    "Set currency to NGN in Settings and saved my profile",
+    "Browsed homes signed out and signed in, searched 'Choba', filtered for a Studio up to ₦70,000",
+    "Checked notifications, the Leases page and the Contact support page"
   ],
   "could_not": [
-    "Find any home near UNIPORT/Choba on my first searches, even though the homepage advertises Choba and UNIPORT",
-    "Get the 'Choba' search to show the Choba room the homepage was already showing",
-    "Read the lease wording before sending a request",
-    "Add a short bio to my profile (the privacy policy mentions one, but Settings has no field for it)",
-    "Find out from the FAQ whether I can withdraw a request or what happens if a landlord never replies"
+    "Find any home to view: the site lists 0 homes",
+    "Find what happens if I withdraw a request or a landlord never replies",
+    "Add a bio to my profile (the privacy policy mentions one)",
+    "Save a search or ask to be alerted when a matching studio is listed",
+    "Read a sample lease before committing",
+    "Get back to my dashboard from the home page header while signed in"
   ],
   "issues": [
     {
-      "severity": "major",
-      "title": "Homepage shows a Choba listing, but the Choba search says 0 homes",
-      "page": "/properties?q=Choba",
-      "what_happened": "The homepage hero showed 'Self-contain room in Choba, 5 mins to UNIPORT gate' (N50,000). I clicked the 'Choba' popular search chip right below it and the browse page said '4 homes available near campus' and '0 homes, No homes match'. A few minutes later the student browse page listed 6 homes, two of them in Choba. Earlier, searches for Choba, Port Harcourt and UNIPORT on the student browse page also returned 0.",
-      "expected": "The browse page and search should show the same homes the homepage is showing, especially for the area the homepage suggests.",
-      "steps": [
-        "Open / and look at the hero cards: a Choba listing is shown",
-        "Click the 'Choba' popular search chip under the search box",
-        "See '4 homes available' and '0 homes' for Choba"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T11-56-18-907Z.png"
+      "severity": "blocker",
+      "title": "No homes listed at all, even though the home page promises rooms you can request today",
+      "page": "/properties",
+      "what_happened": "Browse homes says '0 homes available near campus' and 'No homes listed yet', signed out and signed in, with and without the search 'Choba'. The home page has a section headed 'Available now: Rooms near campus you can request today'.",
+      "expected": "At least some listings near UNIPORT/Choba, or honest wording on the home page that Lodger is just launching.",
+      "steps": ["Open /properties", "See 0 homes", "Search 'Choba' and press Enter", "Still 0 homes"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-46-51-473Z.png"
     },
     {
       "severity": "major",
-      "title": "UNIPORT/Choba heavily advertised but no homes there at first, and no way to get alerted",
+      "title": "Home page header has no account, Dashboard or Sign in button, and half the headline disappears",
+      "page": "/",
+      "what_happened": "While signed in, after waiting about 7 seconds, the top bar on the home page shows only the logo and four links: no Dashboard, account or Sign in button. The headline shows only 'minus the agent wahala.'; 'Your room near campus,' and the paragraph under it are gone, leaving a large empty gap. On my first visit, signed out, the highlighted word was an empty green box. The Sign in / Get started buttons were also missing on /properties while I was signed out. The Contact page, by contrast, showed my Dashboard button.",
+      "expected": "A stable headline, and the header always shows Sign in when signed out or Dashboard/account when signed in.",
+      "steps": ["Sign in as a student", "Open /", "Wait a few seconds", "Look at the top-right of the header and the headline"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-50-44-053Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Phone-sharing hint in Settings contradicts the privacy policy",
+      "page": "/student/account",
+      "what_happened": "Settings says Phone is 'Shared only with people you rent with', while the section header says personal details are 'Shared with landlords when you send a request', and the privacy policy says the landlord sees your phone number and legal name when you send a rental request.",
+      "expected": "One consistent statement about who sees my phone number and when.",
+      "steps": ["Open /student/account", "Read the hint under Phone", "Compare it with section 3 of /privacy"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-48-38-247Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "No answer to what happens on cancelling a request, an unresponsive landlord, or deposits and refunds",
+      "page": "/faq",
+      "what_happened": "The FAQ and terms do not say whether I can withdraw a rental request, what happens if a landlord never replies, or how deposits and refunds work (terms only say 'Refunds and deposits follow the lease').",
+      "expected": "FAQ entries on withdrawing a request, landlord response times or expiry, and deposits and refunds.",
+      "steps": ["Open /faq", "Look under Students and Payments"],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Rent filter does not say per month or per year",
       "page": "/student/properties",
-      "what_happened": "The homepage says 'From Akoka to Choba', 'We're starting near UNILAG and UNIPORT' and uses Choba as the search example, but when I signed up all 4 homes were near UNILAG in Lagos. Searching Choba, Port Harcourt or UNIPORT gave 'No homes match' with no option to be told when something is listed.",
-      "expected": "Either homes near UNIPORT, or an honest note that Port Harcourt is coming soon, with a 'notify me when homes are listed near my school' option.",
-      "steps": [
-        "Sign up as a UNIPORT student",
-        "Go to Browse homes and search 'UNIPORT' or 'Choba'"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T11-55-01-358Z.png"
+      "what_happened": "The 'Most you can pay' box and the presets (Up to ₦50,000 ... ₦400,000) do not say whether the amount is monthly or yearly. Landlords around Choba often quote yearly rent.",
+      "expected": "Label the period clearly, for example '/month' or '/year'.",
+      "steps": ["Open Browse homes", "Click Filters and sort", "Look at 'Most you can pay'"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-49-36-581Z.png"
     },
     {
       "severity": "minor",
-      "title": "Map shows Mapbox, but the privacy policy doesn't list Mapbox",
-      "page": "/student/properties/demo-prop-3",
-      "what_happened": "The listing map credits 'Leaflet, Mapbox, OpenStreetMap' and has a Mapbox 'Improve this map' link. The privacy policy lists OpenStreetMap as the map tile provider that receives my IP address, and does not mention Mapbox.",
-      "expected": "The privacy policy lists every company that receives my data when a map loads.",
-      "steps": [
-        "Open any listing and scroll to 'Where you'll live'",
-        "Compare the map credits with section 3 of /privacy"
-      ],
+      "title": "No bio field on the profile, though the privacy policy mentions one",
+      "page": "/student/account",
+      "what_happened": "The privacy policy lists a short bio and WhatsApp/X links as part of my public profile, but Settings has no field for them. I wanted to tell landlords I am a quiet postgraduate.",
+      "expected": "A bio field, or a privacy policy that matches what the site actually collects.",
+      "steps": ["Open /student/account", "Look for a bio field"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-48-38-247Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Cannot save a search or get alerts for new matching homes",
+      "page": "/student/properties",
+      "what_happened": "With no results, the only message is 'Check back soon'. There is no way to save my filters or be notified when a matching studio near UNIPORT is listed.",
+      "expected": "A 'notify me' or saved-search option, especially while there are no listings.",
+      "steps": ["Open Browse homes", "Apply filters", "See no results and no alert option"],
       "screenshot": ""
     },
     {
-      "severity": "minor",
-      "title": "Who sees my phone number: Settings and privacy policy say different things",
-      "page": "/student/account",
-      "what_happened": "Settings says my phone is 'Shared only with people you rent with'. The privacy policy says the landlord sees my email, phone number and legal name as soon as I send a rental request.",
-      "expected": "The same, accurate wording in both places, e.g. 'Shared with landlords you send a request to'.",
-      "steps": [
-        "Open Settings and read the note under Phone",
-        "Open /privacy section 3 'Other users'"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T11-54-02-109Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "No bio field, though the welcome note asks me to complete my profile",
-      "page": "/student/account",
-      "what_happened": "The welcome notification says to complete my profile so landlords can trust me, and the privacy policy mentions a short bio and WhatsApp/X links, but Settings only has name, phone, school, location and currency. The only thing missing for 100% is a photo.",
-      "expected": "A short bio field so I can tell landlords I'm a quiet postgraduate tenant.",
-      "steps": [
-        "Open Settings > Profile"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "minor",
-      "title": "Can't read the lease or the caution-fee refund terms before requesting",
-      "page": "/properties/KHVq5Nd0nXvKXHglGHw2",
-      "what_happened": "The listing says the N50,000 caution fee is 'refundable' but not on what conditions or how quickly, and there is no way to preview the lease before sending a request. The terms say refunds 'follow the lease'. The FAQ doesn't say whether I can withdraw a request or what happens if a landlord doesn't reply.",
-      "expected": "A preview of the landlord's lease template or at least the refund conditions on the listing, and FAQ answers about withdrawing a request and unresponsive landlords.",
-      "steps": [
-        "Open the Choba self-contain listing and read 'Costs and lease'",
-        "Look for a lease preview; read /faq"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T11-57-05-069Z.png"
-    },
-    {
       "severity": "polish",
-      "title": "No confirmation after saving settings",
-      "page": "/student/account",
-      "what_happened": "I changed currency to NGN and pressed Save changes. The button just greyed out again; I saw no 'Saved' message.",
-      "expected": "A short 'Changes saved' confirmation.",
-      "steps": [
-        "Open Settings, change Currency, click Save changes"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T11-54-02-109Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Country list doesn't start with Nigeria; homepage headline shows an empty box mid-animation",
+      "title": "Signup country list not defaulted to Nigeria, and school list ignores the chosen state",
       "page": "/auth/signup?type=student",
-      "what_happened": "On sign-up the country list starts at Afghanistan, so I had to search for Nigeria on a Nigerian site. Separately, on my first homepage visit the headline read 'minus the' followed by an empty olive box; on a later visit it showed 'paperwork.', so it seems to be an animation caught between words.",
-      "expected": "Nigeria preselected or at the top; the headline never shows an empty box.",
-      "steps": [
-        "Start student sign-up and open the Country dropdown",
-        "Open / and watch the headline"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T11-51-23-434Z.png"
+      "what_happened": "Country starts blank with every country in the world, although Lodger is only in Nigeria. After choosing Rivers, the school list still starts with Lagos schools.",
+      "expected": "Nigeria preselected, and schools in the chosen state shown first.",
+      "steps": ["Open /auth/signup?type=student", "Click Next twice", "Open Country, then pick Rivers and open School"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-47-54-641Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Odd property types for student housing",
+      "page": "/student/properties",
+      "what_happened": "The Property Type filter offers 'BHK', 'Penthouse' and 'Mansion'. BHK is not a term used in Nigeria.",
+      "expected": "Types students here actually use (self contain, room in a flat, studio, mini flat).",
+      "steps": ["Open Filters", "Open Property Type"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-49-23-561Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Cookie notice covers the hero search button on a 1366x768 laptop",
+      "page": "/",
+      "what_happened": "On first visit the cookie banner sits over the 'Search homes' button until dismissed.",
+      "expected": "The banner does not cover the main call to action.",
+      "steps": ["Open / in a fresh browser at 1366x768"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-45-57-081Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "No way to download my data or set email preferences in Settings",
+      "page": "/student/account",
+      "what_happened": "Settings has profile, password, sign out and delete account, but no option to export my data or control notification emails.",
+      "expected": "A data download option and notification preferences.",
+      "steps": ["Open /student/account", "Scroll through all sections"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-48-55-868Z.png"
     }
   ],
   "liked": [
-    "The privacy policy and terms are clear and honest (NDPA, Stripe for cards, listings not inspected unless marked)",
-    "Cookie notice says essential cookies only, no advertising or analytics",
-    "Separate legal name for contracts at sign-up",
-    "The delete-account section explains exactly what is kept and why",
-    "Listings show rent, caution fee, total to move in, lease length and house rules up front",
-    "The message to the landlord is tagged with the listing it's about, good for my records",
-    "Clean, readable dashboard with a 5-step progress tracker"
+    "Privacy policy is clear, cites the NDPA 2023 and names every service provider",
+    "Terms honestly say unchecked listings have not been inspected, and warn never to pay before signing a lease",
+    "Separate display name and legal name for contracts",
+    "Signup was quick and the dashboard is tidy, with a clear 5-step progress tracker",
+    "Delete account section explains exactly what is removed and what is kept",
+    "Contact page gives WhatsApp, email and a real phone number, plus how to report someone asking for payment outside Lodger",
+    "Filter amenities fit local life: borehole water, generator or inverter, prepaid meter"
   ],
-  "quote": "Lodger is well thought out and honest about fees and data, but the Port Harcourt homes are only just appearing, and search didn't keep up with the homepage.",
+  "quote": "Lodger reads like it was written by people who care about leases and receipts, but right now there isn't a single room on it.",
   "waiting_for": [
-    "Reply from landlord Chinedu Nwosu about the caution fee refund, the light bill, any other charges and a viewing of the Okoro Street self-contain in Choba"
+    "Studios near UNIPORT/Choba to be listed so I can start looking"
   ]
 }

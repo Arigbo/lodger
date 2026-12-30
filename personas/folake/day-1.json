@@ -1,150 +1,140 @@
 {
   "tester": "folake",
   "day": 1,
-  "mood": 3,
-  "summary": "I opened an account and published my first self-contain with photos, but listing it was long, and with no way to copy it, my other two rooms will mean typing everything again.",
+  "mood": 2,
+  "summary": "I signed up easily and filled in all seven steps for my first self-contain with photos, but the site would not let me publish or even save it at the end, so my room is not listed.",
   "did": [
-    "Read the For landlords page and the fees",
-    "Created a landlord account (4 steps)",
-    "Published Room 1 (₦50,000 monthly, ₦50,000 caution fee) with 4 photos, amenities, house rules and a lease made by the generator",
-    "Wrote my own description after the 'Draft for me' text came out awkward",
-    "Checked the public page that students will see",
-    "Started Room 2 and saved it as a draft"
+    "Read the home page and the For landlords page",
+    "Created a landlord account (folake.adeyemi@testers.lodger)",
+    "Filled in all 7 steps for one self-contain near the UNILAG gate: rent ₦50,000 a month, caution fee, location, amenities, house rules, a generated lease, 4 photos, my own description",
+    "Got back to my draft after the page crashed"
   ],
   "could_not": [
-    "Copy Room 1 to make Room 2 and Room 3 (there is no copy option)",
-    "See the map pin after picking my address, because the list of suggestions stayed over the map",
-    "Find out what the '1 thing to improve' on my listing quality is",
-    "Find my Room 2 draft on the Properties page"
+    "Publish my listing: 'Could not publish' every time (3 tries)",
+    "Save the draft from the last step: 'Could not save draft. Check your connection'",
+    "List my other two self-contains (I stopped because the first one would not publish)",
+    "Open my Properties page at the end: it got stuck on 'Loading your dashboard'"
   ],
   "issues": [
     {
-      "severity": "major",
-      "title": "No way to copy a listing for identical rooms on the same compound",
-      "page": "/landlord/properties",
-      "what_happened": "The Actions menu on my listing only has Edit listing, View public page and Delete. When I started a new property, everything was empty again: address, campus, map pin, amenities, rules and lease, even though Room 2 is on the same compound as Room 1.",
-      "expected": "A 'Duplicate' or 'Add another room like this' button that keeps the address, amenities, rules and lease, so I only change the title, rent and photos.",
+      "severity": "blocker",
+      "title": "Publishing a listing always fails; Save draft fails too",
+      "page": "/landlord/properties/new?draft=QZglWKHtbySFG96yntyJ",
+      "what_happened": "On step 7 (Review & publish) the page says 'Audit Passed' and 'Ready to publish'. Pressing 'Publish listing' showed a red box: 'Could not publish. Your work is still here, save it as a draft and try again.' Pressing Save draft then said 'Could not save draft. Check your connection, then press Save draft.' My connection was fine. I tried three times. The browser tool also showed a page error: 'Publish failed: Error: Media uploads are not configured.'",
+      "expected": "My listing goes live, or at least a clear message that tells me what is wrong and what to do.",
       "steps": [
-        "Publish one property",
-        "Go to Properties and tap the actions button on the listing",
-        "Only Edit, View and Delete are there",
-        "Tap Add property: all 7 steps start empty"
+        "Sign up as a landlord",
+        "Add property and fill in steps 1 to 6, adding 4 photos on step 5",
+        "On step 7 press Publish listing",
+        "See the 'Could not publish' red box, then press Save draft and see 'Could not save draft'"
       ],
-      "screenshot": ""
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T14-52-52-859Z.png"
     },
     {
       "severity": "major",
-      "title": "Saved draft does not show on the Properties page",
-      "page": "/landlord/properties",
-      "what_happened": "I saved Room 2 as a draft and went to Properties. Only Room 1 was listed: the All tab showed 1, and there was no Drafts tab. I thought my work was lost. I only found it later under 'Action inbox' on the home page.",
-      "expected": "Drafts listed on the Properties page with the other properties, marked 'Draft', with a way to continue.",
+      "title": "'Something went wrong' crash after step 1 of Add property",
+      "page": "/landlord/properties/new",
+      "what_happened": "After filling in step 1 (Basic details) and pressing Continue, the whole page turned into 'Something went wrong'. 'Try again' did nothing. The browser tool showed a ChunkLoadError. Opening the page again brought up the security checkpoint, then a page stuck on 'Loading your dashboard'. I found my draft only by going to the Properties page.",
+      "expected": "Go on to step 2 (Location).",
       "steps": [
-        "Start Add property, fill step 1, continue to step 2",
-        "Tap Save draft",
-        "Open Properties: the draft is not there",
-        "Open Home: it is in the Action inbox"
+        "Landlord dashboard, Add property",
+        "Fill in step 1 and press Continue"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T12-03-35-305Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T14-42-27-928Z.png"
     },
     {
-      "severity": "minor",
-      "title": "Address suggestions stay open and cover the map after picking one",
-      "page": "/landlord/properties/new (step 2, Location)",
-      "what_happened": "I typed my address and tapped 'Iwaya Road'. It said 'Pin set', but the list of suggestions stayed open over the map, and it stayed even after I pressed Escape. I could not see where the pin went.",
-      "expected": "The suggestion list closes after I pick one, so I can see the pin on the map.",
-      "steps": [
-        "Add property, go to step 2",
-        "Type 'Iwaya Road Akoka' in Search the address",
-        "Tap the first suggestion",
-        "The list stays over the map"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T11-55-37-320Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Lease template shows code-like {{PLACEHOLDERS}} and no preview with my details",
-      "page": "/landlord/properties/new (step 4, Lease template)",
-      "what_happened": "'Generate from Property Data' wrote a lease full of words like {{LANDLORD_NAME}}, {{RENT}} and {{RULES}}, and a note about 'Variables in {{DOUBLE_BRACES}}'. It looks like computer code, and I cannot check that my rent and rules are correct.",
-      "expected": "A preview with my name, my ₦50,000 rent and my rules filled in, and plain words explaining that the student's name and dates get added later.",
-      "steps": [
-        "Add property, go to step 4",
-        "Tap Generate from Property Data"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T11-57-34-806Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "'Draft for me' description reads badly",
-      "page": "/landlord/properties/new (step 6, Description)",
-      "what_happened": "The draft began 'Welcome to Self-contain room 1, Akoka, short walk to UNILAG gate, a beautiful self contain...', which is my title pasted into the sentence. It listed amenities and ended with 'and 1 more', and said 'ample space' for a single room.",
-      "expected": "A natural sentence that names all the amenities and does not repeat the title word for word.",
-      "steps": [
-        "Add property with a long title and 6 amenities",
-        "At step 6, tap Draft for me"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "minor",
-      "title": "Listing quality says '1 thing to improve' but not what it is",
-      "page": "/landlord/properties/{id}",
-      "what_happened": "My property page shows 'Listing quality 4/5, 1 thing to improve', but it does not say what to improve, and I found nothing to tap there.",
-      "expected": "It tells me what is missing, for example 'Add the room size', with a button to fix it.",
-      "steps": [
-        "Publish a listing",
-        "Open it from Properties",
-        "Look at the Listing quality card"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "polish",
-      "title": "Confusing words: 'Location Hub', 'Proxied', 'WhatsApp URL'",
-      "page": "/landlord/properties/new (step 7) and /auth/signup",
-      "what_happened": "The review step says 'Location Hub' and 'Proxied: University of Lagos'. Signup asks for a 'WhatsApp URL', and the example (https://wa.me/11234567890) is not a Nigerian number.",
-      "expected": "Plain words like 'Location' and 'Nearest campus: University of Lagos', and a field that just asks for my WhatsApp number.",
-      "steps": [
-        "Sign up as a landlord: step 3 shows WhatsApp URL",
-        "Add a property and reach step 7"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T11-52-26-974Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "'Welcome back' on my very first visit, and other small wording",
-      "page": "/landlord",
-      "what_happened": "Straight after creating my account, the dashboard said 'Welcome back, Folake'. The Action inbox says '1 item need you' (should be 'needs'). After publishing, the share box tells me to send the listing 'to a friend, roommate or parent', which is student wording, and nothing says 'your listing is live'.",
-      "expected": "'Welcome, Folake' the first time, correct grammar, and a clear 'Your listing is live' message for landlords.",
-      "steps": [
-        "Create a new landlord account and land on the dashboard",
-        "Publish a listing and read the share box"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T12-00-21-439Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Empty green box in the home page headline",
+      "severity": "major",
+      "title": "Security checkpoint, and pages that load without their design",
       "page": "/",
-      "what_happened": "On the home page, the headline 'minus the' was followed by a big green box with nothing written inside when I first looked. The page text says 'guesswork', but I could not see it.",
-      "expected": "The word shows inside the box straight away.",
+      "what_happened": "The first visit and several later page opens showed 'Vercel Security Checkpoint: Failed to verify your browser, Code 21'. Opening the page again usually worked. Twice a page then came up with no design: on the home page a huge stretched photo filled the screen with plain typewriter text under it, and the dashboard was stuck on plain 'Loading your dashboard' with empty bullet points.",
+      "expected": "The site opens normally every time and looks the same as the neat landlord page.",
       "steps": [
         "Open / on a phone",
-        "Look at the headline"
+        "Sometimes the checkpoint appears; open the page again",
+        "Sometimes the page shows with no styling"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T11-51-23-540Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T14-40-27-552Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Lease template full of {{CURLY_BRACKETS}} and 'Generate from Property Data' does not fill in my details",
+      "page": "/landlord/properties/new (step 4)",
+      "what_happened": "The generated lease shows {{LANDLORD_NAME}}, {{PROPERTY_ADDRESS}}, {{RENT}} and so on, with the note 'Variables in {{DOUBLE_BRACES}} will be replaced during lease generation.' The button says 'from Property Data' but even my name and address were not filled in.",
+      "expected": "A plain preview with my own name, address and rent filled in, and wording a non-technical landlord understands.",
+      "steps": [
+        "Add property, step 4",
+        "Press Generate from Property Data"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T14-47-14-982Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Address search says 'No match' after I picked a match",
+      "page": "/landlord/properties/new (step 2)",
+      "what_happened": "I typed 'Akoka, Lagos', picked 'Akoka Road Lagos 10' from the list, and the box under it said 'No match. Try the street and area, or tap the map'. A pin did appear and latitude and longitude were filled in.",
+      "expected": "A message saying the pin was placed.",
+      "steps": [
+        "Step 2 Location, type Akoka, Lagos in Search the address",
+        "Pick Akoka Road from the list"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T14-44-41-504Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "The 20% fee is not shown in naira when I set my rent",
+      "page": "/landlord/properties/new (step 1)",
+      "what_happened": "The landlord page says the fee is 'shown when you set your price', but step 1 only says 'Lodger keeps 20%... you receive 80%'. It does not tell me what I will actually receive on ₦50,000. The rent box shows 50000 with no comma.",
+      "expected": "'You receive ₦40,000 when paid by card' under the rent, and 50,000 written with a comma.",
+      "steps": [
+        "Add property, step 1, type 50000 in Rent"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T14-42-17-088Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Review page photo thumbnails are empty grey boxes; description and caution fee not shown",
+      "page": "/landlord/properties/new (step 7)",
+      "what_happened": "The 4 photo boxes on the review step were empty grey squares. My description and caution fee did not appear anywhere on the review. The header said 'unsaved changes'.",
+      "expected": "See my own photos, description and caution fee before publishing.",
+      "steps": [
+        "Fill in steps 1 to 6 and go to step 7"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T14-51-12-834Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Confusing words: 'Proxied', 'Location Hub', 'WhatsApp URL', 'ZIP code', 'Welcome back'",
+      "page": "/auth/signup, /landlord, /landlord/properties/new",
+      "what_happened": "The review says 'Location Hub' and 'Proxied: University of Lagos'. Signup asks for a 'WhatsApp URL'. The postal code box says 'ZIP code'. The dashboard said 'Welcome back' on my very first visit. The country list starts at Afghanistan, not Nigeria. Property types include BHK and Mansion.",
+      "expected": "Plain Nigerian English: 'Nearest campus: UNILAG', 'WhatsApp number', and Nigeria first in the country list.",
+      "steps": [
+        "Sign up as a landlord and go through Add property"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T14-41-42-718Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Stripe payouts banner comes back after I dismiss it",
+      "page": "/landlord/properties/new",
+      "what_happened": "I closed the 'Set up payouts' banner on step 1 and it was back on every later step.",
+      "expected": "Once I close it, it stays closed.",
+      "steps": [
+        "Add property, press Dismiss on the banner, press Continue"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/folake-2026-12-30T14-49-37-127Z.png"
     }
   ],
   "liked": [
-    "The For landlords page explains the fee plainly, and transfers are free",
-    "Big, readable letters and buttons on my phone",
-    "The amenities have the things that matter here (borehole, generator, prepaid meter, fenced)",
-    "Uploading photos was simple, with a clear green 'photos added' message",
-    "The public listing looks professional and adds up the move-in cost (₦100,000)",
-    "Drafts save as you go, and the WhatsApp share button"
+    "The For landlords page was clear about costs and what I can do",
+    "Signing up was quick: four short steps",
+    "Self Contain was first in the list, UNILAG first in the campus list, and borehole, generator and prepaid meter were all there",
+    "My draft was kept even after the page crashed",
+    "Adding photos was easy and the green 'photos added' box reassured me",
+    "The generated tenancy agreement was in plain words, apart from the brackets"
   ],
-  "quote": "It made my room look like a proper advert, but it is long, and for three rooms in one compound you have to type everything three times.",
+  "quote": "It looks neat and it knows what a self-contain is, but I filled everything in and it still would not put my room up.",
   "waiting_for": [
-    "Requests from students on Room 1",
-    "Finishing the Room 2 draft and listing Room 3"
+    "Lodger to fix publishing so my first self-contain can go live",
+    "Then I will list my other two self-contains"
   ]
 }

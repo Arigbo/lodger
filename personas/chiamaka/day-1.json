@@ -1,160 +1,130 @@
 {
   "tester": "chiamaka",
   "day": 1,
-  "mood": 4,
-  "summary": "I signed up, found one ₦30k self contain near UNILAG that fits my budget, chatted with the landlord (she replied fast) and sent a rent request, but the dashboard hung after signup and some listing info was missing.",
+  "mood": 2,
+  "summary": "I created my account and saved my profile after a shaky start, but there are still zero homes anywhere on Lodger and by the end the site was stuck loading and showing a browser-verification wall.",
   "did": [
-    "Browsed the home page and searched UNILAG",
-    "Filtered by max rent ₦45,000 and found 1 home",
-    "Created a student account (4 steps)",
-    "Set currency to Naira in settings, profile at 80%",
-    "Saved the ₦30k self contain to my shortlist",
-    "Messaged landlord Grace Okafor and got a reply within a minute",
-    "Replied to Grace about a viewing on Friday",
-    "Sent a request to rent the St. Finbarr's Road room (pending)"
+    "Read the homepage and accepted the cookie notice",
+    "Searched UNILAG and Akoka and opened Browse all homes (0 results every time)",
+    "Created my student account (Nigeria, Lagos, University of Lagos, phone 0800 000 0101), skipping the optional profile picture",
+    "Landed on the student dashboard with a welcome notification",
+    "Opened Settings, checked my details, set currency to NGN and saved ('Profile saved')",
+    "Used Browse homes filters with a ₦45,000 max budget"
   ],
   "could_not": [
-    "The dashboard didn't load after I created my account, I had to refresh",
-    "Couldn't add anything about myself (course, level, what kind of tenant I am) to my profile",
-    "Couldn't tell if the 'shared duplex' price is per room or for the whole house",
-    "Couldn't message the landlord before signing up (I didn't even know messaging existed)"
+    "Find any room at all: 0 homes on the public and the signed-in browse pages, including after waiting about 5 minutes",
+    "Use sign-up Next, 'Sign in as Student', the menu or the help button on my first tries: nothing happened when I tapped",
+    "Add a short bio or note about myself for landlords: Settings has no field for it",
+    "Add a profile photo: my gallery has only room pictures, so I skipped it (profile stays at 80%)",
+    "Keep browsing at the end: the dashboard stuck on a grey loading screen, then pages showed 'Failed to verify your browser, Code 21'"
   ],
   "issues": [
     {
-      "severity": "major",
-      "title": "Dashboard stuck on loading skeleton right after signup",
-      "page": "/student",
-      "what_happened": "After I tapped Create Account I saw a 'Welcome to Lodger' message, then the dashboard stayed on grey placeholder boxes for 15+ seconds and never loaded. It only showed after I reloaded the page.",
-      "expected": "Dashboard should open straight away after creating the account.",
+      "severity": "blocker",
+      "title": "No homes listed at all, even near UNILAG",
+      "page": "/student/properties",
+      "what_happened": "Searching UNILAG or Akoka shows 0 homes. Browse all homes, signed out or signed in, shows '0 homes available' and 'No homes listed yet', including after waiting about 5 minutes. The homepage section 'Rooms near campus you can request today' is an empty box.",
+      "expected": "At least some rooms near UNILAG, since the homepage says Lodger is starting near UNILAG and UNIPORT.",
       "steps": [
-        "Go to /auth/signup?type=student",
-        "Complete all 4 steps and tap Create Account",
-        "Wait on /student"
+        "Open /",
+        "Type UNILAG in the search and tap Search homes",
+        "See 0 homes; sign in and open /student/properties and see 0 homes too"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T11-54-33-085Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-41-46-453Z.png"
+    },
+    {
+      "severity": "blocker",
+      "title": "Dashboard stuck on loading, then 'Failed to verify your browser' wall",
+      "page": "/student/properties",
+      "what_happened": "After about 5 minutes of using the site, /student/properties and then /student stayed on grey placeholder boxes ('Loading your dashboard') for more than 10 seconds. When I reloaded, I got 'Vercel Security Checkpoint – Failed to verify your browser, Code 21' on /student/properties and later on /properties too.",
+      "expected": "Pages load normally; a real student would never get blocked as a bot.",
+      "steps": [
+        "Sign in and use the site for a few minutes (browse, filters, search)",
+        "Open /student/properties and wait",
+        "Reload: see the security checkpoint wall"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-53-50-988Z.png"
     },
     {
       "severity": "major",
-      "title": "Listing amenities miss things the landlord confirms (borehole, prepaid meter)",
-      "page": "/student/properties/demo-prop-5",
-      "what_happened": "'What this home offers' only lists 'Secure Entry', and the description just says 'reliable power and water'. When I asked, the landlord said it has a prepaid meter and borehole. Because these weren't on the listing, I almost didn't trust it.",
-      "expected": "Borehole water and prepaid meter ticked on the listing, since those are even filters in search.",
+      "title": "Buttons do nothing for a while after the page loads (signup Next, Sign in as Student, menu, help)",
+      "page": "/auth/signup?type=student",
+      "what_happened": "On signup I tapped Next on step 1 three times, including after reloading and waiting about 2 seconds, and it stayed on step 1. The page was in a plain Times-style font. On /auth/login, 'Sign in as Student' and the help (?) button did nothing; on the homepage the menu didn't open. After waiting about 3 seconds, Next worked and the proper font appeared. Later in the day, waiting 3 seconds first worked every time.",
+      "expected": "Buttons work as soon as I can see them, or show a loading state so I know to wait.",
       "steps": [
-        "Open /properties/demo-prop-5",
-        "Scroll to 'What this home offers'"
+        "On a small phone, open /auth/signup?type=student",
+        "Tap Next straight away",
+        "It stays on Step 1 of 4"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T11-53-13-820Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-42-26-669Z.png"
     },
     {
-      "severity": "major",
-      "title": "Shared listing doesn't say if rent is per room or whole house",
-      "page": "/student/properties/demo-prop-4",
-      "what_happened": "'Shared duplex with study room' shows ₦85,000 a month for 3 bedrooms, but nowhere does it say if that's per person/room or the whole duplex.",
-      "expected": "A clear 'per room' or 'whole property' label on shared homes.",
-      "steps": [
-        "Open /student/properties/demo-prop-4",
-        "Look at Costs and lease"
-      ],
+      "severity": "minor",
+      "title": "Phone number is required at sign-up, with an American-format example",
+      "page": "/auth/signup?type=student",
+      "what_happened": "Step 3 won't continue without 'Phone Number (Required)', and the example is '(123) 456-7890'. It doesn't say why the number is needed (Settings later says 'Shared only with people you rent with', but sign-up doesn't).",
+      "expected": "Explain why the number is needed and who sees it on the sign-up step, and show a Nigerian example like 0801 234 5678.",
+      "steps": ["Go to signup step 3", "Leave phone empty and tap Next"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-44-08-159Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Budget filter doesn't say per month or per year, and doesn't use my school",
+      "page": "/student/properties",
+      "what_happened": "'Most you can pay' has chips up to ₦50k/100k/200k/400k but doesn't say if it's monthly or yearly rent. The School filter was empty even though my profile says University of Lagos.",
+      "expected": "Say per month or per year, and pre-fill my school from my profile.",
+      "steps": ["Sign in", "Open Browse homes", "Tap Filters and sort"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-48-22-373Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "No place to tell landlords about myself in my profile",
+      "page": "/student/account",
+      "what_happened": "Settings says personal details are 'Shared with landlords when you send a request', but there's only name, phone and school, with no short bio or 'about me'.",
+      "expected": "A short about-me field (course, level, quiet or not) so landlords know who I am.",
+      "steps": ["Sign in", "Open Account settings"],
       "screenshot": ""
     },
     {
       "severity": "minor",
-      "title": "Logged-out listing page hides that you can message the landlord",
-      "page": "/properties/demo-prop-5",
-      "what_happened": "Signed out, the listing says 'Ask the landlord about any other charges before you request', but the only button is 'Sign in to request'. There's no sign that messaging exists until you log in.",
-      "expected": "A 'Message landlord' button, or a 'Sign in to message' button, visible to visitors too.",
-      "steps": [
-        "Sign out and open /properties/demo-prop-5",
-        "Look for a way to ask the landlord a question"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T11-53-07-049Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Help button covers the show-password eye on signup",
+      "title": "School list not filtered by the state I picked",
       "page": "/auth/signup?type=student",
-      "what_happened": "On step 2 the round '?' help button sits right on top of the eye icon in Confirm Password on my small screen, so I couldn't tap it.",
-      "expected": "The help button shouldn't cover form controls.",
-      "steps": [
-        "Open signup on a 360px wide phone",
-        "Go to step 2 and fill the password fields"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T11-53-37-265Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Country not preset to Nigeria, school list ignores chosen state",
-      "page": "/auth/signup?type=student",
-      "what_happened": "On step 3 Country starts empty with every country in the world, A to Z. After I chose Lagos, the School list still showed UNIPORT, Zaria, Ibadan and others.",
-      "expected": "Nigeria preselected, and schools filtered by the state I chose.",
-      "steps": [
-        "Signup step 3",
-        "Open Country, then pick Lagos as State and open School"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T11-54-11-100Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "No 'about me' field in student profile",
-      "page": "/student/account",
-      "what_happened": "Settings says personal details are shared with landlords, but the only fields are name, phone, school and location. There's nowhere to say my course, level or that I'm a quiet tenant.",
-      "expected": "A short bio field landlords can see with my request.",
-      "steps": [
-        "Open /student/account",
-        "Look at Personal details"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T11-55-33-245Z.png"
+      "what_happened": "After choosing Lagos, the School list still showed UNIPORT, RSU, OAU, ABU, UNN and others.",
+      "expected": "Only Lagos schools, or Lagos schools first.",
+      "steps": ["On signup step 3 pick Nigeria, then Lagos", "Open the School dropdown"],
+      "screenshot": ""
     },
     {
       "severity": "polish",
-      "title": "No confirmation after saving profile; currency empty by default",
-      "page": "/student/account",
-      "what_happened": "Currency said 'Choose' even though I'm in Nigeria. After I picked NGN and tapped Save changes, the button just went grey and I didn't see any 'Saved' message.",
-      "expected": "Naira by default, and a clear 'Saved' message.",
-      "steps": [
-        "Open /student/account",
-        "Change Currency and tap Save changes"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T11-56-05-679Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "'1 home match' grammar in filters",
+      "title": "Search word disappears from the box on the results page",
       "page": "/properties?q=UNILAG",
-      "what_happened": "The filter panel header says '1 home match'.",
-      "expected": "'1 home matches'.",
-      "steps": [
-        "Search UNILAG, open Filters",
-        "Type 45000 in Most you can pay"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T11-52-29-178Z.png"
+      "what_happened": "After searching 'UNILAG' from the homepage, the results page search box was empty again.",
+      "expected": "Keep 'UNILAG' in the search box.",
+      "steps": ["Open /", "Search UNILAG", "Look at the search box"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-41-46-453Z.png"
     },
     {
       "severity": "polish",
-      "title": "Request form doesn't say what sending a request commits me to",
-      "page": "/student/properties/demo-prop-5",
-      "what_happened": "The Request to rent popup is nice and short, but it doesn't say whether sending means I'm committed or have to pay, or what happens next.",
-      "expected": "One line like 'Free, no commitment. The landlord accepts, then you review the lease.'",
-      "steps": [
-        "Sign in and open a listing",
-        "Tap Request to rent"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T11-59-14-560Z.png"
+      "title": "Cookie notice covers the search button; help button covers the password eye icon",
+      "page": "/",
+      "what_happened": "On first visit the cookie box sits on top of the Search homes button. On signup step 2 the round (?) help button covers the 'show password' eye on Confirm Password.",
+      "expected": "Nothing important covered on a small phone screen.",
+      "steps": ["Open / on a 360px phone for the first time", "Open signup step 2"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-43-29-547Z.png"
     }
   ],
   "liked": [
-    "Clean, modern look, the cards feel like Instagram",
-    "Cost breakdown is very clear: rent, caution fee, move-in amount, lease length",
-    "Max price filter with live count",
-    "Chat with the landlord feels like WhatsApp and shows which room I'm asking about",
-    "Landlord replied within a minute",
-    "Request form is short with quick-tap message chips",
-    "Bottom navigation bar feels like a real app",
-    "Saving a home was instant"
+    "Homepage words speak to me: 'minus the agent wahala', free for students, no agent fee",
+    "The parents section about a signed lease and payment records",
+    "UNILAG is first in the school list and the country and state search is quick",
+    "Once it loaded, sign-up was short, and I could skip the profile picture",
+    "The student dashboard feels like a real app, with a greeting and tabs at the bottom",
+    "Settings already had my details, and saving showed a clear 'Profile saved'",
+    "The filters are simple, with budget chips and amenities like borehole, prepaid meter and own toilet"
   ],
-  "quote": "Babe, Lodger is actually nice. I chatted with the landlord directly with no agent, she replied in one minute, but there are only like 4 rooms near UNILAG for now.",
+  "quote": "Lodger looks sweet and signing up is easy once the page wakes up, but e no get even one room yet, so I'm still in my crowded hostel.",
   "waiting_for": [
-    "Grace Okafor to accept or decline my rent request for the St. Finbarr's Road self contain",
-    "Grace to confirm a viewing day (I said Friday after 2pm)"
+    "Landlords to list rooms near UNILAG under ₦45,000",
+    "The site to stop showing the 'Failed to verify your browser' wall"
   ]
 }

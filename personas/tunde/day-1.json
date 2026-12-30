@@ -2,106 +2,124 @@
   "tester": "tunde",
   "day": 1,
   "mood": 3,
-  "summary": "Signup and browsing were smooth and clean, but there were very few UNILAG homes, the power and water amenities were never filled in, and the fee wording contradicts the 'no fee' promise.",
+  "summary": "Signing up and setting up my profile was smooth and the fee terms are honest, but there are zero homes listed anywhere, so I couldn't compare or shortlist anything.",
   "did": [
-    "Read the homepage and FAQ to check for hidden fees",
-    "Created a student account (UNILAG, Lagos) and set my currency to NGN in Settings",
-    "Used the filters (max ₦90,000, amenities), searched for Akoka and sorted by price from low to high",
-    "Opened the studio, duplex and self-contain listings near UNILAG and compared costs",
-    "Saved two homes to my shortlist (Quiet studio ₦60k, Budget self-contain ₦30k)",
-    "Sent Grace Okafor a question about the studio (utilities, power, water, lease, extra fees)"
+    "Explored the homepage, FAQ and How it works pages",
+    "Opened the filters panel and set borehole water, generator/inverter and max ₦90,000",
+    "Created a student account (UNILAG, Lagos, Nigeria, phone 0800 000 0102)",
+    "Opened the welcome notification and went to Settings",
+    "Set currency to NGN and saved my profile",
+    "Searched for 'Akoka' in the dashboard and 'UNILAG' from the homepage",
+    "Checked the sort options and the empty Leases page"
   ],
   "could_not": [
-    "Find any home with generator/inverter, borehole water or prepaid meter ticked: those filters return 0",
-    "Tell from the listing whether ₦85,000 for the 'Shared duplex' is per room or for the whole house",
-    "Read the lease terms before requesting (asked the landlord instead)",
-    "Add a short bio about myself for landlords in my profile"
+    "Find any listing to compare, shortlist or request: 0 homes on public and dashboard browse",
+    "Find out whether the price filter means monthly or yearly rent",
+    "Add an 'about me' (course, level, habits) to my profile for landlords",
+    "Get back to my dashboard from the public pages while signed in, except by typing the address"
   ],
   "issues": [
     {
-      "severity": "major",
-      "title": "Fee wording contradicts the 'no fee on top of rent' promise",
-      "page": "/student/properties",
-      "what_happened": "The FAQ says there is no Lodger fee on top of the rent shown. But the price filter says 'The listed rent, before any fees', and every listing says 'Ask the landlord about any other charges (agency, legal or service fees) before you request.' That suggests agency fees can still appear on a site that sells itself as having no agent in the middle.",
-      "expected": "One clear, consistent statement of what I'll pay. If landlords can add extra charges, the listing should show them in the Costs box.",
-      "steps": ["Open /faq and read 'Does Lodger cost anything for students?'", "Go to /student/properties, open Filters, read the text under 'Most you can pay'", "Open any listing and read the Costs and lease box"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T11-54-36-155Z.png"
+      "severity": "blocker",
+      "title": "No homes listed at all, but the homepage says rooms are available",
+      "page": "/properties",
+      "what_happened": "Browse shows '0 homes available near campus. Request one in minutes, free.' and 'No homes listed yet'. Searching Akoka or UNILAG also returns nothing. The homepage section says 'Rooms near campus you can request today'.",
+      "expected": "At least a few listings near UNILAG, or homepage and browse copy that doesn't promise rooms when none exist (and no 'request one in minutes' next to a 0).",
+      "steps": ["Open /properties", "Or search 'UNILAG' from the homepage search bar"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-46-42-157Z.png"
     },
     {
       "severity": "major",
-      "title": "No listing has power or water amenities, so the most important filters return 0",
-      "page": "/student/properties",
-      "what_happened": "Ticking 'Generator or inverter', 'Borehole water' or 'Prepaid meter' gives 0 homes. Meanwhile every listing's description claims 'reliable power and water', but none of them ticks those amenities.",
-      "expected": "Listings that record power and water facts, so a student can filter on the things that matter most in Lagos.",
-      "steps": ["Go to /student/properties", "Open Filters", "Tick 'Generator or inverter' (or Borehole water / Prepaid meter)", "See 0 homes match"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T11-54-36-155Z.png"
+      "title": "Price filter doesn't say per month or per year",
+      "page": "/properties (Filters)",
+      "what_happened": "'Most you can pay' with chips like 'Up to ₦100,000' gives no period. In Lagos rent is usually quoted yearly, so ₦90,000 could mean very different things.",
+      "expected": "A clear label like '/month' or '/year' on the filter and the chips.",
+      "steps": ["Open /properties", "Click Filters", "Look at 'Most you can pay'"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-46-54-669Z.png"
     },
     {
       "severity": "minor",
-      "title": "Very few homes near UNILAG, all with one photo and identical descriptions",
-      "page": "/student/properties",
-      "what_happened": "There are only 4 UNILAG listings. Each has one photo (the studio's photo is just a sitting room), and all use the same sentence: 'A clean, well-maintained ... within walking distance of the University of Lagos, with reliable power and water.'",
-      "expected": "Several photos per room (bed, bathroom, kitchen) and a description written for each home.",
-      "steps": ["Open /student/properties/demo-prop-3, demo-prop-4 and demo-prop-5", "Compare the 'About this home' text and the photo count"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T11-55-39-837Z.png"
+      "title": "No dashboard or account link on public pages when signed in",
+      "page": "/ and /properties",
+      "what_happened": "After signing in, the top bar on the homepage and /properties only has Browse homes, How it works, For landlords, Blog. Sign in and Get started are gone, but there is no Dashboard or account button to replace them.",
+      "expected": "A 'Dashboard' or account button in the header when signed in.",
+      "steps": ["Sign in as a student", "Open /", "Look at the top-right of the header"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-49-24-133Z.png"
     },
     {
       "severity": "minor",
-      "title": "'Shared duplex' doesn't say whether the rent is per room or for the whole house",
-      "page": "/student/properties/demo-prop-4",
-      "what_happened": "The listing shows a 3-bedroom 'Shared duplex' at ₦85,000 a month with no word on whether that is my room's share or the whole house, or who else lives there.",
-      "expected": "A clear 'per room' or 'whole property' label, and how many people it is shared with.",
-      "steps": ["Open /student/properties/demo-prop-4", "Read the Costs and lease box"],
+      "title": "Search term and sort choice disappear on the results page",
+      "page": "/properties?q=UNILAG",
+      "what_happened": "Searching 'UNILAG' from the homepage goes to /properties?q=UNILAG, but the search box there is empty and the sort dropdown is blank (instead of 'Newest').",
+      "expected": "The search box shows 'UNILAG' and sort shows the current order.",
+      "steps": ["Sign in", "On /, type UNILAG in the search box", "Click Search homes"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-49-24-133Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Student profile has nowhere to introduce yourself",
+      "page": "/student/account",
+      "what_happened": "The FAQ says landlords see each student's profile, but the profile only has name, legal name, email, phone, university, country, state and currency. No about me, course or level.",
+      "expected": "A short bio field so landlords can see who is asking.",
+      "steps": ["Open /student/account", "Look at Personal details"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-48-38-699Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Homepage headline has an empty highlighted word",
+      "page": "/",
+      "what_happened": "The hero reads 'Your room near campus, minus the' followed by an empty olive box. It stayed empty across three screenshots a few seconds apart. The page text says 'paperwork', but you can't see it.",
+      "expected": "The word (e.g. 'paperwork') visible in the box.",
+      "steps": ["Open / on a 1366x768 laptop", "Look at the headline"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-46-22-059Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Cookie banner covers the homepage search button on a laptop",
+      "page": "/",
+      "what_happened": "On first visit at 1366x768 the cookie notice sits over the 'Search homes' button in the hero.",
+      "expected": "Banner placed so the main search stays usable.",
+      "steps": ["Open / in a fresh browser at 1366x768"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-45-57-490Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Signup country list isn't Nigeria-first, and the school list ignores the chosen state",
+      "page": "/auth/signup?type=student",
+      "what_happened": "Country starts blank with an A–Z list of ~190 countries. After picking Lagos as the state, the school list still shows UNIPORT, RSU, UI and others outside Lagos. Names have no space before the bracket, e.g. 'University of Lagos(UNILAG)'.",
+      "expected": "Nigeria preselected or at the top, schools filtered by state, and 'University of Lagos (UNILAG)'.",
+      "steps": ["Open /auth/signup?type=student", "Next, fill details, Next", "Open Country, then State, then School"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-47-57-560Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Currency blank in settings even though I picked Nigeria at signup",
+      "page": "/student/account",
+      "what_happened": "Currency showed 'Choose' after signup, even though country was Nigeria. I had to pick NGN myself.",
+      "expected": "NGN selected by default for Nigeria.",
+      "steps": ["Sign up with Nigeria as country", "Open /student/account"],
       "screenshot": ""
     },
     {
-      "severity": "minor",
-      "title": "Listing cards don't show the area (Akoka vs Yaba)",
-      "page": "/student/properties",
-      "what_happened": "Every card just says 'Near University of Lagos'. Searching 'Akoka' also returns Yaba homes, so I had to open each listing to see which side of campus it is on.",
-      "expected": "The area or street on the card, and an area search that only matches that area.",
-      "steps": ["Go to /student/properties", "Search 'Akoka'", "Note that the Yaba duplex and Yaba flat appear and the cards show no area"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T12-00-13-389Z.png"
-    },
-    {
       "severity": "polish",
-      "title": "Homepage headline word missing: 'minus the' followed by an empty olive box",
-      "page": "/",
-      "what_happened": "On my laptop the hero headline reads 'Your room near campus, minus the' and then shows a solid olive rectangle with no visible word, even after waiting and closing the cookie banner.",
-      "expected": "The word 'guesswork.' readable in the headline.",
-      "steps": ["Open / on a 1366x768 screen", "Look at the hero headline"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T11-51-42-655Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "School list not narrowed by the chosen state at signup",
-      "page": "/auth/signup?type=student",
-      "what_happened": "After choosing Nigeria and Lagos, the School dropdown still lists universities all over Nigeria (UI, ABU, UNN...). The names also have no space before the bracket, e.g. 'University of Lagos(UNILAG)'.",
-      "expected": "Schools in the chosen state first or only, and proper spacing.",
-      "steps": ["Go to /auth/signup?type=student", "Step 3: choose Nigeria and then Lagos", "Open School"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T11-52-38-407Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "No clear 'saved' message after saving profile changes; address repeats 'Lagos, Lagos'",
-      "page": "/student/account",
-      "what_happened": "After I clicked Save changes the button just greyed out. I had to reload to confirm the currency had saved. Separately, listing addresses read 'Akoka, Lagos, Lagos'.",
-      "expected": "A short 'Saved' confirmation, and the city and state not repeated.",
-      "steps": ["Go to /student/account", "Change Currency", "Click Save changes"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T11-53-44-922Z.png"
+      "title": "Leases page subtitle contradicts its empty state",
+      "page": "/student/leases",
+      "what_happened": "The subtitle says 'Your signed tenancy agreements', but the empty state says leases appear here 'to review and sign'.",
+      "expected": "Consistent wording, e.g. 'Leases to review, sign and keep'.",
+      "steps": ["Open /student/leases"],
+      "screenshot": ""
     }
   ],
   "liked": [
-    "Clear 'no agent' promise and a FAQ that says plainly who pays the 20% fee",
-    "Quick 4-step signup that asks for my legal name for contracts",
-    "Clean dashboard with a 5-step progress tracker",
-    "The Costs and lease box on each listing: rent, caution fee, amount to move in, lease length",
-    "Sorting by price works, and saving to a shortlist is one tap",
-    "Messages to the landlord are tagged with the listing they're about",
-    "The warning never to send money before signing the lease in Lodger"
+    "The FAQ is upfront about fees: nothing on top of rent for students, and the landlord's 20% is stated",
+    "'Never pay before you sign' is said clearly and more than once",
+    "Signup was quick, with no email code and no fee",
+    "The filters cover what matters in Lagos: borehole, generator/inverter, prepaid meter, own toilet",
+    "Sort by price, low to high and high to low",
+    "Clean dashboard with a 5-step tracker showing the lease comes before payment"
   ],
-  "quote": "It looks clean and honest and there's no agent, but right now there are only four rooms near UNILAG and none of them tells you about light or water.",
+  "quote": "Lodger says all the right things about no agents and no hidden fees, but right now there's not a single room on it to look at.",
   "waiting_for": [
-    "Grace Okafor's reply about the Quiet studio (utilities, power hours, generator, borehole, lease terms, extra fees)"
+    "Landlords to list self-contains or studios near UNILAG / Yaba / Akoka"
   ]
 }

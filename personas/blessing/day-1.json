@@ -2,132 +2,115 @@
   "tester": "blessing",
   "day": 1,
   "mood": 2,
-  "summary": "Signing up and setting my profile went smoothly, but there is not a single room near UNIPORT, Choba or Port Harcourt even though the home page promises Choba.",
+  "summary": "I created my Lodger account easily, but there are no rooms listed near UNIPORT (or anywhere), and after signing up my dashboard stopped loading, so I could not finish my profile.",
   "did": [
-    "Read the home page, How it works, FAQ, Contact and About pages",
-    "Searched for UNIPORT, Choba and Port Harcourt",
-    "Opened a Lagos listing to see what a listing looks like",
-    "Created a student account (Nigeria, Rivers, University of Port Harcourt, phone number)",
-    "Set my currency to Naira in Settings and saved my profile",
-    "Used the filters with school = UNIPORT and budget up to 50,000 naira"
+    "Read the homepage and the How it works page, including the safety tips and FAQ",
+    "Searched for UNIPORT, Choba and all homes",
+    "Created a student account (Nigeria, Rivers, University of Port Harcourt, phone 0800 000 0103)",
+    "Saw the welcome dashboard and the welcome notification",
+    "Signed in again when the site asked me to"
   ],
   "could_not": [
-    "Find any room near UNIPORT, Choba, Alakahia or Port Harcourt",
-    "Find out whether Lodger checks landlords before they can list (not in How it works or the FAQ)",
-    "Find a way to be told when a room near UNIPORT is listed",
-    "Find Help or Contact support from inside my logged-in dashboard"
+    "Find any room at all: 0 homes for UNIPORT, for Choba and for all homes",
+    "Open Account settings to complete my profile (stuck on loading)",
+    "Get back into my dashboard after signing in again ('Something went wrong', then 'Failed to verify your browser')"
   ],
   "issues": [
     {
       "severity": "blocker",
-      "title": "No homes at all near UNIPORT / Choba, though the home page promises them",
-      "page": "/properties?q=UNIPORT",
-      "what_happened": "Searching UNIPORT, Choba or Port Harcourt shows '0 homes. No homes match', and so does the UNIPORT school filter once I'm logged in. All 4 homes on Lodger are near University of Lagos. The home page says 'From Akoka to Choba' and 'We're starting near UNILAG and UNIPORT', and the About page says checks are starting near University of Port Harcourt.",
-      "expected": "At least some rooms near UNIPORT, or an honest message that Port Harcourt is coming soon, with a way to get notified.",
+      "title": "Dashboard pages stuck loading or crash after signup / sign-in",
+      "page": "/student/account",
+      "what_happened": "Straight after signup, the dashboard loaded once. Then opening /student/account showed only grey skeleton boxes and 'Loading your dashboard' for more than 20 seconds, over several tries. /student and /student/properties did the same. After signing in again, /student showed 'Something went wrong. An unexpected error occurred', and 'Try again' did not fix it (the tool reported a console ChunkLoadError: Failed to load chunk /_next/static/chunks/11e09b32a4b536a3.js). A fresh reload of /student then showed 'Vercel Security Checkpoint: Failed to verify your browser, Code 21'.",
+      "expected": "My dashboard and Account settings open so I can complete my profile, like the welcome notification asked.",
+      "steps": [
+        "Sign up as a student",
+        "From the dashboard, go to /student/account",
+        "Wait: it stays on grey loading boxes",
+        "Go to /auth/login, sign in as Student",
+        "See 'Something went wrong' on /student; Try again does nothing",
+        "Reload /student and see 'Failed to verify your browser, Code 21'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T14-51-15-367Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "No homes listed anywhere, but the homepage says rooms are available now",
+      "page": "/properties",
+      "what_happened": "Searching UNIPORT and Choba, and browsing all homes, all gave '0 homes available near campus. Request one in minutes, free.' and 'No homes listed yet'. The homepage has a section 'Available now: Rooms near campus you can request today' and says 'We're starting near UNILAG and UNIPORT'.",
+      "expected": "At least a few rooms near UNIPORT/Choba, or honest wording on the homepage if there are none yet. 'Request one in minutes' next to '0 homes' is confusing.",
       "steps": [
         "Open /",
-        "Type UNIPORT (or Choba) in the search box and tap Search homes",
-        "See 0 homes"
+        "Type UNIPORT in the search box and tap Search homes",
+        "See 0 homes; open /properties and see 0 homes"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-51-56-223Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T14-46-49-530Z.png"
     },
     {
       "severity": "major",
-      "title": "Search page says '4 homes available' and '0 homes' at the same time",
-      "page": "/properties?q=Choba",
-      "what_happened": "The heading says '4 homes available near campus' while right under it the results say '0 homes' and 'No homes match'. The address bar also stayed on ?q=UNIPORT after I searched Choba and Port Harcourt.",
-      "expected": "The count at the top should match my search, or should not be shown when nothing matches.",
+      "title": "'Failed to verify your browser' security wall appears at random",
+      "page": "/properties",
+      "what_happened": "Sometimes a page showed only 'Vercel Security Checkpoint: Failed to verify your browser, Code 21'. On /properties it went away when I retried. On /student it came back after the crash.",
+      "expected": "Normal pages, with no frightening security error on a site I'm meant to trust with my rent.",
+      "steps": [
+        "Browse between /, /properties and /student a few times on a phone",
+        "Sometimes the security checkpoint page appears instead"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Searching again from the results page doesn't seem to run",
+      "page": "/properties?q=UNIPORT",
+      "what_happened": "On the results page I changed the search box from UNIPORT to Choba and pressed Enter. The web address still said q=UNIPORT, and I couldn't tell whether the Choba search ran.",
+      "expected": "Pressing Enter searches for Choba and the address and results update.",
       "steps": [
         "Open /properties?q=UNIPORT",
-        "Change the search to Choba and press Enter",
-        "Compare the heading count with the results count"
+        "Replace the text with Choba and press Enter"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-51-56-223Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T14-46-49-530Z.png"
     },
     {
-      "severity": "major",
-      "title": "No clear answer on whether landlords are checked or verified",
+      "severity": "minor",
+      "title": "Nothing says how landlords are checked or verified",
       "page": "/how-it-works",
-      "what_happened": "How it works and the FAQ explain payments and safety habits, but never say whether Lodger checks that a landlord is real and owns the house. The only mention is one line on the About page ('We're beginning in-person checks... near the University of Port Harcourt'). Listings don't show any verified badge.",
-      "expected": "A clear FAQ answer like 'Are landlords verified?', and a sign on listings that show whether a home or landlord has been checked.",
+      "what_happened": "The safety tips are good, but I couldn't find anything saying Lodger checks that a landlord is real or owns the property. Words like 'lease' and 'tenancy' are not explained.",
+      "expected": "A clear line about landlord checks, and simple explanations of lease, deposit and tenancy for first-time renters and parents.",
       "steps": [
-        "Open /how-it-works and /faq and look for landlord verification",
-        "Open /about to find the only mention"
+        "Open /how-it-works and read to the end"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-52-27-362Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Help and Contact support missing once logged in",
-      "page": "/student",
-      "what_happened": "The round help button and the footer Contact support link I saw before signing up are not in the student dashboard, and the More menu has no Help or Contact item. I had to type /contact myself.",
-      "expected": "A Help or Contact support link in the dashboard menu, especially for a nervous first-time renter.",
-      "steps": [
-        "Sign in as a student",
-        "Open the More menu at the bottom",
-        "Look for Help or Contact"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-53-33-123Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "No 'notify me' when there are no homes in my area",
-      "page": "/student/properties",
-      "what_happened": "With the UNIPORT filter, the empty page only says 'Try removing a filter or searching a nearby area' and offers Clear all filters.",
-      "expected": "A way to save my search or get a notification when a home near my school is listed.",
-      "steps": [
-        "Sign in, go to Browse homes",
-        "Filters and sort > School: University of Port Harcourt > Show 0 homes"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-54-46-189Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Dashboard progress circles 1-5 have no labels",
-      "page": "/student",
-      "what_happened": "Under 'Find a home you love' there are five numbered circles with no words, so I couldn't tell what the steps are or where I am.",
-      "expected": "Short labels like Find, Request, Sign, Pay, Move in.",
-      "steps": ["Sign in as a new student", "Look at the Get started card on /student"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-53-33-123Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Home page headline shows an empty green box after 'minus the'",
-      "page": "/",
-      "what_happened": "On first load the big heading read 'Your room near campus, minus the' followed by an empty olive box. The word 'guesswork' only shows in the page text, not in my screenshot.",
-      "expected": "The full headline should be readable straight away.",
-      "steps": ["Open / on a 390px phone", "Look at the hero heading"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-51-23-591Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "School list ignores the state I picked at signup",
-      "page": "/auth/signup?type=student",
-      "what_happened": "I picked Rivers state, but the School list still started with UNILAG, LASU and YABATECH. UNIPORT was second, so I still found it easily.",
-      "expected": "Schools in Rivers state listed first after choosing Rivers.",
-      "steps": ["Sign up as student", "Step 3: choose Nigeria, then Rivers", "Open School"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T11-53-16-142Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Notifications says 'You're all caught up' above an unread message",
-      "page": "/student/notifications",
-      "what_happened": "The page says 'You're all caught up.' and right below it shows the Welcome message marked unread.",
-      "expected": "Don't say all caught up while something is unread.",
-      "steps": ["Create a new student account", "Open Notifications"],
       "screenshot": ""
+    },
+    {
+      "severity": "polish",
+      "title": "Dashboard 1-5 step circles have no labels",
+      "page": "/student",
+      "what_happened": "The Get started card shows circles 1, 2, 3, 4, 5 with no words, so I don't know what each step is.",
+      "expected": "A short label for each step.",
+      "steps": [
+        "Sign up as a student and look at the Get started card"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T14-48-30-504Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Homepage headline box empty at first; help button covers the Terms link on signup",
+      "page": "/",
+      "what_happened": "On first load, the green box after 'minus the' was empty, and the words only appeared later. On signup step 3, the round help button sits on top of the 'Terms of Service' link.",
+      "expected": "The headline shows straight away, and the help button doesn't cover links.",
+      "steps": [
+        "Open / on a 390px phone and look at the hero",
+        "Go to signup step 3 and look at the bottom"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T14-45-55-879Z.png"
     }
   ],
   "liked": [
-    "The listing page shows rent, caution fee, what I pay to move in and the lease length very clearly, and tells me to ask about agency fees",
-    "The 'Five habits that protect you' safety section, especially 'Never pay before you sign'",
-    "Filters made for Nigeria: borehole water, prepaid meter, generator, own toilet, naira budget buttons",
-    "Sign-up was short and easy, and UNIPORT was in the school list",
-    "The Contact page has a real Nigerian phone number and WhatsApp",
-    "The dashboard greeted me by name"
+    "The homepage speaks to my fears: no agent fee, real photos, never pay before you sign",
+    "The 'Mum and Dad will like it too' section, which is something I can show my father",
+    "The safety tips on How it works are clear and practical",
+    "Signup was simple, my school was in the list, and the page looked clean on my phone",
+    "The dashboard greeted me by name and the welcome notification was friendly"
   ],
-  "quote": "It looks proper and safe, but there's nothing in Choba yet, so I can't use it for UNIPORT.",
-  "waiting_for": [
-    "Rooms near UNIPORT / Choba / Alakahia to be listed"
-  ]
+  "quote": "Lodger talks nicely about safety, but there were no rooms near UNIPORT and my dashboard kept breaking, so I can't show my dad anything yet.",
+  "waiting_for": []
 }
