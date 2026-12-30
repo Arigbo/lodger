@@ -7,11 +7,14 @@
  *
  *   node scripts/remove-tester-data.mjs          # dry run: counts only
  *   node scripts/remove-tester-data.mjs --yes    # delete
+ *   --only load-abc-                             # only emails starting with this
  */
 import admin from 'firebase-admin';
 
 const DOMAIN = '@testers.lodger';
 const apply = process.argv.includes('--yes');
+const onlyIndex = process.argv.indexOf('--only');
+const ONLY = onlyIndex > -1 ? process.argv[onlyIndex + 1]?.toLowerCase() : null;
 const projectId = process.env.FIREBASE_PROJECT_ID;
 if (!projectId || !process.env.FIREBASE_CLIENT_EMAIL || !process.env.FIREBASE_PRIVATE_KEY) {
   console.error('Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY.');
@@ -26,7 +29,10 @@ const testers = [];
 let pageToken;
 do {
   const page = await admin.auth().listUsers(1000, pageToken);
-  testers.push(...page.users.filter((u) => u.email?.toLowerCase().endsWith(DOMAIN)));
+  testers.push(...page.users.filter((u) => {
+    const email = u.email?.toLowerCase() ?? '';
+    return email.endsWith(DOMAIN) && (!ONLY || email.startsWith(ONLY));
+  }));
   pageToken = page.pageToken;
 } while (pageToken);
 const uids = testers.map((u) => u.uid);
