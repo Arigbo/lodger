@@ -13,8 +13,8 @@ export type Property = {
         city: string;
         state: string;
         zip: string;
-        lat?: number;
-        lng?: number;
+        lat?: number | null; // null when the landlord set no pin
+        lng?: number | null;
         school?: string;
     };
     bedrooms: number;

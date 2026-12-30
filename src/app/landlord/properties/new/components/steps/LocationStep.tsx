@@ -35,9 +35,11 @@ const LocationPickerMap = dynamic(
 
 interface LocationStepProps {
   form: PropertyForm;
+  /** Set after someone tried to continue without a pin. */
+  showPinError?: boolean;
 }
 
-export const LocationStep = ({ form }: LocationStepProps) => {
+export const LocationStep = ({ form, showPinError }: LocationStepProps) => {
 
   const lat = form.watch("lat");
   const lng = form.watch("lng");
@@ -53,7 +55,7 @@ export const LocationStep = ({ form }: LocationStepProps) => {
           Location
         </h2>
         <p className="text-sm text-muted-foreground">
-          Pin your property on the map and tell students which campus it is near.
+          Tell students where the home is: the address, the nearest campus, and a pin on the map.
         </p>
       </div>
 
@@ -111,7 +113,7 @@ export const LocationStep = ({ form }: LocationStepProps) => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  Province / State
+                  State
                 </FormLabel>
                 <FormControl>
                   <Input
@@ -133,7 +135,7 @@ export const LocationStep = ({ form }: LocationStepProps) => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  Municipality (City)
+                  City or town
                 </FormLabel>
                 <FormControl>
                   <Input
@@ -152,7 +154,7 @@ export const LocationStep = ({ form }: LocationStepProps) => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  Registry (Postal Code)
+                  Postal code
                 </FormLabel>
                 <FormControl>
                   <Input
@@ -178,9 +180,7 @@ export const LocationStep = ({ form }: LocationStepProps) => {
           name="school"
           render={({ field }) => (
             <FormItem className="relative z-10">
-              <FormLabel className="text-xs font-medium text-primary">
-                Academic Proximity
-              </FormLabel>
+              <FormLabel>Nearest campus</FormLabel>
               <FormControl>
                 <div className="mt-4">
                   <SchoolCombobox
@@ -189,9 +189,8 @@ export const LocationStep = ({ form }: LocationStepProps) => {
                   />
                 </div>
               </FormControl>
-              <FormDescription className="text-xs font-bold text-primary/40 mt-4">
-                Strategic placement near educational hubs increases conversion
-                by 40%.
+              <FormDescription>
+                Students search by campus, so pick the one closest to the home.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -203,21 +202,12 @@ export const LocationStep = ({ form }: LocationStepProps) => {
         <LocationPickerMap
           lat={Number(lat) || 0}
           lng={Number(lng) || 0}
+          showError={showPinError}
           onChange={(newLat, newLng) => {
-            form.setValue("lat", newLat);
-            form.setValue("lng", newLng);
+            form.setValue("lat", newLat, { shouldDirty: true });
+            form.setValue("lng", newLng, { shouldDirty: true });
           }}
         />
-
-        {/* Simplified Instructions */}
-        <div className="flex items-center gap-3 px-6 py-4 rounded-2xl bg-muted/30 border border-border/50">
-          <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-          <p className="text-sm font-medium">
-            Use the{" "}
-            <span className="text-foreground">&ldquo;Use my location&rdquo;</span>{" "}
-            button on the map for precision.
-          </p>
-        </div>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <FormField

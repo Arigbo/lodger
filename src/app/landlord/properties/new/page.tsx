@@ -56,6 +56,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
     const [draftId, setDraftId] = useState<string | null>(draft?.id ?? null);
     const [savedMedia, setSavedMedia] = useState<SavedMedia>(draft?.media ?? {});
     const [showPhotoError, setShowPhotoError] = useState(false);
+    const [showPinError, setShowPinError] = useState(false);
     const [lastSavedAt, setLastSavedAt] = useState<Date | null>(draft ? toDate(draft.updatedAt) : null);
     const [isSavingDraft, setIsSavingDraft] = useState(false);
     const totalSteps = steps.length;
@@ -174,6 +175,20 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
         if (fields && fields.length > 0) {
             const isValid = await form.trigger(fields as (keyof FormValues)[]);
             if (!isValid) return;
+        }
+        // A home without a pin can't be shown on the map or found by distance.
+        if (currentStep === LOCATION_STEP) {
+            const { lat, lng } = form.getValues();
+            if (!Number(lat) || !Number(lng)) {
+                setShowPinError(true);
+                toast({
+                    variant: 'destructive',
+                    title: 'Set the pin on the map',
+                    description: 'Search the address or tap the map where the house is.',
+                });
+                document.getElementById('location-map')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
         }
         // Photos can't be skipped: students rarely request a home they can't see.
         if (currentStep === MEDIA_STEP) {
@@ -344,8 +359,9 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
                     country: values.country,
                     zip: values.zip ?? "",
                     school: values.school,
-                    lat: values.lat || undefined,
-                    lng: values.lng || undefined,
+                    // Firestore rejects undefined, which made publishing fail without a pin.
+                    lat: Number(values.lat) || null,
+                    lng: Number(values.lng) || null,
                 },
                 images,
                 videos: videoUrl ? [videoUrl] : [],
@@ -413,7 +429,7 @@ function PropertyWizard({ draft }: { draft: PropertyDraft | null }) {
                             <AnimatePresence mode="wait">
                                 <section key={currentStep}>
                                     {currentStep === 1 && <BasicInfoStep form={form} />}
-                                    {currentStep === 2 && <LocationStep form={form} />}
+                                    {currentStep === 2 && <LocationStep form={form} showPinError={showPinError} />}
                                     {currentStep === 3 && <AmenitiesStep form={form} />}
                                     {currentStep === 4 && <LeaseTemplateStep form={form} />}
                                     {currentStep === 5 && (
@@ -498,6 +514,7 @@ function DraftLoader() {
 
 /** The wizard step that collects photos (see constants.ts). */
 const MEDIA_STEP = steps.findIndex((s) => s.name === 'Media') + 1;
+const LOCATION_STEP = steps.findIndex((s) => s.name === 'Location') + 1;
 
 export default function AddPropertyPage() {
     return (

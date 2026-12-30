@@ -42,6 +42,7 @@ const directives: Record<string, string[]> = {
     'https://api.stripe.com',
     'https://api.cloudinary.com', // signed media uploads (default provider)
     'https://maps.googleapis.com',
+    'https://api.mapbox.com', // address search (map tiles load as images)
     ...(isDev ? ['ws:', 'wss:'] : []),
     ...(usesEmulators ? ['http://127.0.0.1:9099', 'http://127.0.0.1:8080', 'http://127.0.0.1:9199'] : []),
   ],
