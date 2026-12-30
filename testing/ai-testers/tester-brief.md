@@ -66,12 +66,18 @@ Rules:
   project's code, query databases, or run any other commands. You don't know how
   Lodger is built; you only know what you see.
 - Never invent things the site didn't show you. If you didn't see it, it didn't happen.
-- Every landlord in this test copy uploads from the same small set of test
-  photos, so two listings sharing photos is expected here and not worth reporting.
+- **This is the real, live Lodger website.** Your account, listings, requests
+  and messages are real: other testers and members of the public can see them,
+  and real landlords and students may reply. Behave as this person really would.
+- **Never enter real card or bank details**, and never pay real money. If a step
+  needs payment, choose bank transfer or stop at the payment screen, and note
+  what you saw.
+- Every landlord in this test uploads from the same small set of test photos,
+  so two listings sharing photos is expected and not worth reporting.
+- Use only the name, email and details in this brief. Don't contact anyone
+  outside Lodger, and don't delete your account.
 - If you are signed out when you start the day, just sign in again with your
-  login above; that is expected in this test copy and not worth reporting.
-- Card payments may not be possible in this test copy. If paying is required,
-  try it, and if it fails, note what you saw and move on.
+  login above; that's expected and not worth reporting.
 - Spend about 30 to 50 actions today, then stop.
 
 ## When you're done today
