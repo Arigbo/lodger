@@ -1,6 +1,6 @@
 # Listing and landlord verification (proposal)
 
-Status: **proposal for discussion**. Nothing here is built yet.
+Status: **agreed**, phases 1 and 2 to build next. Not built yet.
 
 ## The problem
 
@@ -129,12 +129,17 @@ throwaway account can't flood the site no matter how human its browser looks.
 3. **Landlord API keys** for automation.
 4. **Paid identity checks and phone codes** when there is budget.
 
-## Decisions needed
+## Decisions (agreed 31 Dec 2026)
 
-1. Who reviews flagged listings and first listings, and how fast (e.g. within
-   24 hours)? Until then, the listing shows to the landlord as "In review".
-2. Which documents count as proof for "Verified landlord" (and do caretakers /
-   agents acting for an owner qualify)?
-3. Should a new landlord's *first* listing always be reviewed by a person, or
-   only when an automated check flags it?
-4. Build the landlord API (phase 3) now or after launch?
+1. **First listings:** reviewed by a person only when an automated check flags
+   them. New landlords still get low rate limits.
+2. **Verified landlord proof:** one document (utility bill, ownership or
+   tenancy paper) or a caretaker's authority letter from the owner, plus a
+   photo taken at the property, checked by an admin.
+3. **Landlord API:** after launch, once real landlords ask.
+4. **Reviewer:** the site owner, in lodger-admin. Landlords see "In review,
+   usually within 24 hours".
+
+So the build is phases 1 and 2: the publish gate, automated checks, rules
+lockdown, review queue, landlord verification with the badge, and
+"Report this listing".
