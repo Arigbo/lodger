@@ -1,135 +1,102 @@
 {
   "tester": "ibrahim",
   "day": 1,
-  "mood": 2,
-  "summary": "Read the policies, signed up and set up my profile without trouble, but there are no homes at all on Lodger, so I could not start my search.",
+  "mood": 3,
+  "summary": "Signed in, found two UNIPORT self-contains within budget, saved both, messaged one landlord and sent a rental request to the other, after a shaky bot-check start and some pages that would not load.",
   "did": [
-    "Read the privacy policy, terms of service and FAQ",
-    "Created a student account (UNIPORT, Rivers, phone 0800 000 0104)",
-    "Set currency to NGN in Settings and saved my profile",
-    "Browsed homes signed out and signed in, searched 'Choba', filtered for a Studio up to ₦70,000",
-    "Checked notifications, the Leases page and the Contact support page"
+    "Got past the Vercel security check after several retries",
+    "Signed in as a student with my existing account",
+    "Checked my profile: name, legal name, phone, university and state already filled in (80% complete)",
+    "Searched for 'Choba' and filtered by max price 70,000",
+    "Viewed 'Self-contain room near UNIPORT, Choba (Room 3)' (₦45,000/month) and saved it",
+    "Messaged landlord Chinedu Nwosu with written questions about rent, caution fee, inspection and the lease",
+    "Viewed 'New Self-Contain Rooms at Emeka Lodge, Alakahia' (₦50,000/month) and saved it",
+    "Sent a rental request to Emeka Obi for Emeka Lodge",
+    "Confirmed the request shows as Pending with Edit message / Message / Withdraw options",
+    "Read the privacy policy, terms of service and FAQ"
   ],
   "could_not": [
-    "Find any home to view: the site lists 0 homes",
-    "Find what happens if I withdraw a request or a landlord never replies",
-    "Add a bio to my profile (the privacy policy mentions one)",
-    "Save a search or ask to be alerted when a matching studio is listed",
-    "Read a sample lease before committing",
-    "Get back to my dashboard from the home page header while signed in"
+    "Complete my profile to 100%: I had no real photo of myself to upload as a profile picture",
+    "Open dashboard pages (/student, /student/properties, /student/properties/<id>) by loading the URL directly: they stayed on grey loading placeholders; I had to go via the home page and click through",
+    "Find out from the FAQ what happens if a landlord never replies (does a request expire?)"
   ],
   "issues": [
     {
-      "severity": "blocker",
-      "title": "No homes listed at all, even though the home page promises rooms you can request today",
-      "page": "/properties",
-      "what_happened": "Browse homes says '0 homes available near campus' and 'No homes listed yet', signed out and signed in, with and without the search 'Choba'. The home page has a section headed 'Available now: Rooms near campus you can request today'.",
-      "expected": "At least some listings near UNIPORT/Choba, or honest wording on the home page that Lodger is just launching.",
-      "steps": ["Open /properties", "See 0 homes", "Search 'Choba' and press Enter", "Still 0 homes"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-46-51-473Z.png"
-    },
-    {
       "severity": "major",
-      "title": "Home page header has no account, Dashboard or Sign in button, and half the headline disappears",
+      "title": "Bot check: 'Failed to verify your browser' (Code 21) blocks the site",
       "page": "/",
-      "what_happened": "While signed in, after waiting about 7 seconds, the top bar on the home page shows only the logo and four links: no Dashboard, account or Sign in button. The headline shows only 'minus the agent wahala.'; 'Your room near campus,' and the paragraph under it are gone, leaving a large empty gap. On my first visit, signed out, the highlighted word was an empty green box. The Sign in / Get started buttons were also missing on /properties while I was signed out. The Contact page, by contrast, showed my Dashboard button.",
-      "expected": "A stable headline, and the header always shows Sign in when signed out or Dashboard/account when signed in.",
-      "steps": ["Sign in as a student", "Open /", "Wait a few seconds", "Look at the top-right of the header and the headline"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-50-44-053Z.png"
+      "what_happened": "BOT-CHECK ISSUE, separate from app bugs. The first visit showed Vercel's 'We're verifying your browser' and then 'Failed to verify your browser, Code 21' on / and /login, repeatedly for about 2 minutes. It came back later when I opened /terms. When the site did get through, the first load showed 'Something went wrong' (ChunkLoadError in the console) and then a completely unstyled page with giant shapes, before a reload fixed it.",
+      "expected": "The site loads for a normal visitor on a normal laptop browser.",
+      "steps": ["Open the site fresh on a laptop browser", "See the security checkpoint fail with Code 21", "Wait about a minute and reload", "First successful load may show 'Something went wrong' or an unstyled page"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-31T12-39-56-713Z.png"
     },
     {
       "severity": "major",
-      "title": "Phone-sharing hint in Settings contradicts the privacy policy",
+      "title": "Dashboard pages hang on loading skeleton when opened directly",
+      "page": "/student/properties/PhDil0xx6Tfd0ZQpWEuh",
+      "what_happened": "Opening a dashboard URL directly (a listing, /student/properties, /student) showed 'Loading your dashboard' with grey placeholder boxes for more than 30 seconds and never finished. Clicking through from the public home page (Dashboard link, or a listing card) worked fine. Might be connected to the bot check or a blocked sign-in script, but to me it just looks like the app is broken.",
+      "expected": "A bookmarked or shared dashboard link loads the page.",
+      "steps": ["Sign in as a student", "Type /student/properties/PhDil0xx6Tfd0ZQpWEuh in the address bar", "Page stays on grey loading skeleton"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-31T12-45-08-885Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Settings says phone is only shared with people I rent with, but every landlord I request sees it",
       "page": "/student/account",
-      "what_happened": "Settings says Phone is 'Shared only with people you rent with', while the section header says personal details are 'Shared with landlords when you send a request', and the privacy policy says the landlord sees your phone number and legal name when you send a rental request.",
-      "expected": "One consistent statement about who sees my phone number and when.",
-      "steps": ["Open /student/account", "Read the hint under Phone", "Compare it with section 3 of /privacy"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-48-38-247Z.png"
+      "what_happened": "Under the Phone field Settings says 'Shared only with people you rent with.' But the Request to rent dialog shows my phone number on the card the landlord sees, and the privacy policy says that when you send a rental request the landlord sees your email, phone number and legal name.",
+      "expected": "The Settings text matches what actually happens, e.g. 'Shared with landlords you send a request to.'",
+      "steps": ["Open Settings and read the note under Phone", "Open any listing and click Request to rent", "See the phone number on the card the landlord will see", "Compare with Privacy policy section 3"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-31T12-49-11-946Z.png"
     },
     {
       "severity": "minor",
-      "title": "No answer to what happens on cancelling a request, an unresponsive landlord, or deposits and refunds",
+      "title": "Price filter doesn't say per month or per year; yearly listings are compared as if monthly",
+      "page": "/student/properties",
+      "what_happened": "'Most you can pay' and the presets (Up to ₦50,000 / ₦100,000 ...) don't say per month or per year. Listings are mixed (₦50,000/month vs ₦650,000/year). Setting 70,000 hid the ₦650,000/year Akoka listing, although that's about ₦54,000 a month.",
+      "expected": "The filter states the period and compares listings on the same basis (or lets me choose monthly/yearly).",
+      "steps": ["Browse homes > Filters and sort", "Type 70000 in Most you can pay", "The ₦650,000/year listing disappears"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-31T12-44-12-213Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Privacy policy names OpenStreetMap for maps but listing maps credit Mapbox",
+      "page": "/privacy",
+      "what_happened": "The listing map credits 'Leaflet © Mapbox © OpenStreetMap', but the privacy policy's list of service providers mentions only OpenStreetMap (map tiles, which receive your IP address). Mapbox isn't listed.",
+      "expected": "Every third party that receives my IP address is named in the policy.",
+      "steps": ["Open any listing and scroll to 'Where you'll live'", "Note Mapbox in the map credits", "Open /privacy section 3"],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "No clear answer on what happens if a landlord never replies",
       "page": "/faq",
-      "what_happened": "The FAQ and terms do not say whether I can withdraw a rental request, what happens if a landlord never replies, or how deposits and refunds work (terms only say 'Refunds and deposits follow the lease').",
-      "expected": "FAQ entries on withdrawing a request, landlord response times or expiry, and deposits and refunds.",
-      "steps": ["Open /faq", "Look under Students and Payments"],
-      "screenshot": ""
-    },
-    {
-      "severity": "minor",
-      "title": "Rent filter does not say per month or per year",
-      "page": "/student/properties",
-      "what_happened": "The 'Most you can pay' box and the presets (Up to ₦50,000 ... ₦400,000) do not say whether the amount is monthly or yearly. Landlords around Choba often quote yearly rent.",
-      "expected": "Label the period clearly, for example '/month' or '/year'.",
-      "steps": ["Open Browse homes", "Click Filters and sort", "Look at 'Most you can pay'"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-49-36-581Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "No bio field on the profile, though the privacy policy mentions one",
-      "page": "/student/account",
-      "what_happened": "The privacy policy lists a short bio and WhatsApp/X links as part of my public profile, but Settings has no field for them. I wanted to tell landlords I am a quiet postgraduate.",
-      "expected": "A bio field, or a privacy policy that matches what the site actually collects.",
-      "steps": ["Open /student/account", "Look for a bio field"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-48-38-247Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Cannot save a search or get alerts for new matching homes",
-      "page": "/student/properties",
-      "what_happened": "With no results, the only message is 'Check back soon'. There is no way to save my filters or be notified when a matching studio near UNIPORT is listed.",
-      "expected": "A 'notify me' or saved-search option, especially while there are no listings.",
-      "steps": ["Open Browse homes", "Apply filters", "See no results and no alert option"],
+      "what_happened": "The FAQ and request page don't say whether a pending request expires or what to do if a landlord doesn't answer. The dashboard only says 'Landlords usually reply within a few days.'",
+      "expected": "A line saying how long a request stays open, whether it expires, and what I can do.",
+      "steps": ["Send a request", "Look at My requests and the FAQ for expiry or no-reply information"],
       "screenshot": ""
     },
     {
       "severity": "polish",
-      "title": "Signup country list not defaulted to Nigeria, and school list ignores the chosen state",
-      "page": "/auth/signup?type=student",
-      "what_happened": "Country starts blank with every country in the world, although Lodger is only in Nigeria. After choosing Rivers, the school list still starts with Lagos schools.",
-      "expected": "Nigeria preselected, and schools in the chosen state shown first.",
-      "steps": ["Open /auth/signup?type=student", "Click Next twice", "Open Country, then pick Rivers and open School"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-47-54-641Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Odd property types for student housing",
-      "page": "/student/properties",
-      "what_happened": "The Property Type filter offers 'BHK', 'Penthouse' and 'Mansion'. BHK is not a term used in Nigeria.",
-      "expected": "Types students here actually use (self contain, room in a flat, studio, mini flat).",
-      "steps": ["Open Filters", "Open Property Type"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-49-23-561Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Cookie notice covers the hero search button on a 1366x768 laptop",
-      "page": "/",
-      "what_happened": "On first visit the cookie banner sits over the 'Search homes' button until dismissed.",
-      "expected": "The banner does not cover the main call to action.",
-      "steps": ["Open / in a fresh browser at 1366x768"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-45-57-081Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "No way to download my data or set email preferences in Settings",
+      "title": "Can't reach 100% profile without a photo; no hint why it matters",
       "page": "/student/account",
-      "what_happened": "Settings has profile, password, sign out and delete account, but no option to export my data or control notification emails.",
-      "expected": "A data download option and notification preferences.",
-      "steps": ["Open /student/account", "Scroll through all sections"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-30T14-48-55-868Z.png"
+      "what_happened": "Profile shows 80% complete, 'Add: profile photo.' It doesn't say whether landlords see the photo or whether it affects my requests.",
+      "expected": "A short note on who sees the photo and why to add one.",
+      "steps": ["Open Settings > Profile"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ibrahim-2026-12-31T12-43-50-666Z.png"
     }
   ],
   "liked": [
-    "Privacy policy is clear, cites the NDPA 2023 and names every service provider",
-    "Terms honestly say unchecked listings have not been inspected, and warn never to pay before signing a lease",
-    "Separate display name and legal name for contracts",
-    "Signup was quick and the dashboard is tidy, with a clear 5-step progress tracker",
-    "Delete account section explains exactly what is removed and what is kept",
-    "Contact page gives WhatsApp, email and a real phone number, plus how to report someone asking for payment outside Lodger",
-    "Filter amenities fit local life: borehole water, generator or inverter, prepaid meter"
+    "Listing pages lay out costs clearly: monthly rent, refundable caution fee, total to move in, and lease length",
+    "House rules are written on the listing",
+    "Messages are tagged with the listing they're about and timestamped, which gives me a written record",
+    "Pending requests can be edited or withdrawn",
+    "Cookie notice and privacy policy are plain and honest (no advertising trackers, cites the NDPA)",
+    "Warnings to keep payments in Lodger and never pay before signing",
+    "Delete-account text explains exactly what is kept"
   ],
-  "quote": "Lodger reads like it was written by people who care about leases and receipts, but right now there isn't a single room on it.",
+  "quote": "Once it loads, Lodger is clear and honest about costs and rules, but the site fought me at the door and I'm not yet sure who sees my phone number.",
   "waiting_for": [
-    "Studios near UNIPORT/Choba to be listed so I can start looking"
+    "Emeka Obi to accept or decline my rental request for Emeka Lodge, Alakahia",
+    "Chinedu Nwosu to reply to my questions about Room 3 in Choba"
   ]
 }

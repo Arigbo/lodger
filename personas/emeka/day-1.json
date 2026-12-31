@@ -1,143 +1,135 @@
 {
   "tester": "emeka",
   "day": 1,
-  "mood": 2,
-  "summary": "I signed up and filled in all seven steps for my first self-con room, but Publish failed twice with no reason, and then my dashboard stopped loading altogether.",
+  "mood": 3,
+  "summary": "I finally got photos to upload and published Emeka Lodge at ₦50,000/month, but publishing threw an error screen, and then the site locked me out with browser-verification and loading errors before I could edit anything.",
   "did": [
-    "Read the homepage and the For landlords page, including the fee table",
-    "Created a landlord account (Nigeria / Rivers, phone number, no profile picture)",
-    "Filled in all 7 listing steps: details at ₦50,000 monthly with a ₦50,000 caution fee, location near UNIPORT, 7 amenities and house rules, a generated lease, 3 photos and my own description",
-    "Reached the Review & publish screen, which showed 'Audit Passed'"
+    "Read the landlord page, including the 20% fee",
+    "Signed in as landlord",
+    "Resumed my old draft at step 5 (photos)",
+    "Uploaded 3 photos (bedroom, living room / study desk, building front)",
+    "Wrote my own description after trying 'Draft for me'",
+    "Published 'New Self-Contain Rooms at Emeka Lodge, Alakahia (5 mins to UNIPORT)' at ₦50,000/month",
+    "Checked the listing in my Properties list and on its public page"
   ],
   "could_not": [
-    "Publish my listing (failed twice with 'Could not publish')",
-    "Save the draft from the review step ('Could not save draft. Check your connection')",
-    "Open my Properties page or dashboard afterwards (stuck loading, then 'Something went wrong')",
-    "Find the exact Alakahia address in the map search",
-    "Add more than one photo per room slot (no space for my other room photos)",
-    "Find out when Stripe payouts actually reach my bank"
+    "Add more than one photo per room type (I have 4 room photos and 2 building photos)",
+    "Choose which photo is the cover",
+    "Open Edit listing: it stayed on grey loading boxes",
+    "Use the site at all after publishing: browser verification failed again and again, then pages showed 'Something went wrong'"
   ],
   "issues": [
     {
-      "severity": "blocker",
-      "title": "Publish listing fails every time with no reason given",
+      "severity": "major",
+      "title": "Publish listing shows a 'Something went wrong' crash screen even though the listing did publish",
       "page": "/landlord/properties/new?draft=E4JMpiSuWPjTeCgSfMB2",
-      "what_happened": "On step 7, after 'Audit Passed' and 'Ready to publish', tapping Publish listing showed 'Publishing…' and then the toast 'Could not publish. Your work is still here — save it as a draft and try again.' A second try did the same. The tool's problem list showed the console error 'Publish failed: Error: Media uploads are not configured.'",
-      "expected": "My listing goes live, or a clear message tells me what to fix.",
+      "what_happened": "On step 7 (Review & publish) I tapped 'Publish listing'. The page went to a blank white 'Something went wrong. Please refresh the page or try again in a moment.' screen. The tool also reported a console error: 'FirebaseError: Missing or insufficient permissions' (denied by Firestore Security Rules). When I opened Properties, the listing was live and Available.",
+      "expected": "A success message ('Your listing is live') and a link to my listing, not an error screen that makes me think it failed and tempts me to publish twice.",
       "steps": [
-        "Sign up as a landlord",
-        "Add property: fill all 7 steps with 3 photos",
-        "On Review & publish, tap Publish listing"
+        "Sign in as landlord with a draft that has 3+ photos",
+        "Continue the draft to step 7 Review & publish",
+        "Tap Publish listing",
+        "See the 'Something went wrong' screen",
+        "Open /landlord/properties: the listing is there and Available"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-51-18-636Z.png"
-    },
-    {
-      "severity": "blocker",
-      "title": "Landlord dashboard won't load after the failed publish",
-      "page": "/landlord",
-      "what_happened": "Opening /landlord/properties and then /landlord showed unstyled plain text ('Loading your dashboard / Loading page' plus empty bullet points) for more than 15 seconds. Then it showed 'Something went wrong. Please refresh the page or try again in a moment.' Try again did not help. The public homepage still loaded fine.",
-      "expected": "My dashboard and my saved draft open.",
-      "steps": [
-        "After a failed publish, open /landlord/properties",
-        "Wait, then open /landlord"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-53-01-763Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-31T12-36-45-830Z.png"
     },
     {
       "severity": "major",
-      "title": "Save draft on the review step says 'check your connection' when the connection is fine",
-      "page": "/landlord/properties/new?draft=E4JMpiSuWPjTeCgSfMB2",
-      "what_happened": "After the publish failure I tapped Save draft as the message told me to. I got 'Could not save draft. Check your connection, then press Save draft.' (console: 'Request failed (403)'). The header still said 'Draft saved 2 minutes ago · unsaved changes'.",
-      "expected": "The draft saves, or the message gives the real reason instead of blaming my connection.",
+      "title": "[Bot check] 'Failed to verify your browser' keeps coming back, then pages crash with ChunkLoadError or hang on 'Loading your dashboard'",
+      "page": "/landlord, /landlord/properties/E4JMpiSuWPjTeCgSfMB2/edit, /properties",
+      "what_happened": "This is Vercel's security check, not the app itself. After publishing I got 'Failed to verify your browser, Code 21' about 6 times over roughly 5 minutes. Reloading once fixed it the first time. After that, Edit listing and later the dashboard home stayed on grey skeleton boxes ('Loading your dashboard') for over 20 seconds. Then /properties and my property page showed 'Something went wrong' with console 'ChunkLoadError: Failed to load chunk /_next/static/chunks/...'. Waiting 1–2 minutes and pressing 'Try again' didn't help.",
+      "expected": "Pages load normally for a signed-in user on a phone. No repeated browser checks that leave the app half-loaded.",
       "steps": [
-        "Reach step 7 and let Publish fail",
-        "Tap Save draft"
+        "Sign in, publish or browse several landlord pages quickly",
+        "Open /landlord/properties/<id>/edit",
+        "See skeleton loading that never finishes",
+        "Open /landlord or /properties: see 'Failed to verify your browser' (Code 21), then after reloading, 'Something went wrong' with ChunkLoadError"
       ],
-      "screenshot": ""
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-31T12-38-35-742Z.png"
     },
     {
       "severity": "major",
-      "title": "Only one photo per slot, and the slots don't fit a self-con or hostel",
+      "title": "Only one photo per room type, and the site still asks for 5+ photos",
       "page": "/landlord/properties/new (step 5)",
-      "what_happened": "The slots are fixed: Kitchen, Living Room, Bedroom, Bathroom, Additional, each taking one photo. When I picked 3 room photos at once for Bedroom, nothing happened and no message appeared. A single photo worked. I had no room for my other room shots, and a self-con has no living room. Element positions also shift after each upload, so my building photo landed in Bathroom by mistake.",
-      "expected": "A gallery where I can add many photos (8 to 10) and order them, or at least several per room.",
+      "what_happened": "Each slot (Kitchen, Living Room, Bedroom, Bathroom, Additional) takes one file only. Picking two photos for 'Additional' failed. My 6-room hostel has several room photos and two of the building, but I could only add 3. The listing page then says 'At least 5 photos: listings with more photos get more requests', which I can't do without photos of a kitchen and bathroom.",
+      "expected": "Let me add several photos per room type, or a free-form gallery, so I can show all my rooms and the building.",
       "steps": [
         "Go to step 5 Photos & video",
-        "Choose several photos at once for the Bedroom slot"
+        "Try to pick two images for Bedroom or Additional",
+        "Only one is accepted per slot"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-50-23-624Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-31T12-34-57-627Z.png"
     },
     {
-      "severity": "major",
-      "title": "No way to list a multi-room hostel; property types include 'BHK'",
-      "page": "/landlord/properties/new (step 1)",
-      "what_happened": "The property types are Self Contain, Flat, BHK, Studio, Duplex, Bungalow, Terrace, Townhouse, Penthouse, Mansion and House. There is no Hostel, and no way to say 6 identical rooms are available. 'BHK' isn't a term used in Nigeria.",
-      "expected": "A Hostel or 'rooms in a building' option, with the number of rooms available.",
+      "severity": "minor",
+      "title": "Can't choose the cover photo, and the study desk became the cover",
+      "page": "/properties/E4JMpiSuWPjTeCgSfMB2",
+      "what_happened": "The cover on my Properties card and the public page is the laptop/desk picture I put in 'Living Room', not the bedroom or the building. I saw no way to choose the cover before publishing.",
+      "expected": "Let me pick the cover photo, or default to the bedroom or building photo.",
       "steps": [
-        "Add property",
-        "Open the Property type dropdown"
+        "Upload photos to Living Room, Bedroom and Additional",
+        "Publish",
+        "See that the Living Room photo is the cover"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-31T12-38-03-728Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Review step shows an empty grey cover area, doesn't show my description, and doesn't show what I'll receive after the 20% fee",
+      "page": "/landlord/properties/new (step 7)",
+      "what_happened": "The 'Your listing' preview card has a blank grey strip where the photo should be. My description isn't shown, and there's no take-home amount after the fee, even though /landlords says 'You see it when you set your price'.",
+      "expected": "A preview that shows the cover photo and the description, plus 'You receive ₦40,000 when rent is paid by card'.",
+      "steps": [
+        "Get a draft to step 7 Review & publish",
+        "Look at the preview card"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-31T12-36-13-174Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Jargon 'Proxied: University of Port Harcourt' and 'Location Hub' on the review step",
+      "page": "/landlord/properties/new (step 7)",
+      "what_happened": "Under the address, the review shows 'Proxied: University of Port Harcourt'. I don't know what 'proxied' means here.",
+      "expected": "Plain words, like 'Near University of Port Harcourt' (as the public page says).",
+      "steps": [
+        "Open step 7 of a draft"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-31T12-36-13-174Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "'Draft for me' description includes 'and 2 more' and sounds generic",
+      "page": "/landlord/properties/new (step 6)",
+      "what_happened": "The generated text says 'Enjoy modern amenities including Borehole water, ..., Own kitchen, and 2 more.', like a UI label pasted into the prose. It also calls one self-contain room 'ample space'.",
+      "expected": "List all the amenities, or write natural sentences.",
+      "steps": [
+        "On step 6, tap Draft for me"
       ],
       "screenshot": ""
     },
     {
-      "severity": "minor",
-      "title": "Map search can't find Alakahia and says 'No match' even after I pick a result",
-      "page": "/landlord/properties/new (step 2)",
-      "what_happened": "Typing 'Alakahia' or 'Alakahia, Port Harcourt' only suggested 'Port Harcourt' and Port Harcourt streets in Uyo, Enugu, Abuja and Bonny. 'Choba' worked. After I picked 'Choba, Obia, Rivers, Nigeria', the pin and coordinates filled in, but the text under the field still said 'No match. Try the street and area…'.",
-      "expected": "Local areas near campus are found, and no 'No match' text appears after a successful pick.",
-      "steps": [
-        "Step 2 Location: type Alakahia in Search the address",
-        "Then type Choba and pick 'Choba, Obia, Rivers, Nigeria'"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-48-43-687Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Payout timing isn't explained, and the fee isn't shown in naira",
-      "page": "/landlords and /landlord/properties/new (step 1)",
-      "what_happened": "The pages say Stripe pays card rent to my bank minus a 20% fee, but never say when (same day? weekly?). On the rent field it only says 'you receive 80%'. It doesn't work out the ₦40,000, even though the landlord page says the fee is 'shown when you set your price'.",
-      "expected": "'You'll receive ₦40,000 per month' next to the rent, and a clear payout schedule.",
-      "steps": [
-        "Read the /landlords fee section",
-        "Type 50000 in Rent on step 1"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-47-53-363Z.png"
-    },
-    {
       "severity": "polish",
-      "title": "Jargon on the review screen; photo thumbnails blank",
-      "page": "/landlord/properties/new (step 7)",
-      "what_happened": "The review shows 'Location Hub', 'Proxied: University of Port Harcourt' and 'Audit Passed'. The 3 photo thumbnails are empty grey boxes, the listing card has no cover photo, and my description and caution fee aren't shown.",
-      "expected": "Plain words like 'Nearest campus', real photo previews, and every detail I entered.",
+      "title": "Grammar: '1 item need you' on the dashboard",
+      "page": "/landlord",
+      "what_happened": "The Action inbox says '1 item need you'.",
+      "expected": "'1 item needs you'",
       "steps": [
-        "Complete steps 1 to 6 and open Review & publish"
+        "Sign in as a landlord with one pending draft"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-50-52-255Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "'Welcome back' on my very first visit; empty highlight on the homepage headline",
-      "page": "/landlord and /",
-      "what_happened": "Straight after creating my account, the dashboard said 'Welcome back, Emeka'. On the homepage, the headline 'minus the ___' showed an empty olive pill when I first looked.",
-      "expected": "'Welcome, Emeka' for new users, and the headline word visible straight away.",
-      "steps": [
-        "Create a new landlord account",
-        "Open / on a phone"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-30T14-45-56-970Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/emeka-2026-12-31T12-33-55-140Z.png"
     }
   ],
   "liked": [
-    "The For landlords page is honest and clear about fees, with a simple table",
-    "Sign-up was quick, with a searchable country and state list",
-    "Local amenities like borehole water, generator/inverter, prepaid meter and fenced and gated",
-    "The lease generator produced a simple, fair tenancy agreement that even mentions the prepaid meter",
-    "Monthly rent and a caution fee are supported",
-    "The listing form autosaves drafts, and the dashboard looks clean and professional"
+    "The draft resumed exactly at the step where I stopped yesterday",
+    "Photo upload works now, with a clear '3 photos added' green tick",
+    "The public listing page looks trustworthy: rent, caution fee, move-in total and lease length are clearly laid out",
+    "A Views counter on my listing, so I can see if students are looking",
+    "The landlord page explains the fee honestly, and transfers have no fee",
+    "The homepage looks clean on my phone ('agent wahala' made me smile)"
   ],
-  "quote": "It looks proper and serious, but I filled everything for my hostel and it just refused to publish, so no student can see my rooms yet.",
+  "quote": "My hostel is finally on Lodger with photos, but the site gave me a fright when I pressed publish and then wouldn't load properly.",
   "waiting_for": [
-    "Lodger to fix publishing so my listing can go live",
-    "Checking whether my draft 'New Self-Contain Rooms at Emeka Lodge' survived"
+    "First student views and rental requests on Emeka Lodge"
   ]
 }

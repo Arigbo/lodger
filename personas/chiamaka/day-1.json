@@ -1,130 +1,121 @@
 {
   "tester": "chiamaka",
   "day": 1,
-  "mood": 2,
-  "summary": "I created my account and saved my profile after a shaky start, but there are still zero homes anywhere on Lodger and by the end the site was stuck loading and showing a browser-verification wall.",
+  "mood": 3,
+  "summary": "Signed in after fighting the browser check, finished my profile, found nothing near UNILAG under 45k, so I saved the closest one (50k) and messaged the landlord to negotiate.",
   "did": [
-    "Read the homepage and accepted the cookie notice",
-    "Searched UNILAG and Akoka and opened Browse all homes (0 results every time)",
-    "Created my student account (Nigeria, Lagos, University of Lagos, phone 0800 000 0101), skipping the optional profile picture",
-    "Landed on the student dashboard with a welcome notification",
-    "Opened Settings, checked my details, set currency to NGN and saved ('Profile saved')",
-    "Used Browse homes filters with a ₦45,000 max budget"
+    "Looked around the homepage",
+    "Signed in as a student (after repeated 'Failed to verify your browser' screens)",
+    "Added a profile photo, profile went from 80% to 100%",
+    "Browsed all 4 homes and filtered by University of Lagos and max rent",
+    "Viewed 'Self contain near UNILAG gate, Akoka' (₦50,000/month, Folake Adeyemi) and 'Self-contain near UNILAG main gate, Akoka' (₦650,000/year, Grace Okafor)",
+    "Saved Folake's Akoka self contain",
+    "Messaged Folake asking if she can do ₦45,000, has a smaller room, and how much diesel is"
   ],
   "could_not": [
-    "Find any room at all: 0 homes on the public and the signed-in browse pages, including after waiting about 5 minutes",
-    "Use sign-up Next, 'Sign in as Student', the menu or the help button on my first tries: nothing happened when I tapped",
-    "Add a short bio or note about myself for landlords: Settings has no field for it",
-    "Add a profile photo: my gallery has only room pictures, so I skipped it (profile stays at 80%)",
-    "Keep browsing at the end: the dashboard stuck on a grey loading screen, then pages showed 'Failed to verify your browser, Code 21'"
+    "Find any home near UNILAG at or under ₦45,000 a month",
+    "Ask to be alerted when a matching home is listed (no such option, and support is only WhatsApp/phone outside the app)",
+    "Open a listing on the first try once: it crashed with 'Something went wrong', and another got stuck on grey loading boxes"
   ],
   "issues": [
     {
-      "severity": "blocker",
-      "title": "No homes listed at all, even near UNILAG",
-      "page": "/student/properties",
-      "what_happened": "Searching UNILAG or Akoka shows 0 homes. Browse all homes, signed out or signed in, shows '0 homes available' and 'No homes listed yet', including after waiting about 5 minutes. The homepage section 'Rooms near campus you can request today' is an empty box.",
-      "expected": "At least some rooms near UNILAG, since the homepage says Lodger is starting near UNILAG and UNIPORT.",
+      "severity": "major",
+      "title": "Bot check: 'Failed to verify your browser' (Code 21) blocks the whole site for minutes",
+      "page": "/auth/login",
+      "what_happened": "BOT-CHECK ISSUE (Vercel Security Checkpoint, not an app bug). After the homepage loaded once, every page (login, home, properties) showed 'We're verifying your browser' and then 'Failed to verify your browser, Code 21'. Reloading and waiting 30-90 seconds did not help; it cleared only after about 5 minutes. It came back later in the session too.",
+      "expected": "To get to the sign-in page straight away like any normal site.",
       "steps": [
-        "Open /",
-        "Type UNILAG in the search and tap Search homes",
-        "See 0 homes; sign in and open /student/properties and see 0 homes too"
+        "Open / on a phone",
+        "Tap through to /auth/login",
+        "See 'Failed to verify your browser, Code 21'; reload a few times"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-41-46-453Z.png"
-    },
-    {
-      "severity": "blocker",
-      "title": "Dashboard stuck on loading, then 'Failed to verify your browser' wall",
-      "page": "/student/properties",
-      "what_happened": "After about 5 minutes of using the site, /student/properties and then /student stayed on grey placeholder boxes ('Loading your dashboard') for more than 10 seconds. When I reloaded, I got 'Vercel Security Checkpoint – Failed to verify your browser, Code 21' on /student/properties and later on /properties too.",
-      "expected": "Pages load normally; a real student would never get blocked as a bot.",
-      "steps": [
-        "Sign in and use the site for a few minutes (browse, filters, search)",
-        "Open /student/properties and wait",
-        "Reload: see the security checkpoint wall"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-53-50-988Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-31T12-40-03-998Z.png"
     },
     {
       "severity": "major",
-      "title": "Buttons do nothing for a while after the page loads (signup Next, Sign in as Student, menu, help)",
-      "page": "/auth/signup?type=student",
-      "what_happened": "On signup I tapped Next on step 1 three times, including after reloading and waiting about 2 seconds, and it stayed on step 1. The page was in a plain Times-style font. On /auth/login, 'Sign in as Student' and the help (?) button did nothing; on the homepage the menu didn't open. After waiting about 3 seconds, Next worked and the proper font appeared. Later in the day, waiting 3 seconds first worked every time.",
-      "expected": "Buttons work as soon as I can see them, or show a loading state so I know to wait.",
+      "title": "Listing page crashed with 'Something went wrong'; 'Try again' didn't fix it",
+      "page": "/student/properties/QZglWKHtbySFG96yntyJ",
+      "what_happened": "Tapped the ₦50,000 UNILAG listing from filtered results and got 'Something went wrong. An unexpected error occurred.' The tool reported a ChunkLoadError (failed to load a /_next/static chunk). Pressing 'Try again' showed the same error. Opening the page again directly worked. Possibly linked to the bot check blocking files.",
+      "expected": "The listing opens, or 'Try again' actually reloads it.",
       "steps": [
-        "On a small phone, open /auth/signup?type=student",
-        "Tap Next straight away",
-        "It stays on Step 1 of 4"
+        "Go to /student/properties",
+        "Filter: University of Lagos, up to ₦50,000",
+        "Tap 'Self contain near UNILAG gate, Akoka'",
+        "Tap 'Try again'"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-42-26-669Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-31T12-47-32-868Z.png"
     },
     {
-      "severity": "minor",
-      "title": "Phone number is required at sign-up, with an American-format example",
-      "page": "/auth/signup?type=student",
-      "what_happened": "Step 3 won't continue without 'Phone Number (Required)', and the example is '(123) 456-7890'. It doesn't say why the number is needed (Settings later says 'Shared only with people you rent with', but sign-up doesn't).",
-      "expected": "Explain why the number is needed and who sees it on the sign-up step, and show a Nigerian example like 0801 234 5678.",
-      "steps": ["Go to signup step 3", "Leave phone empty and tap Next"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-44-08-159Z.png"
+      "severity": "major",
+      "title": "Listing stuck on grey loading skeleton ('Loading your dashboard') forever",
+      "page": "/student/properties/sVXSMLWEzjYEd5DnAvtK",
+      "what_happened": "Opening the ₦650,000/year listing by its link showed only grey placeholder boxes for over 15 seconds, and again after a reload. It only worked several minutes later when I tapped it from the Browse list. May be related to the bot check.",
+      "expected": "The listing loads, or an error tells me what to do.",
+      "steps": [
+        "While signed in, open /student/properties/sVXSMLWEzjYEd5DnAvtK directly",
+        "Wait"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-31T12-49-54-864Z.png"
     },
     {
-      "severity": "minor",
-      "title": "Budget filter doesn't say per month or per year, and doesn't use my school",
+      "severity": "major",
+      "title": "No way to get alerted when a home in my budget/school is listed",
       "page": "/student/properties",
-      "what_happened": "'Most you can pay' has chips up to ₦50k/100k/200k/400k but doesn't say if it's monthly or yearly rent. The School filter was empty even though my profile says University of Lagos.",
-      "expected": "Say per month or per year, and pre-fill my school from my profile.",
-      "steps": ["Sign in", "Open Browse homes", "Tap Filters and sort"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-48-22-373Z.png"
+      "what_happened": "With University of Lagos + up to ₦45,000, I get 'No homes match. Try removing a filter or searching a nearby area.' There is no 'notify me' or saved search, nothing in Notifications, and Contact Support only offers WhatsApp/phone outside the app.",
+      "expected": "A button like 'Alert me when a home like this is listed' on the no-results screen.",
+      "steps": [
+        "Go to /student/properties",
+        "Open Filters, choose University of Lagos, type 45000 in 'Most you can pay'",
+        "Tap 'Show 0 homes'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-31T12-57-20-661Z.png"
     },
     {
       "severity": "minor",
-      "title": "No place to tell landlords about myself in my profile",
-      "page": "/student/account",
-      "what_happened": "Settings says personal details are 'Shared with landlords when you send a request', but there's only name, phone and school, with no short bio or 'about me'.",
-      "expected": "A short about-me field (course, level, quiet or not) so landlords know who I am.",
-      "steps": ["Sign in", "Open Account settings"],
-      "screenshot": ""
+      "title": "Very few homes, none at student budget near UNILAG",
+      "page": "/student/properties",
+      "what_happened": "Only 4 homes on the whole site; the 2 near UNILAG are ₦50,000/month and ₦650,000/year (₦750,000 to move in). Nothing at or under ₦45,000.",
+      "expected": "A few cheaper self-contains or shared rooms near UNILAG for students on about ₦40k a month.",
+      "steps": ["Open /student/properties"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-31T12-46-36-237Z.png"
     },
     {
       "severity": "minor",
-      "title": "School list not filtered by the state I picked",
-      "page": "/auth/signup?type=student",
-      "what_happened": "After choosing Lagos, the School list still showed UNIPORT, RSU, OAU, ABU, UNN and others.",
-      "expected": "Only Lagos schools, or Lagos schools first.",
-      "steps": ["On signup step 3 pick Nigeria, then Lagos", "Open the School dropdown"],
-      "screenshot": ""
+      "title": "Broken/blank photo on first listing card",
+      "page": "/student/properties",
+      "what_happened": "The first card ('Self-contain near UNILAG main gate, Akoka') showed a grey box with a small broken-image icon in the corner instead of a photo.",
+      "expected": "A photo of the room on the card.",
+      "steps": ["Open /student/properties and look at the first card"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-31T12-46-36-237Z.png"
     },
     {
       "severity": "polish",
-      "title": "Search word disappears from the box on the results page",
-      "page": "/properties?q=UNILAG",
-      "what_happened": "After searching 'UNILAG' from the homepage, the results page search box was empty again.",
-      "expected": "Keep 'UNILAG' in the search box.",
-      "steps": ["Open /", "Search UNILAG", "Look at the search box"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-41-46-453Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Cookie notice covers the search button; help button covers the password eye icon",
+      "title": "Homepage headline looks cut off and has a big empty space",
       "page": "/",
-      "what_happened": "On first visit the cookie box sits on top of the Search homes button. On signup step 2 the round (?) help button covers the 'show password' eye on Confirm Password.",
-      "expected": "Nothing important covered on a small phone screen.",
-      "steps": ["Open / on a 360px phone for the first time", "Open signup step 2"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-30T14-43-29-547Z.png"
+      "what_happened": "On my phone the hero just says 'minus the agent wahala.' with a large empty black area above it, as if the first words are missing.",
+      "expected": "A full headline, e.g. 'Student homes near campus, minus the agent wahala.'",
+      "steps": ["Open / on a 360px-wide phone"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-31T12-39-44-122Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "'4 homes available' heading stays when filters show 0",
+      "page": "/student/properties",
+      "what_happened": "With filters giving 0 results, the heading still says '4 homes available to rent right now.' right above '0 homes' and 'No homes match'.",
+      "expected": "The heading matches what I'm seeing, or is hidden when filtering.",
+      "steps": ["Filter to University of Lagos + up to ₦45,000"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chiamaka-2026-12-31T12-57-20-661Z.png"
     }
   ],
   "liked": [
-    "Homepage words speak to me: 'minus the agent wahala', free for students, no agent fee",
-    "The parents section about a signed lease and payment records",
-    "UNILAG is first in the school list and the country and state search is quick",
-    "Once it loaded, sign-up was short, and I could skip the profile picture",
-    "The student dashboard feels like a real app, with a greeting and tabs at the bottom",
-    "Settings already had my details, and saving showed a clear 'Profile saved'",
-    "The filters are simple, with budget chips and amenities like borehole, prepaid meter and own toilet"
+    "Profile completion was quick: one photo and it said 100%",
+    "Listing page is very clear: rent, caution fee, total to move in, lease length, house rules, map",
+    "Messaging the landlord feels just like WhatsApp, and it shows which house I'm asking about",
+    "Saving a home worked and showed up in Saved homes immediately",
+    "Filters with quick price buttons are easy on a small phone"
   ],
-  "quote": "Lodger looks sweet and signing up is easy once the page wakes up, but e no get even one room yet, so I'm still in my crowded hostel.",
+  "quote": "Lodger fine o, and you can chat the landlord directly, but right now there's nothing near UNILAG for 45k, and that browser check nearly made me give up.",
   "waiting_for": [
-    "Landlords to list rooms near UNILAG under ₦45,000",
-    "The site to stop showing the 'Failed to verify your browser' wall"
+    "Reply from Folake Adeyemi about lowering rent to ₦45,000, a smaller room, and the diesel contribution"
   ]
 }

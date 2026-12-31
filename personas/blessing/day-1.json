@@ -1,116 +1,121 @@
 {
   "tester": "blessing",
   "day": 1,
-  "mood": 2,
-  "summary": "I created my Lodger account easily, but there are no rooms listed near UNIPORT (or anywhere), and after signing up my dashboard stopped loading, so I could not finish my profile.",
+  "mood": 3,
+  "summary": "Signed in, saved two UNIPORT rooms (Choba and Alakahia), messaged one landlord and sent a viewing request to the other. The repeated 'Failed to verify your browser' screen and pages that loaded broken made me doubt the site was real.",
   "did": [
-    "Read the homepage and the How it works page, including the safety tips and FAQ",
-    "Searched for UNIPORT, Choba and all homes",
-    "Created a student account (Nigeria, Rivers, University of Port Harcourt, phone 0800 000 0103)",
-    "Saw the welcome dashboard and the welcome notification",
-    "Signed in again when the site asked me to"
+    "Signed in as a student with my existing account",
+    "Checked my profile (already filled in) and set currency to NGN",
+    "Browsed all homes (4 total, 2 near UNIPORT)",
+    "Read the Choba (Room 3) listing in full, including costs, rules, map and landlord",
+    "Saved 'Self-contain room near UNIPORT, Choba (Room 3)'",
+    "Messaged landlord Chinedu Nwosu about availability, what the rent covers and a viewing with my father",
+    "Read the Emeka Lodge, Alakahia listing and saved it",
+    "Read the FAQ about requests, viewings and payments",
+    "Sent a rental request to Emeka Obi asking for a viewing with my father (shows Pending)",
+    "Checked My requests and Saved homes; both show correctly"
   ],
   "could_not": [
-    "Find any room at all: 0 homes for UNIPORT, for Choba and for all homes",
-    "Open Account settings to complete my profile (stuck on loading)",
-    "Get back into my dashboard after signing in again ('Something went wrong', then 'Failed to verify your browser')"
+    "Add a profile photo (I have no photo of myself, only room pictures), so the profile stays at 80%",
+    "Use the site without waiting through the Vercel 'Failed to verify your browser' page several times",
+    "Find anything showing that a landlord is verified or checked by Lodger"
   ],
   "issues": [
     {
       "severity": "blocker",
-      "title": "Dashboard pages stuck loading or crash after signup / sign-in",
-      "page": "/student/account",
-      "what_happened": "Straight after signup, the dashboard loaded once. Then opening /student/account showed only grey skeleton boxes and 'Loading your dashboard' for more than 20 seconds, over several tries. /student and /student/properties did the same. After signing in again, /student showed 'Something went wrong. An unexpected error occurred', and 'Try again' did not fix it (the tool reported a console ChunkLoadError: Failed to load chunk /_next/static/chunks/11e09b32a4b536a3.js). A fresh reload of /student then showed 'Vercel Security Checkpoint: Failed to verify your browser, Code 21'.",
-      "expected": "My dashboard and Account settings open so I can complete my profile, like the welcome notification asked.",
-      "steps": [
-        "Sign up as a student",
-        "From the dashboard, go to /student/account",
-        "Wait: it stays on grey loading boxes",
-        "Go to /auth/login, sign in as Student",
-        "See 'Something went wrong' on /student; Try again does nothing",
-        "Reload /student and see 'Failed to verify your browser, Code 21'"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T14-51-15-367Z.png"
+      "title": "BOT-CHECK (not an app bug): 'Failed to verify your browser, Code 21' blocks the site again and again",
+      "page": "/, /login, /properties/E4JMpiSuWPjTeCgSfMB2, /faq",
+      "what_happened": "Vercel Security Checkpoint showed 'We're verifying your browser' and then 'Failed to verify your browser, Code 21'. Reloading straight away didn't help. It cleared only after waiting about 60-90 seconds, and it came back at least three more times during the session, including mid-browse.",
+      "expected": "The site to open normally on my phone browser",
+      "steps": ["Open the site on a phone browser", "Browse a few pages", "See the Vercel checkpoint 'Failed to verify your browser, Code 21'"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-31T12-40-22-963Z.png"
     },
     {
       "severity": "major",
-      "title": "No homes listed anywhere, but the homepage says rooms are available now",
-      "page": "/properties",
-      "what_happened": "Searching UNIPORT and Choba, and browsing all homes, all gave '0 homes available near campus. Request one in minutes, free.' and 'No homes listed yet'. The homepage has a section 'Available now: Rooms near campus you can request today' and says 'We're starting near UNILAG and UNIPORT'.",
-      "expected": "At least a few rooms near UNIPORT/Choba, or honest wording on the homepage if there are none yet. 'Request one in minutes' next to '0 homes' is confusing.",
-      "steps": [
-        "Open /",
-        "Type UNIPORT in the search box and tap Search homes",
-        "See 0 homes; open /properties and see 0 homes"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T14-46-49-530Z.png"
+      "title": "Pages sometimes load half-broken: no styling, broken main photo, signed-out header, 'Loading' button stuck (possibly linked to the bot check)",
+      "page": "/properties/PhDil0xx6Tfd0ZQpWEuh, /properties/E4JMpiSuWPjTeCgSfMB2",
+      "what_happened": "On first open, the Choba listing showed plain browser fonts, raw grey buttons and a photo stretched over the whole screen. The Emeka Lodge listing showed a broken first photo, a header as if I was signed out, no landlord section, and the Request button stuck on 'Loading' (disabled) through two reloads. Both worked only after a later reload. The browse list also showed a broken image for the first UNILAG listing.",
+      "expected": "Listing pages load fully with photos, the landlord section and a working Request button",
+      "steps": ["Sign in as a student", "Open /properties", "Open a listing", "Sometimes the page loads unstyled or with 'Loading' stuck"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-31T12-49-58-763Z.png"
     },
     {
       "severity": "major",
-      "title": "'Failed to verify your browser' security wall appears at random",
-      "page": "/properties",
-      "what_happened": "Sometimes a page showed only 'Vercel Security Checkpoint: Failed to verify your browser, Code 21'. On /properties it went away when I retried. On /student it came back after the crash.",
-      "expected": "Normal pages, with no frightening security error on a site I'm meant to trust with my rent.",
-      "steps": [
-        "Browse between /, /properties and /student a few times on a phone",
-        "Sometimes the security checkpoint page appears instead"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "minor",
-      "title": "Searching again from the results page doesn't seem to run",
-      "page": "/properties?q=UNIPORT",
-      "what_happened": "On the results page I changed the search box from UNIPORT to Choba and pressed Enter. The web address still said q=UNIPORT, and I couldn't tell whether the Choba search ran.",
-      "expected": "Pressing Enter searches for Choba and the address and results update.",
-      "steps": [
-        "Open /properties?q=UNIPORT",
-        "Replace the text with Choba and press Enter"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T14-46-49-530Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Nothing says how landlords are checked or verified",
-      "page": "/how-it-works",
-      "what_happened": "The safety tips are good, but I couldn't find anything saying Lodger checks that a landlord is real or owns the property. Words like 'lease' and 'tenancy' are not explained.",
-      "expected": "A clear line about landlord checks, and simple explanations of lease, deposit and tenancy for first-time renters and parents.",
-      "steps": [
-        "Open /how-it-works and read to the end"
-      ],
-      "screenshot": ""
-    },
-    {
-      "severity": "polish",
-      "title": "Dashboard 1-5 step circles have no labels",
+      "title": "Dashboard showed 'Something went wrong' right after sign-in (ChunkLoadError)",
       "page": "/student",
-      "what_happened": "The Get started card shows circles 1, 2, 3, 4, 5 with no words, so I don't know what each step is.",
-      "expected": "A short label for each step.",
-      "steps": [
-        "Sign up as a student and look at the Get started card"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T14-48-30-504Z.png"
+      "what_happened": "After signing in I landed on 'Something went wrong. An unexpected error occurred.' 'Try again' did nothing. The console showed ChunkLoadError: Failed to load chunk. Reloading the page fixed it.",
+      "expected": "Land on my dashboard after signing in",
+      "steps": ["Go to /auth/login", "Sign in as Student", "See the error page"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-31T12-43-26-353Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Dashboard 'Browse homes' and dashboard stuck on grey loading skeleton",
+      "page": "/student/properties",
+      "what_happened": "/student/properties, and later /student, showed only grey placeholder boxes ('Loading your dashboard') for over 20 seconds, and refreshing didn't help. I had to use the public /properties page instead. Later in the day the same page loaded fine.",
+      "expected": "The list of homes loads within a few seconds",
+      "steps": ["Sign in as a student", "Tap Browse homes on the dashboard", "Sometimes the skeleton never goes away"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-31T12-45-19-968Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Nothing shows a landlord is verified, which matters a lot to a nervous first-timer",
+      "page": "/properties/PhDil0xx6Tfd0ZQpWEuh",
+      "what_happened": "The landlord box only says the name and 'On Lodger since 2026'. There's no ID or ownership check badge and no explanation of how Lodger vets landlords. The FAQ doesn't say either.",
+      "expected": "Some sign that Lodger has checked the landlord is real, or a clear explanation of what Lodger checks",
+      "steps": ["Open any listing", "Scroll to 'Your landlord'"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-31T12-47-57-637Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "'Sign in as Student' button did nothing until I reloaded",
+      "page": "/auth/login",
+      "what_happened": "I tapped 'Sign in as Student' twice. The button only changed colour and no email/password form appeared. After reloading the page the same tap worked.",
+      "expected": "The email and password form appears on the first tap",
+      "steps": ["Open /auth/login", "Tap 'Sign in as Student' straight away"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-31T12-42-44-675Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "No confirmation after saving profile changes",
+      "page": "/student/account",
+      "what_happened": "I changed currency to NGN and pressed 'Save changes'. The button just went grey, with no 'Saved' message, so I wasn't sure it had worked.",
+      "expected": "A short 'Profile saved' message",
+      "steps": ["Open Settings", "Change Currency", "Press Save changes"],
+      "screenshot": ""
     },
     {
       "severity": "polish",
-      "title": "Homepage headline box empty at first; help button covers the Terms link on signup",
+      "title": "Home page heading shows an empty green box after 'minus the'",
       "page": "/",
-      "what_happened": "On first load, the green box after 'minus the' was empty, and the words only appeared later. On signup step 3, the round help button sits on top of the 'Terms of Service' link.",
-      "expected": "The headline shows straight away, and the help button doesn't cover links.",
-      "steps": [
-        "Open / on a 390px phone and look at the hero",
-        "Go to signup step 3 and look at the bottom"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-30T14-45-55-879Z.png"
+      "what_happened": "The big heading reads 'Your room near campus, minus the' followed by a blank green pill with no word in it. The cookie notice also covers the search box on first visit.",
+      "expected": "A readable full heading",
+      "steps": ["Open / on a 390px phone"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-31T12-42-17-763Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Dashboard 'Get started' steps 1-5 have no labels",
+      "page": "/student",
+      "what_happened": "There are five numbered circles under 'Find a home you love', but nothing says what each step is",
+      "expected": "Labels like 'Find, Request, Sign lease, Pay, Move in' so I understand how renting works",
+      "steps": ["Sign in as a student", "Look at the Get started card"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/blessing-2026-12-31T12-43-45-033Z.png"
     }
   ],
   "liked": [
-    "The homepage speaks to my fears: no agent fee, real photos, never pay before you sign",
-    "The 'Mum and Dad will like it too' section, which is something I can show my father",
-    "The safety tips on How it works are clear and practical",
-    "Signup was simple, my school was in the list, and the page looked clean on my phone",
-    "The dashboard greeted me by name and the welcome notification was friendly"
+    "'No agent in the middle' and 'Free for students' are exactly what I want",
+    "The listing page clearly shows rent, caution fee, the total to move in and lease length",
+    "The map really shows the room by UNIPORT, Choba and Alakahia",
+    "The warning 'Never send money before you've signed the lease here'",
+    "The FAQ line 'Nothing is binding until you sign the lease' calmed me down",
+    "The request form fills in my name, school and phone and has helpful suggested lines",
+    "Messages show 'About: [room]' so the landlord knows which room I mean",
+    "My requests page clearly says 'Pending, waiting for Emeka Obi to reply'"
   ],
-  "quote": "Lodger talks nicely about safety, but there were no rooms near UNIPORT and my dashboard kept breaking, so I can't show my dad anything yet.",
-  "waiting_for": []
+  "quote": "The rooms near UNIPORT look nice and the rules are clear, but the site kept showing me a 'failed to verify' page, so I still can't tell if it's real.",
+  "waiting_for": [
+    "A reply from Chinedu Nwosu to my message about the Choba (Room 3) self-contain",
+    "Emeka Obi to accept or decline my rental request for Emeka Lodge, Alakahia (Pending)"
+  ]
 }

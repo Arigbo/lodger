@@ -15,9 +15,18 @@
     }
   },
   "timelines": {
-    "1": "https://claude.ai/artifact/5smQrvP52D4QU6HKdG6iWE"
+    "1": "https://claude.ai/artifact/R4iDHVZyFi9YLpscHnfYfv"
   },
   "videos": {
-    "1": "https://claude.ai/artifact/N8NGb9uA622W4zcunMzaaG"
+    "1": "https://claude.ai/artifact/YQX4GHHs6CaXDhvCYY2rPy"
+  },
+  "live-run-1-blocked": {
+    "note": "First live day 1 (30 Dec 2026): blocked, photo uploads not configured so no landlord could publish",
+    "timelines": {
+      "1": "https://claude.ai/artifact/5smQrvP52D4QU6HKdG6iWE"
+    },
+    "videos": {
+      "1": "https://claude.ai/artifact/N8NGb9uA622W4zcunMzaaG"
+    }
   }
 }

@@ -1,147 +1,123 @@
 {
   "tester": "grace",
   "day": 1,
-  "mood": 2,
-  "summary": "Signed up as a landlord and filled in all seven steps for my Akoka self-contain, but 'Publish listing' silently did nothing after a crash and re-login, and the draft lost my photos and description, so nothing is live.",
+  "mood": 3,
+  "summary": "I finished my old Akoka self-contain draft with four real photos and published it at ₦650,000 a year, but publishing showed an error page and later a security check locked me out of the dashboard.",
   "did": [
-    "Read the home page and the For landlords page, including the fee table",
-    "Created a landlord account (grace.okafor@testers.lodger), choosing Nigeria and Lagos",
-    "Started a listing for 'Self-contain near UNILAG main gate, Akoka': N650,000 a year, N100,000 caution fee",
-    "Set the location with a map pin and UNILAG as the nearest campus",
-    "Picked amenities and wrote house rules",
-    "Generated a lease template from the property data",
-    "Uploaded photos (twice) and wrote a description (twice)",
-    "Reached the Review & publish step"
+    "Signed in as a landlord",
+    "Found and continued my existing draft 'Self-contain near UNILAG main gate, Akoka' from the dashboard",
+    "Uploaded 4 photos (room-1 bedroom, room-2 living room, room-3 kitchen, apartment-building as additional); all processed and showed previews",
+    "Tried 'Draft for me', then replaced it with my own description",
+    "Published the listing: ₦650,000/year, 12 Pedro Road, Akoka, Yaba, near University of Lagos; it is live at /properties/sVXSMLWEzjYEd5DnAvtK and shows first on /properties",
+    "Checked the landlord property page and the public page"
   ],
   "could_not": [
-    "Publish the listing: pressing 'Publish listing' three times did nothing, and it stays a draft",
-    "Keep my photos and description in the draft after the crash and re-login",
-    "Open my Notifications page (it showed 'Something went wrong')",
-    "List my other four properties"
+    "See a success message after publishing (got 'Something went wrong' instead)",
+    "Check Messages and Requests at the end of the session: the dashboard stuck on loading, then Vercel's 'Failed to verify your browser' screen blocked every page",
+    "Choose which photo is the main/cover photo"
   ],
   "issues": [
     {
+      "severity": "major",
+      "title": "Publish listing shows 'Something went wrong' even though it published",
+      "page": "/landlord/properties/new?draft=sVXSMLWEzjYEd5DnAvtK",
+      "what_happened": "On Review & publish I clicked 'Publish listing'. The whole page was replaced by a blank 'Something went wrong. Please refresh the page or try again in a moment. Try again' screen. When I checked Properties, the listing had published and was live.",
+      "expected": "A clear confirmation that my listing is live, with a link to it. An error page makes me want to press Publish again and maybe post it twice.",
+      "steps": [
+        "Sign in as a landlord with a draft at step 7",
+        "Click Continue on the draft and go to Review & Submit",
+        "Click 'Publish listing'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-31T12-36-21-355Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "Landlord dashboard stuck on grey 'Loading your dashboard' skeleton",
+      "page": "/landlord/properties, /landlord/messages, /landlord",
+      "what_happened": "After the publish error, and later when I opened Messages, the dashboard showed only grey loading boxes ('Loading your dashboard / Loading page') for 15-25 seconds and never loaded. Reloading sometimes brought up the Vercel security check instead. It may be caused by the bot check below rather than the app itself.",
+      "expected": "The dashboard loads within a few seconds, or tells me what is wrong.",
+      "steps": [
+        "Publish a listing (or open /landlord/messages directly by URL)",
+        "Wait on the grey skeleton screen"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-31T12-36-46-692Z.png"
+    },
+    {
       "severity": "blocker",
-      "title": "'Publish listing' does nothing, so the listing stays a draft",
-      "page": "/landlord/properties/new?draft=sVXSMLWEzjYEd5DnAvtK",
-      "what_happened": "On step 7 (Review & publish), which shows 'Audit Passed' and 'Ready to publish', I clicked 'Publish listing' three times across two attempts. No message, no error and no change of page. The Properties page still lists it under Drafts as 'Step 5 of 7 · 57% complete'. The header kept saying 'Draft saved X minutes ago · unsaved changes'.",
-      "expected": "The listing goes live with a confirmation, or a clear error saying what is missing.",
+      "title": "BOT-CHECK: Vercel 'Failed to verify your browser, Code 21' blocks the site (separate from app bugs)",
+      "page": "/, /landlord, /landlord/messages, /landlord/properties",
+      "what_happened": "Vercel Security Checkpoint showed 'Failed to verify your browser, Code 21'. The first time it cleared after waiting and reloading. Near the end of my session it would not clear after three waits and reloads of 8-15 seconds, even on the home page, so I could not check messages or requests.",
+      "expected": "A normal visitor on a laptop is not blocked from their own dashboard.",
       "steps": [
-        "Sign in as a landlord with a draft listing that was interrupted by a crash (see the next issue)",
-        "Continue the draft and fill steps 5-7",
-        "Click 'Publish listing' on Review & publish",
-        "Nothing happens; check /landlord/properties and it is still a draft"
+        "Use the site for about 5 minutes with several page loads",
+        "Open /landlord/messages or /"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-55-45-786Z.png"
-    },
-    {
-      "severity": "major",
-      "title": "Crash after step 1 of Add property, then dashboard stuck on 'Loading'",
-      "page": "/landlord/properties/new",
-      "what_happened": "After filling Basic Info and clicking Continue, I got the full-page 'Something went wrong' screen (the browser console showed a ChunkLoadError). 'Try again' did nothing. Reloading the page and opening /landlord/properties both stayed on the 'Loading your dashboard' skeleton for more than 15 seconds. The public header showed neither 'Sign in' nor my account, the login page once showed 'Vercel Security Checkpoint – Failed to verify your browser', and I had to sign in again.",
-      "expected": "Continue goes to step 2 (Location) without an error, and I stay signed in.",
-      "steps": [
-        "Create a new landlord account",
-        "Click Add property and fill in Basic Info",
-        "Click Continue"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-42-22-288Z.png"
-    },
-    {
-      "severity": "major",
-      "title": "Draft loses uploaded photos and description; 'Save draft' gives no feedback",
-      "page": "/landlord/properties/new?draft=sVXSMLWEzjYEd5DnAvtK",
-      "what_happened": "I uploaded 4 photos and wrote a description, and went to Review. After the failed publish, I reopened the draft and it was back at step 5 showing '0 of 3 photos added', with the description empty. After I re-uploaded and clicked 'Save draft', the header still said 'Draft saved 6 minutes ago', so the save did not seem to happen.",
-      "expected": "Photos and description are kept in the draft, and 'Save draft' confirms that it saved.",
-      "steps": [
-        "Fill a draft up to Review & publish",
-        "Click 'Publish listing' (nothing happens)",
-        "Go to Properties, then Continue the draft",
-        "Photos and description are gone"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-53-03-833Z.png"
-    },
-    {
-      "severity": "major",
-      "title": "Home page showed 'Something went wrong' on first visit",
-      "page": "/",
-      "what_happened": "The very first load of the home page showed the error screen (ChunkLoadError in the console). 'Try again' did not help; a full reload did.",
-      "expected": "The home page loads first time.",
-      "steps": [
-        "Open / in a fresh browser"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-40-13-909Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-31T12-37-06-001Z.png"
     },
     {
       "severity": "minor",
-      "title": "Notifications page errors",
-      "page": "/landlord/notifications",
-      "what_happened": "The Notifications page showed 'Something went wrong. Please refresh the page or try again in a moment.' The sidebar has shown '1 new' since I signed up.",
-      "expected": "I can read my notification.",
-      "steps": [
-        "Sign in as a landlord",
-        "Open /landlord/notifications"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-56-23-715Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Address search says 'No match' after I picked a match",
-      "page": "/landlord/properties/new (Location step)",
-      "what_happened": "I chose 'Pedro Rd, Lagos 10, Lagos, Nigeria' from the suggestions and the pin dropped, but the hint under the field said 'No match. Try the street and area, or tap the map'.",
-      "expected": "A confirmation that the pin was placed from my choice.",
-      "steps": [
-        "On the Location step, type 'Pedro Road Akoka' in Search the address",
-        "Pick the first suggestion"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-45-49-315Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Fee note doesn't show what I will actually receive",
-      "page": "/landlord/properties/new (Basic Info)",
-      "what_happened": "The landlord page promises 'you see it when you set your price', but the Rent field only repeats '20% / 80%'. It doesn't say that I'd receive N520,000 from N650,000.",
-      "expected": "A live 'you receive N...' figure under the rent.",
-      "steps": [
-        "Add property, enter a rent"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-42-12-034Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Confusing words and options for Nigerian landlords",
-      "page": "/landlord/properties/new",
-      "what_happened": "The property types include 'BHK' and 'Mansion'. The amenities include Dishwasher, Gym Access and Rooftop Access. The Review step says 'Location Hub' and 'Proxied: University of Lagos'. The Media step has fixed room slots (Living Room etc.) that don't fit a self-contain. The review photo thumbnails show as empty grey boxes. The dashboard says 'Welcome back' to a brand-new user, and '1 item need you'.",
-      "expected": "Plain, local wording ('Nearest campus: University of Lagos'), relevant options, and real photo thumbnails on Review.",
-      "steps": [
-        "Go through Add property up to Review & publish"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-30T14-51-36-118Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Nigeria buried in a long world country list at signup",
-      "page": "/auth/signup?type=landlord",
-      "what_happened": "On step 3 the Country list starts at Afghanistan. I had to search to find Nigeria, even though the site is for Nigerian students.",
-      "expected": "Nigeria at the top or preselected.",
-      "steps": [
-        "Sign up, reach step 3, open Country"
-      ],
+      "title": "'Draft for me' description reads like a template",
+      "page": "/landlord/properties/new (Description step)",
+      "what_happened": "It wrote 'Welcome to Self-contain near UNILAG main gate, Akoka, a beautiful self contain…', calls 1 bedroom 'ample space', lists amenities ending with 'and 2 more' inside the description, and says 'Located in Yaba' when my title says Akoka.",
+      "expected": "A natural description I could use with small edits, without 'and 2 more' in the text.",
+      "steps": ["Go to the Description step", "Click 'Draft for me'"],
       "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Can't choose the cover photo; kitchen becomes the main picture",
+      "page": "/properties/sVXSMLWEzjYEd5DnAvtK",
+      "what_happened": "The first upload box is Kitchen, so my kitchenette photo became the big main picture on the public listing. I didn't see any way to pick the main photo.",
+      "expected": "Let me pick the cover photo, or use the bedroom photo first for a self-contain.",
+      "steps": ["Upload photos into Kitchen, Living Room, Bedroom slots", "Publish and open the public page"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-31T12-38-04-766Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Photo count advice is inconsistent (3 vs 5)",
+      "page": "/landlord/properties/sVXSMLWEzjYEd5DnAvtK",
+      "what_happened": "The listing form said 'Add at least 3 photos' and '4 photos added. You can add more any time.' After publishing, 'Improve this listing' says 'At least 5 photos' and gives my listing 4/5.",
+      "expected": "Tell me the recommended number up front in the form.",
+      "steps": ["Publish with 4 photos", "Open the listing in the landlord dashboard"],
+      "screenshot": ""
+    },
+    {
+      "severity": "polish",
+      "title": "Review step: empty photo thumbnails, cut-off label and jargon",
+      "page": "/landlord/properties/new (Review & Submit)",
+      "what_happened": "The 'Photos & videos' thumbnails were plain grey boxes, the '4 photos' label was cut off at the edge ('4 p'), and the location box says 'Location Hub' and 'Proxied: University of Lagos'. My description isn't shown on the review either.",
+      "expected": "Real thumbnails of my photos, plain words like 'Address' and 'Nearest campus', and my description shown before I publish.",
+      "steps": ["Open a draft at step 7 Review & Submit on a 1366x768 laptop", "Scroll down to the listing summary"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-31T12-36-00-258Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Dashboard wording slips",
+      "page": "/landlord, /landlord/notifications",
+      "what_happened": "Action inbox says '1 item need you'. 'Your properties: No properties yet' while I had a draft. The welcome notification to me, a landlord, says 'so landlords and tenants can trust who they are talking to'.",
+      "expected": "'1 item needs you', drafts counted or mentioned, and wording written for landlords.",
+      "steps": ["Sign in as a landlord with only a draft", "Look at Home and Notifications"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-31T12-33-48-566Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Cookie banner covers the home page search box",
+      "page": "/",
+      "what_happened": "On my 1366x768 laptop the cookie notice sits over the 'Search homes' button on first visit.",
+      "expected": "The banner doesn't cover the main search.",
+      "steps": ["Open / in a fresh browser at 1366x768"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/grace-2026-12-31T12-33-13-437Z.png"
     }
   ],
   "liked": [
-    "The For landlords page is upfront about fees, with a clear table",
-    "Signup is short and the steps are clear",
-    "The dashboard looks clean and professional",
-    "The 7-step listing form is well organised, with a progress bar",
-    "The lease generator gave a sensible starting tenancy agreement with my details filled in",
-    "Photo uploads were fast, with a clear 'X of 3 photos added' counter",
-    "The UNILAG / Akoka focus and the nearest-campus picker"
+    "Photo upload finally works: clear 'Preparing photo…' message and real previews within about 10 seconds",
+    "The draft was saved from last time and the dashboard pointed me straight to it",
+    "The public listing page looks clean and professional, with costs, caution fee, move-in total, house rules and map",
+    "The landlord property page shows views, requests and a listing-quality checklist",
+    "My listing showed first in Browse homes right away"
   ],
-  "quote": "It looks smart and the fees are honest, but I spent half an hour and couldn't get a single room published.",
+  "quote": "My Akoka self-contain is live and looks smart, but Lodger gave me an error when I published and then locked me out with a security check, so it still feels a bit shaky.",
   "waiting_for": [
-    "Lodger to fix publishing so my Pedro Road self-contain draft can go live",
-    "Nothing from students yet, because no listing is visible"
+    "First rental request or message from a student on the Akoka self-contain"
   ]
 }

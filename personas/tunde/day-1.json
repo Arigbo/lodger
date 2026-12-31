@@ -2,124 +2,95 @@
   "tester": "tunde",
   "day": 1,
   "mood": 3,
-  "summary": "Signing up and setting up my profile was smooth and the fee terms are honest, but there are zero homes listed anywhere, so I couldn't compare or shortlist anything.",
+  "summary": "Signed in, found two UNILAG self-contains within budget, saved both and asked both landlords about power, extra fees and the lease, but the price filter hid one of them and repeated bot checks made the site feel shaky.",
   "did": [
-    "Explored the homepage, FAQ and How it works pages",
-    "Opened the filters panel and set borehole water, generator/inverter and max ₦90,000",
-    "Created a student account (UNILAG, Lagos, Nigeria, phone 0800 000 0102)",
-    "Opened the welcome notification and went to Settings",
-    "Set currency to NGN and saved my profile",
-    "Searched for 'Akoka' in the dashboard and 'UNILAG' from the homepage",
-    "Checked the sort options and the empty Leases page"
+    "Explored the homepage and FAQ section",
+    "Signed in as a student with my existing account",
+    "Checked my profile: name, legal name, phone and UNILAG already filled (80% complete)",
+    "Browsed all 4 homes and used Filters (max ₦90,000 + generator/inverter)",
+    "Opened 'Self contain near UNILAG gate, Akoka' (₦50,000/month, Folake Adeyemi) and saved it",
+    "Opened 'Self-contain near UNILAG main gate, Akoka' (₦650,000/year, Grace Okafor) and saved it",
+    "Messaged Folake asking about diesel contribution, hours of light, service charge, extra fees and the lease",
+    "Messaged Grace asking about hours of light, generator, extra fees and the lease",
+    "Confirmed both homes appear in Saved homes and on the dashboard shortlist"
   ],
   "could_not": [
-    "Find any listing to compare, shortlist or request: 0 homes on public and dashboard browse",
-    "Find out whether the price filter means monthly or yearly rent",
-    "Add an 'about me' (course, level, habits) to my profile for landlords",
-    "Get back to my dashboard from the public pages while signed in, except by typing the address"
+    "Finish my profile to 100%: it only needs a profile photo and I have no photo of myself on this device",
+    "Load the student dashboard by opening its URL directly: it stuck on 'Loading your dashboard' several times (it worked when I got there from inside the site)",
+    "Compare the two homes side by side: I couldn't find a compare view, so I worked out the per-month cost myself"
   ],
   "issues": [
     {
-      "severity": "blocker",
-      "title": "No homes listed at all, but the homepage says rooms are available",
+      "severity": "major",
+      "title": "Max-rent filter compares yearly prices against a monthly budget and hides affordable homes",
       "page": "/properties",
-      "what_happened": "Browse shows '0 homes available near campus. Request one in minutes, free.' and 'No homes listed yet'. Searching Akoka or UNILAG also returns nothing. The homepage section says 'Rooms near campus you can request today'.",
-      "expected": "At least a few listings near UNILAG, or homepage and browse copy that doesn't promise rooms when none exist (and no 'request one in minutes' next to a 0).",
-      "steps": ["Open /properties", "Or search 'UNILAG' from the homepage search bar"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-46-42-157Z.png"
+      "what_happened": "With 'Most you can pay' set to 90000, the ₦650,000/year Akoka self-contain disappeared (4 homes went to 3). That's about ₦54,000 a month, well under my budget. Homes priced per month and per year are filtered by the raw number.",
+      "expected": "The filter should either convert yearly rent to monthly (or the reverse) or let me pick per month / per year, so a ₦650k/year home shows up for a ₦90k/month budget.",
+      "steps": [
+        "Go to /properties",
+        "Open Filters and sort",
+        "Type 90000 in 'Most you can pay'",
+        "See the count drop from 4 to 3: the ₦650,000/year UNILAG main gate listing is gone"
+      ],
+      "screenshot": ""
+    },
+    {
+      "severity": "minor",
+      "title": "Listings mix /month and /year prices with no monthly equivalent",
+      "page": "/properties",
+      "what_happened": "On the browse grid and in Saved homes, one UNILAG home shows ₦650,000 /year and another shows ₦50,000 /month. I had to do the maths myself to compare.",
+      "expected": "Show a 'about ₦54,000/month' hint next to yearly prices (or the reverse), or let me choose how prices are shown.",
+      "steps": ["Go to /properties", "Compare the first two UNILAG cards"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-31T12-47-18-778Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "Listing mentions a separate generator diesel contribution with no amount",
+      "page": "/properties/QZglWKHtbySFG96yntyJ",
+      "what_happened": "Costs and lease shows rent, caution and move-in total clearly, but the description says 'generator diesel contribution is separate' and no amount appears anywhere in the costs section.",
+      "expected": "Recurring extra costs like diesel or service charge should have their own line in Costs and lease, so students see the real monthly cost.",
+      "steps": ["Open /properties/QZglWKHtbySFG96yntyJ", "Read Costs and lease, then About this home"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-31T12-48-25-493Z.png"
     },
     {
       "severity": "major",
-      "title": "Price filter doesn't say per month or per year",
-      "page": "/properties (Filters)",
-      "what_happened": "'Most you can pay' with chips like 'Up to ₦100,000' gives no period. In Lagos rent is usually quoted yearly, so ₦90,000 could mean very different things.",
-      "expected": "A clear label like '/month' or '/year' on the filter and the chips.",
-      "steps": ["Open /properties", "Click Filters", "Look at 'Most you can pay'"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-46-54-669Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "No dashboard or account link on public pages when signed in",
-      "page": "/ and /properties",
-      "what_happened": "After signing in, the top bar on the homepage and /properties only has Browse homes, How it works, For landlords, Blog. Sign in and Get started are gone, but there is no Dashboard or account button to replace them.",
-      "expected": "A 'Dashboard' or account button in the header when signed in.",
-      "steps": ["Sign in as a student", "Open /", "Look at the top-right of the header"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-49-24-133Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Search term and sort choice disappear on the results page",
-      "page": "/properties?q=UNILAG",
-      "what_happened": "Searching 'UNILAG' from the homepage goes to /properties?q=UNILAG, but the search box there is empty and the sort dropdown is blank (instead of 'Newest').",
-      "expected": "The search box shows 'UNILAG' and sort shows the current order.",
-      "steps": ["Sign in", "On /, type UNILAG in the search box", "Click Search homes"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-49-24-133Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Student profile has nowhere to introduce yourself",
-      "page": "/student/account",
-      "what_happened": "The FAQ says landlords see each student's profile, but the profile only has name, legal name, email, phone, university, country, state and currency. No about me, course or level.",
-      "expected": "A short bio field so landlords can see who is asking.",
-      "steps": ["Open /student/account", "Look at Personal details"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-48-38-699Z.png"
+      "title": "Student dashboard hangs on 'Loading your dashboard' when opened directly",
+      "page": "/student",
+      "what_happened": "Right after signing in, I first got 'Something went wrong' (ChunkLoadError in the console). Later, opening /student or a /student/messages link directly showed 'Loading your dashboard' for 30+ seconds without loading, even after reloads. Getting there from a listing's Message button or the sidebar worked. This may be tied to the browser checks below or to my network, so it's worth checking whether it happens for real users.",
+      "expected": "The dashboard loads within a few seconds, or shows an error with a retry option.",
+      "steps": ["Sign in as a student", "Open /student directly in the address bar", "Wait"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-31T12-45-16-214Z.png"
     },
     {
       "severity": "polish",
-      "title": "Homepage headline has an empty highlighted word",
+      "title": "Homepage headline looks cut off",
       "page": "/",
-      "what_happened": "The hero reads 'Your room near campus, minus the' followed by an empty olive box. It stayed empty across three screenshots a few seconds apart. The page text says 'paperwork', but you can't see it.",
-      "expected": "The word (e.g. 'paperwork') visible in the box.",
-      "steps": ["Open / on a 1366x768 laptop", "Look at the headline"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-46-22-059Z.png"
+      "what_happened": "The big hero headline reads 'minus the agent wahala.' as if the first words are missing.",
+      "expected": "A complete headline sentence.",
+      "steps": ["Open /", "Look at the hero headline"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-31T12-41-39-450Z.png"
     },
     {
-      "severity": "polish",
-      "title": "Cookie banner covers the homepage search button on a laptop",
-      "page": "/",
-      "what_happened": "On first visit at 1366x768 the cookie notice sits over the 'Search homes' button in the hero.",
-      "expected": "Banner placed so the main search stays usable.",
-      "steps": ["Open / in a fresh browser at 1366x768"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-45-57-490Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Signup country list isn't Nigeria-first, and the school list ignores the chosen state",
-      "page": "/auth/signup?type=student",
-      "what_happened": "Country starts blank with an A–Z list of ~190 countries. After picking Lagos as the state, the school list still shows UNIPORT, RSU, UI and others outside Lagos. Names have no space before the bracket, e.g. 'University of Lagos(UNILAG)'.",
-      "expected": "Nigeria preselected or at the top, schools filtered by state, and 'University of Lagos (UNILAG)'.",
-      "steps": ["Open /auth/signup?type=student", "Next, fill details, Next", "Open Country, then State, then School"],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-30T14-47-57-560Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Currency blank in settings even though I picked Nigeria at signup",
-      "page": "/student/account",
-      "what_happened": "Currency showed 'Choose' after signup, even though country was Nigeria. I had to pick NGN myself.",
-      "expected": "NGN selected by default for Nigeria.",
-      "steps": ["Sign up with Nigeria as country", "Open /student/account"],
-      "screenshot": ""
-    },
-    {
-      "severity": "polish",
-      "title": "Leases page subtitle contradicts its empty state",
-      "page": "/student/leases",
-      "what_happened": "The subtitle says 'Your signed tenancy agreements', but the empty state says leases appear here 'to review and sign'.",
-      "expected": "Consistent wording, e.g. 'Leases to review, sign and keep'.",
-      "steps": ["Open /student/leases"],
-      "screenshot": ""
+      "severity": "minor",
+      "title": "BOT-CHECK (not an app bug): Vercel 'Failed to verify your browser, Code 21' and half-loaded pages",
+      "page": "/, /student, /properties/sVXSMLWEzjYEd5DnAvtK",
+      "what_happened": "About 6 times during the session I got Vercel's 'Failed to verify your browser' (Code 21) page, which cleared after waiting 30 to 90 seconds and reloading. Several times pages loaded half-way: no styling (just a giant green logo or one huge photo), a Sign in button missing from the homepage header, a sort box that wouldn't open, or 'Loading' buttons that never finished. All of this went away after a proper reload, so I think the security check was blocking the page's files.",
+      "expected": "A normal visitor is not blocked or shown broken pages.",
+      "steps": ["Browse several pages fairly quickly", "Watch for the 'Failed to verify your browser' page or pages without styling"],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/tunde-2026-12-31T12-46-43-437Z.png"
     }
   ],
   "liked": [
-    "The FAQ is upfront about fees: nothing on top of rent for students, and the landlord's 20% is stated",
-    "'Never pay before you sign' is said clearly and more than once",
-    "Signup was quick, with no email code and no fee",
-    "The filters cover what matters in Lagos: borehole, generator/inverter, prepaid meter, own toilet",
-    "Sort by price, low to high and high to low",
-    "Clean dashboard with a 5-step tracker showing the lease comes before payment"
+    "Costs and lease box: rent, refundable caution, total to move in and lease length all in one place",
+    "Clear statement that Lodger charges students nothing on top, plus the warning not to pay before signing the lease",
+    "Amenity filters for generator/inverter, prepaid meter and borehole are exactly what I care about",
+    "Asking a question from a listing starts a chat that names the listing",
+    "Saving homes is instant and the dashboard shows my shortlist count",
+    "When it's fully loaded, the site looks clean and readable on my laptop"
   ],
-  "quote": "Lodger says all the right things about no agents and no hidden fees, but right now there's not a single room on it to look at.",
+  "quote": "Lodger shows the real move-in cost and lets you message the landlord with no agent, but check yearly-priced rooms yourself because the price filter can hide them, and be patient with it loading.",
   "waiting_for": [
-    "Landlords to list self-contains or studios near UNILAG / Yaba / Akoka"
+    "Reply from Folake Adeyemi (Self contain near UNILAG gate, Akoka) about diesel contribution, light hours, fees and the lease",
+    "Reply from Grace Okafor (Self-contain near UNILAG main gate, Akoka) about light hours, generator, fees and the lease"
   ]
 }

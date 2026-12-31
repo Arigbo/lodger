@@ -1,168 +1,135 @@
 {
   "tester": "chinedu",
   "day": 1,
-  "mood": 2,
-  "summary": "Signed up as a landlord and filled in all 7 steps for one room, but Publish failed with no reason and then the dashboard, properties page and sign-in all stopped working, so nothing is listed.",
+  "mood": 3,
+  "summary": "I finished and published my Room 3 self-contain with photos, but error pages and a browser security check kept interrupting me, and starting Room 5 meant retyping everything.",
   "did": [
-    "Read the For landlords page and the fees (free to list, 20% on card rent, no fee on offline transfers)",
-    "Created a landlord account (Rivers state, phone 0800 000 0107)",
-    "Filled all 7 listing steps for Room 3: self-contain, ₦45,000/month, ₦45,000 caution, UNIPORT, amenities, house rules",
-    "Generated a lease template from property data",
-    "Uploaded 3 photos (bedroom, living room, additional) that passed the photo check",
-    "Wrote my own description after the auto-draft came out too generic"
+    "Read the For landlords page and the 20% fee section",
+    "Signed in as a landlord",
+    "Reopened my Room 3 draft from yesterday at the Media step",
+    "Uploaded 3 photos (room-1, room-2, study-desk) with no problem this time",
+    "Tried 'Draft for me', then wrote my own description instead",
+    "Published 'Self-contain room near UNIPORT, Choba (Room 3)' at ₦45,000/month, Off East-West Road, Choba",
+    "Checked the public listing page at /properties/PhDil0xx6Tfd0ZQpWEuh",
+    "Started a second listing for Room 5 (₦35,000/month, ₦35,000 caution fee), saved as a draft at step 2"
   ],
   "could_not": [
-    "Publish the listing ('Could not publish', tried 3 times)",
-    "Save the listing as a draft after publishing failed ('Could not save draft. Check your connection')",
-    "Open my Properties page ('Something went wrong')",
-    "Load the landlord dashboard (stuck on 'Loading your dashboard')",
-    "Sign in again ('Sign in as Landlord' button does nothing)",
-    "Upload more than one photo at once"
+    "Copy or duplicate Room 3 to make Room 5 faster",
+    "Finish Room 5 today: an error page and repeated browser security checks stopped me after step 1"
   ],
   "issues": [
     {
-      "severity": "blocker",
-      "title": "Publish listing fails with 'Could not publish', no reason given",
+      "severity": "major",
+      "title": "'Something went wrong' white screen right after pressing Publish listing",
       "page": "/landlord/properties/new?draft=PhDil0xx6Tfd0ZQpWEuh",
-      "what_happened": "On Review & Submit it showed 'Audit Passed' and 'Ready to publish'. Pressing Publish listing showed 'Publishing...' and then a red toast: 'Could not publish. Your work is still here — save it as a draft and try again.' The first time I pressed it nothing seemed to happen at all. The browser tool also showed a console error: 'Publish failed: Error: Media uploads are not configured.'",
-      "expected": "My listing goes live, or a clear reason why not and what to fix.",
+      "what_happened": "On Review & publish I pressed 'Publish listing' and got a blank page saying 'Something went wrong. Please refresh the page or try again in a moment.' with a Try again button. The browser tool reported a console error: 'FirebaseError: Missing or insufficient permissions'. When I went to Properties, the listing had actually been published.",
+      "expected": "A success message and a link to my live listing. A normal landlord would think it failed and press Publish again, or give up.",
       "steps": [
-        "Sign up as a landlord",
-        "Add property and fill all 7 steps with 3 photos",
-        "On Review & Submit press Publish listing"
+        "Sign in as a landlord with a draft that's ready to publish",
+        "Go to Review & Submit (step 7)",
+        "Press 'Publish listing'",
+        "See the error screen, then open /landlord/properties and see the listing is live"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-51-48-220Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-31T12-36-03-710Z.png"
     },
     {
-      "severity": "blocker",
-      "title": "After failed publish: Save draft fails, Properties errors, dashboard never loads, sign-in button dead",
+      "severity": "major",
+      "title": "BOT-CHECK: 'Failed to verify your browser (Code 21)' and 'Something went wrong' (ChunkLoadError) pages, several times",
+      "page": "/properties/PhDil0xx6Tfd0ZQpWEuh and /landlord/properties/new?draft=uGUpimpKALvA4C9ZPCJu",
+      "what_happened": "Clicking 'Public page' from my property gave 'Something went wrong. An unexpected error occurred' (console: ChunkLoadError: Failed to load chunk). Reloading showed the Vercel Security Checkpoint 'Failed to verify your browser, Code 21'. It worked after a wait and reload. Later, pressing Continue on step 1 of a new listing gave the same ChunkLoadError error page, and four reloads in a row showed the security checkpoint. It cleared after waiting about 30 seconds. This is Vercel's security check, separate from the app bugs above.",
+      "expected": "Pages load normally for a signed-in landlord clicking around at a normal pace.",
+      "steps": [
+        "Sign in as a landlord and move around the dashboard for a few minutes",
+        "Click 'Public page' on a property, or Continue on step 1 of Add property",
+        "Sometimes get a ChunkLoadError error page, then 'Failed to verify your browser' on reload"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-31T12-37-02-578Z.png"
+    },
+    {
+      "severity": "minor",
+      "title": "No way to duplicate a listing for similar rooms in the same block",
       "page": "/landlord/properties",
-      "what_happened": "Save draft said 'Could not save draft. Check your connection, then press Save draft.' (the browser tool showed a 403 console error, and my connection was fine). /landlord/properties showed 'Something went wrong' and Try again didn't help. /landlord stayed on 'Loading your dashboard' for over 15 seconds. On /auth/login, 'Sign in as Landlord' did nothing.",
-      "expected": "My draft is kept and I can get back into my account.",
+      "what_happened": "The property actions menu only has Edit listing, View public page and Delete. Add property starts from an empty form, so for Room 5 I had to retype the same address, amenities, rules and lease for a room in the same compound.",
+      "expected": "A 'Duplicate' or 'Add another room in this building' option that copies location, amenities, rules and lease, so I only change the title, price and photos.",
       "steps": [
-        "After the failed publish above, press Save draft",
-        "Open /landlord/properties",
-        "Open /landlord",
-        "Open /auth/login and press Sign in as Landlord"
+        "Go to /landlord/properties",
+        "Open the '...' actions on a listing",
+        "There's no duplicate option; Add property is blank"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-52-37-700Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-31T12-41-42-645Z.png"
     },
     {
-      "severity": "major",
-      "title": "Address search can't find Choba and drops the pin far from campus",
-      "page": "/landlord/properties/new",
-      "what_happened": "Searching 'Choba, Port Harcourt' only offered a 'Choba Street' in Port Harcourt town. Picking it put the pin near D-Line/Agudama St, about 10km from UNIPORT, and the field still said 'No match. Try the street and area'. I had to type the coordinates in by hand.",
-      "expected": "Choba (the area next to UNIPORT) is found, since UNIPORT is one of the two launch campuses.",
+      "severity": "minor",
+      "title": "Photo slots (Kitchen, Living Room, Bedroom, Bathroom) don't fit a self-contain room",
+      "page": "/landlord/properties/new?draft=PhDil0xx6Tfd0ZQpWEuh",
+      "what_happened": "The Media step asks for Kitchen, Living Room, Bedroom, Bathroom and Additional. A self-contain is one room plus a toilet, so I had to put a room photo under 'Living Room'. That photo then became the cover picture instead of my Bedroom photo.",
+      "expected": "Slots that match the property type, or one free photo area where I can choose the cover.",
       "steps": [
-        "Add property, Location step",
-        "Search 'Choba, Port Harcourt'",
-        "Pick 'Choba Street Port Harcourt'"
+        "Make a Self Contain listing",
+        "Go to step 5, Media",
+        "See house-style slots; the cover ends up being the Living Room photo"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-48-24-668Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-31T12-34-37-798Z.png"
     },
     {
-      "severity": "major",
-      "title": "No way to list a caretaker/managing agent separately from the owner on the lease",
-      "page": "/landlord/properties/new",
-      "what_happened": "The generated lease puts {{LANDLORD_NAME}} (my account name) as Landlord. I'm the caretaker managing for an owner abroad, and there's no field for the owner's name or for 'managed by'.",
-      "expected": "A way to name the property owner and show me as the managing caretaker, so the owner's proof is correct.",
+      "severity": "minor",
+      "title": "'Draft for me' description sounds generic and copies the title awkwardly",
+      "page": "/landlord/properties/new?draft=PhDil0xx6Tfd0ZQpWEuh",
+      "what_happened": "It wrote 'Welcome to Self-contain room near UNIPORT, Choba (Room 3), a beautiful self contain... providing ample space for comfortable living... Schedule a viewing today', which is estate-agent talk about one room, with the '(Room 3)' title pasted in.",
+      "expected": "A short, plain draft that uses the facts (water, light, distance to campus) without hype.",
       "steps": [
-        "Add property, Lease Template step",
-        "Press Generate from Property Data"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-49-34-366Z.png"
-    },
-    {
-      "severity": "major",
-      "title": "No way to list several rooms in one block",
-      "page": "/landlord/properties/new",
-      "what_happened": "I manage 8 rooms in one block. The listing flow is 7 steps for a single unit, with no 'units' or 'duplicate listing' option, so it looks like I'd have to do all of it 8 times.",
-      "expected": "Add several rooms in one building with shared address, amenities, rules and lease, and set each room's rent.",
-      "steps": [
-        "Add property",
-        "Look for a way to add several units"
+        "Go to step 6, Description",
+        "Click 'Draft for me'"
       ],
       "screenshot": ""
     },
     {
-      "severity": "minor",
-      "title": "Picking several photos at once silently uploads none",
-      "page": "/landlord/properties/new",
-      "what_happened": "On the Media step I picked 3 photos for the Bedroom box. Nothing was added and no message appeared. One photo at a time worked. Each box takes one photo only.",
-      "expected": "All the photos I picked get added, or a message tells me only one is allowed.",
+      "severity": "polish",
+      "title": "Review step shows jargon: 'Location Hub' and 'Proxied: University of Port Harcourt'",
+      "page": "/landlord/properties/new?draft=PhDil0xx6Tfd0ZQpWEuh",
+      "what_happened": "The review card labels the address 'Location Hub' and adds 'Proxied: University of Port Harcourt'. It also shows only '3 photos', not the photos or my description.",
+      "expected": "Plain words like 'Address' and 'Near University of Port Harcourt', plus small previews of the photos and description before publishing.",
       "steps": [
-        "Media step",
-        "Choose 3 files in 'Add Bedroom'"
+        "Go to step 7, Review & Submit"
       ],
-      "screenshot": ""
-    },
-    {
-      "severity": "minor",
-      "title": "Photo slots don't fit a self-contain room",
-      "page": "/landlord/properties/new",
-      "what_happened": "The slots are Kitchen, Living Room, Bedroom, Bathroom and Additional. A self-contain has no living room, so I had to put a desk photo in 'Living Room' to reach 3 photos.",
-      "expected": "Slots that fit the property type, or a general multi-photo upload.",
-      "steps": [
-        "Pick property type Self Contain",
-        "Go to Media step"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-50-17-378Z.png"
-    },
-    {
-      "severity": "minor",
-      "title": "Review step shows empty photo thumbnails and leaves out the caution fee",
-      "page": "/landlord/properties/new",
-      "what_happened": "Photos & videos showed three blank grey squares with '3 photos'. The caution fee I entered wasn't shown on the review card.",
-      "expected": "Real thumbnails and every price I entered, so I can check before publishing.",
-      "steps": [
-        "Fill all steps with a caution fee and 3 photos",
-        "Open Review & Submit"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-50-58-385Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-31T12-35-45-256Z.png"
     },
     {
       "severity": "polish",
-      "title": "Jargon and wrong-market wording in the listing flow",
+      "title": "Fee note doesn't show what I actually receive; amounts have no commas",
       "page": "/landlord/properties/new",
-      "what_happened": "Review shows 'Location Hub' and 'Proxied: University of Port Harcourt'. The property types include 'BHK'. Amenities include Dishwasher, Gym Access and Rooftop Access. The auto-drafted description began 'Welcome to Self-contain room near UNIPORT, Choba (Room 3), a beautiful self contain...'.",
-      "expected": "Plain words like 'Nearest campus', and options that fit student rooms in Nigeria.",
+      "what_happened": "Under Rent it says Lodger keeps 20% and I get 80%, but it doesn't show the naira amount (e.g. you receive ₦28,000 of ₦35,000). The rent and caution fee fields show 35000 without commas. Rent also defaults to 'Yearly' when Choba rooms are often monthly, so you must remember to change it.",
+      "expected": "'You receive ₦28,000 per month on card payments' shown live, with amounts formatted as 35,000.",
       "steps": [
-        "Go through the Add property flow"
+        "Add property, step 1",
+        "Type a rent amount"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-50-40-159Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-31T12-39-22-407Z.png"
     },
     {
       "severity": "polish",
-      "title": "'Welcome back' on first login; Nigeria not preselected in signup",
-      "page": "/landlord",
-      "what_happened": "Right after creating the account the dashboard said 'Welcome back, Chinedu'. In signup the country list started at Afghanistan and I had to search for Nigeria.",
-      "expected": "'Welcome, Chinedu' on the first visit, and Nigeria preselected or at the top.",
+      "title": "'Draft saved about 22 hours ago' didn't change after uploading photos",
+      "page": "/landlord/properties/new?draft=PhDil0xx6Tfd0ZQpWEuh",
+      "what_happened": "After uploading 3 photos the header still said 'Draft saved about 22 hours ago', so I wasn't sure the photos were kept until I pressed Continue.",
+      "expected": "The save indicator updates after photo uploads, or says 'unsaved changes'.",
       "steps": [
-        "Sign up as a new landlord"
+        "Open an old draft at the Media step",
+        "Upload photos",
+        "Look at the 'Draft saved' text under the title"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-47-09-171Z.png"
-    },
-    {
-      "severity": "polish",
-      "title": "Homepage headline has an empty highlighted box",
-      "page": "/",
-      "what_happened": "The hero says 'Your room near campus, minus the' followed by an empty olive-coloured box where a word should be.",
-      "expected": "The full headline is readable.",
-      "steps": [
-        "Open / on a 1366x768 laptop"
-      ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-30T14-45-57-180Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/chinedu-2026-12-31T12-34-37-798Z.png"
     }
   ],
   "liked": [
-    "The For landlords page is honest about the 20% fee, and that transfers recorded offline cost nothing",
-    "Signup was quick and the state was carried into the listing form",
-    "The 7-step listing guide is clear, and drafts saved automatically at first",
-    "Generating a lease from my property details is simple and readable",
-    "UNIPORT was easy to pick as nearest campus"
+    "My draft from yesterday was kept exactly where I left it",
+    "Photo upload worked straight away this time, with clear previews and a '3 photos added' confirmation",
+    "The public listing looks professional: photos, rent, caution fee, move-in total, rules and map",
+    "The fee is explained honestly, and transfers recorded on Lodger are free",
+    "Room 5 was saved as a draft at step 2 even though the page crashed"
   ],
-  "quote": "Lodger looks neat and says the right things, but I spent 20 minutes on one room and it wouldn't publish, so I still have 8 empty rooms.",
+  "quote": "Lodger looks proper and my room is finally live, but it keeps throwing error pages at you, and with 8 rooms you'll be typing the same thing over and over.",
   "waiting_for": [
-    "Lodger to fix publishing so my Room 3 listing can go live (not sure the draft was saved)"
+    "Students to send requests or messages about Room 3",
+    "Need to finish the Room 5 draft (step 2 of 7) and take bathroom photos"
   ]
 }

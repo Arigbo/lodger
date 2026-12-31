@@ -1,109 +1,132 @@
 {
   "tester": "ngozi",
   "day": 1,
-  "mood": 2,
-  "summary": "I signed up and set up my profile easily enough, but there are zero homes listed anywhere, so I couldn't browse or request a 2-bedroom near UNILAG.",
+  "mood": 3,
+  "summary": "Signed in, finished my profile, found no 2-bedroom near UNILAG, saved one ₦50k self-contain and messaged the landlord about two rooms for me and my friend, but the site kept failing to load along the way.",
   "did": [
-    "Explored the homepage, FAQ, How it works and Contact pages",
-    "Created a student account (UNILAG, Lagos, phone 0800 000 0105)",
-    "Set currency to NGN and saved my profile (80% complete, no photo)",
-    "Opened Browse homes, set filters (Flat, 2 beds, up to ₦120,000) and searched UNILAG"
+    "Signed in as a student with my existing account",
+    "Added a profile photo so my profile went from 80% to 100%",
+    "Browsed all homes (4 in total) and filtered by University of Lagos and 2 beds",
+    "Viewed 'Self contain near UNILAG gate, Akoka' (₦50,000/month, Folake Adeyemi) and saved it",
+    "Messaged Folake asking about two side-by-side rooms or a 2-bedroom and the diesel contribution",
+    "Viewed 'Self-contain near UNILAG main gate, Akoka' (₦650,000/year, Grace Okafor) and decided against it",
+    "Opened the Request to rent form and found the 'I'm renting with a friend' joint-tenant option (did not send yet)",
+    "Checked Saved homes and Messages"
   ],
   "could_not": [
-    "Find any home to look at or request: 0 homes listed",
-    "Find any information about sharing a flat or splitting a lease with a friend",
-    "Contact support inside the app (only WhatsApp, email or phone)",
-    "Add a profile photo (skipped, no selfie in gallery)"
+    "Find any 2-bedroom near UNILAG (UNILAG + 2 beds = 0 homes)",
+    "Ask to be told when a matching 2-bedroom is listed (no saved search or alert option)",
+    "Load Browse homes, Messages and Saved homes on the first try (crash or endless loading)"
   ],
   "issues": [
     {
-      "severity": "blocker",
-      "title": "No homes listed at all, though the homepage promises rooms you can request today",
-      "page": "/student/properties",
-      "what_happened": "Browse homes says '0 homes available to rent right now' and 'No homes listed yet', with or without filters, and searching UNILAG also returns nothing. The public /properties page shows the same. The homepage 'Available now: Rooms near campus you can request today' section shows no rooms either.",
-      "expected": "At least a few listings near UNILAG, or an honest homepage message and a way to get notified when homes near my school are listed.",
+      "severity": "major",
+      "title": "Pages crash with 'Something went wrong' or stay on grey loading screens (ChunkLoadError)",
+      "page": "/student/properties, /student/messages, /student/bookmarks",
+      "what_happened": "Tapping Browse homes from Settings showed 'Something went wrong / An unexpected error occurred', and Try again showed the same error. Later, Messages and Saved homes sat on grey skeleton boxes ('Loading your dashboard') for 10-20+ seconds, and once crashed again. The console showed ChunkLoadError: Failed to load chunk /_next/static/chunks/... Each page only worked after waiting 10-20 seconds and reloading. It happened around the same time as the Vercel bot check, so it may be the bot check blocking script files rather than an app bug.",
+      "expected": "Pages load on the first tap, or the app recovers by itself without a dead 'Try again' button.",
       "steps": [
-        "Sign in as a student",
-        "Tap Browse homes in the bottom bar",
-        "See 0 homes; open Filters, choose Flat / 2 beds / ₦120,000, tap Show 0 homes"
+        "Sign in as a student on a 360px phone",
+        "Go to Settings, then tap Browse homes in the bottom bar",
+        "See 'Something went wrong'; tap Try again and get the same error",
+        "Open /student/messages or /student/bookmarks and watch the skeleton screen"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T14-50-44-721Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-31T12-43-44-052Z.png"
     },
     {
       "severity": "major",
-      "title": "Nothing about sharing a flat, flatmates or splitting a lease",
-      "page": "/faq",
-      "what_happened": "I looked through the homepage, FAQ, How it works, my profile settings and the dashboard menu. There is no mention of sharing a home with a friend, adding a co-tenant to a request or lease, or splitting rent. My profile has no field to say I'm looking with a flatmate.",
-      "expected": "A FAQ answer or feature explaining how two students can request and sign for one flat together and split rent.",
+      "title": "Bot check: 'Failed to verify your browser, Code 21' (Vercel Security Checkpoint)",
+      "page": "/auth/login",
+      "what_happened": "Opening the sign-in page showed a blank 'Failed to verify your browser / Code 21 / Vercel Security Checkpoint' screen. It happened 3 times in a row, over about 30 seconds of waiting. I got through by going back to the homepage and using the menu. This is the bot check, not a Lodger app bug.",
+      "expected": "The sign-in page opens normally for a real phone user.",
       "steps": [
-        "Open /faq and /how-it-works and look for anything about sharing",
-        "Open dashboard More menu and Settings; no flatmate or co-tenant option"
+        "Open /auth/login directly on a mobile browser",
+        "See the Vercel Security Checkpoint failure page"
       ],
-      "screenshot": ""
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-31T12-41-07-591Z.png"
     },
     {
-      "severity": "minor",
-      "title": "Browse homes stuck on grey loading skeleton for 12+ seconds when opened directly",
+      "severity": "major",
+      "title": "Page shown with no styling at all",
+      "page": "/student/messages",
+      "what_happened": "After reloading Messages, the page showed with no design at all: a giant green Lodger logo filling the screen, plain blue underlined links and bullet lists. To a normal user it looks broken or fake. It is probably the same file-loading/bot-check problem.",
+      "expected": "The styled Messages page.",
+      "steps": [
+        "Reload /student/messages a few times while the bot check is active"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-31T12-49-48-614Z.png"
+    },
+    {
+      "severity": "major",
+      "title": "No 2-bedroom homes and no way to get alerted when one is listed",
       "page": "/student/properties",
-      "what_happened": "Right after saving my profile I opened Browse homes and it showed only grey placeholder boxes ('Loading your dashboard / Loading page') for over 12 seconds. It only loaded after I went back to the dashboard and tapped Browse homes from the bottom bar.",
-      "expected": "The page loads in a few seconds, or shows an error with a retry button.",
+      "what_happened": "There are only 4 homes on the site, all 1-bed self-contains. Filtering University of Lagos + 2 beds shows 'No homes match' with only a 'Clear all filters' button. There is no way to save the search or be notified.",
+      "expected": "A 'Notify me when a home like this is listed' or saved-search option, so I don't have to keep checking on my small data plan.",
       "steps": [
-        "Sign in, go to Settings and save a change",
-        "Go straight to /student/properties",
-        "Watch the grey skeleton stay on screen"
+        "Go to Browse homes, open Filters",
+        "Set School = University of Lagos, Beds = 2",
+        "Tap Show 0 homes"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T14-49-49-325Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-31T12-45-05-915Z.png"
     },
     {
       "severity": "minor",
-      "title": "Signup step 1 'Next' button did nothing at first",
-      "page": "/auth/signup?type=student",
-      "what_happened": "With Student already selected I tapped Next twice (even re-tapping Student first) and the form stayed on Step 1. After reloading and waiting a few seconds it worked. The button looks a bit faded while it isn't working.",
-      "expected": "Next works on the first tap, or clearly shows it is still loading.",
+      "title": "Homepage half-loaded on first visit: headline missing first line, menu button dead",
+      "page": "/",
+      "what_happened": "On the first visit the hero only said 'minus the / agent wahala.' with a big empty gap above it, and tapping the menu button (twice) did nothing, so I couldn't find Sign in. After a reload it read 'Your room near campus, minus the agent wahala' and the menu opened with Sign in. Probably scripts not loading (possibly the bot check).",
+      "expected": "The full headline and a working menu on first load. Sign in should also be reachable without the menu.",
       "steps": [
-        "Open /auth/signup?type=student on a slow connection",
-        "Tap Next right away"
+        "Open / on a fresh mobile session",
+        "Tap the menu (hamburger) button"
       ],
-      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-30T14-47-10-305Z.png"
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-31T12-39-56-487Z.png"
     },
     {
       "severity": "minor",
-      "title": "Rent filter doesn't say per month or per year",
-      "page": "/student/properties",
-      "what_happened": "The 'Most you can pay' box and the Up to ₦50,000 / ₦100,000 buttons don't say whether this is monthly or yearly rent. In Lagos many landlords quote yearly.",
-      "expected": "A clear '/month' or '/year' label.",
-      "steps": ["Open Browse homes", "Tap Filters and sort", "Look at 'Most you can pay'"],
+      "title": "Joint tenant has to sign a printed lease instead of in the app",
+      "page": "/student/properties/QZglWKHtbySFG96yntyJ",
+      "what_happened": "The 'I'm renting with a friend' option says my friend 'signs the printed copy, because they don't have a Lodger account'. There is no option to invite my friend to join Lodger and sign on her own phone.",
+      "expected": "A way to invite my flatmate by phone or email so she can make an account, see the home and sign in the app too. The homepage promises 'nothing to print'.",
+      "steps": [
+        "Open any listing, tap Request to rent",
+        "Tick 'I'm renting with a friend'"
+      ],
+      "screenshot": "/home/user/lodger/testing/ai-testers/state/shots/ngozi-2026-12-31T12-48-28-542Z.png"
+    },
+    {
+      "severity": "polish",
+      "title": "Footer only offers 'Landlord sign in'",
+      "page": "/",
+      "what_happened": "When the menu wasn't working, the only sign-in link on the homepage was 'Landlord sign in' in the footer, which made me unsure it was meant for students.",
+      "expected": "A plain 'Sign in' link (for students and landlords) in the footer.",
+      "steps": [
+        "Scroll to the footer of /"
+      ],
       "screenshot": ""
     },
     {
       "severity": "polish",
-      "title": "'BHK' property type is unfamiliar in Nigeria",
-      "page": "/student/properties",
-      "what_happened": "The Property Type list includes 'BHK' next to Self Contain and Flat. I have no idea what BHK means; Mansion and Penthouse also feel out of place for students.",
-      "expected": "Nigerian terms like Self Contain, Mini flat, Room and parlour, 2-bedroom flat.",
-      "steps": ["Open Filters and sort", "Open Property Type"],
-      "screenshot": ""
-    },
-    {
-      "severity": "polish",
-      "title": "School list not filtered by chosen state; currency not defaulted to Naira",
-      "page": "/auth/signup",
-      "what_happened": "After choosing Nigeria and Lagos, the school list still showed schools in every state (UNIPORT, UI, ABU...). Later in Settings, Currency said 'Choose' instead of NGN even though I'm in Nigeria. The country list also starts with Afghanistan, so I had to search for Nigeria.",
-      "expected": "Schools in Lagos first, Nigeria and NGN set by default.",
-      "steps": ["Sign up, choose Nigeria and Lagos, open School", "After signup open Settings and look at Currency"],
+      "title": "Very long homepage for slow data",
+      "page": "/",
+      "what_happened": "The homepage is about 10,000px tall, with lots of marketing sections before and around the listings. On a small data bundle that's a lot to load just to search.",
+      "expected": "A lighter homepage, or one that loads the extra sections only when I scroll to them.",
+      "steps": [
+        "Open / on a phone and scroll to the bottom"
+      ],
       "screenshot": ""
     }
   ],
   "liked": [
-    "Clear homepage message: free for students, no agent in the middle",
-    "Parents and sponsors section, my dad will like the payment records",
-    "Signup only takes a few steps and UNILAG search worked",
-    "Dashboard is clean and friendly ('Good afternoon, Ngozi')",
-    "Filters for borehole, generator/inverter, prepaid meter and own toilet are exactly what we care about",
-    "Short, plain FAQ answers"
+    "Signing in and adding a profile photo was quick; the profile completeness bar is clear",
+    "Listing page lays out costs plainly: rent, refundable caution fee, total to move in, lease length",
+    "House rules and amenities are easy to read on a small screen",
+    "Messaging the landlord straight from the listing was simple and the message is tagged with the home it's about",
+    "The 'I'm renting with a friend' joint-tenant option exists at all; it's what I came for",
+    "Save button and Saved homes worked",
+    "'Keep payments in Lodger. Never send money before you've signed the lease' warning makes it feel safer"
   ],
-  "quote": "It looks nice and the sign-up is easy, but there's literally nothing to rent on it yet, so don't delete your agent's number.",
+  "quote": "Lodger looks clean and has a 'renting with a friend' option, but there's no 2-bedroom near UNILAG yet and the site kept failing to load on me.",
   "waiting_for": [
-    "Landlords to list 2-bedroom homes near UNILAG (Akoka / Bariga)"
+    "Reply from Folake Adeyemi (landlord, 'Self contain near UNILAG gate, Akoka') about two side-by-side rooms or a 2-bedroom, and the generator diesel cost"
   ]
 }
