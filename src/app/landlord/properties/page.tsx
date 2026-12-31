@@ -4,13 +4,14 @@ import { perPeriod } from "@/lib/rent";
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Bath, BedDouble, Building2, ExternalLink, FilePen, MoreHorizontal, Pencil, Plus, Search, Trash2, User as UserIcon } from 'lucide-react';
+import { Bath, BedDouble, Building2, Copy, ExternalLink, FilePen, MoreHorizontal, Pencil, Plus, Search, Trash2, User as UserIcon } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { steps } from '@/app/landlord/properties/new/constants';
 import { Progress } from '@/components/ui/progress';
 import { toDate, toMillis } from '@/lib/dates';
 import { deleteMedia } from '@/lib/media/upload-media';
 import { draftProgress, type PropertyDraft } from '@/lib/property-drafts';
+import { draftMediaUrls } from '@/lib/listing-photos';
 import { collection, deleteDoc, doc, getDocs, query, where } from 'firebase/firestore';
 import { refreshPublicListings } from '@/lib/api-client';
 import { EmptyState, PageHeader, PageSkeleton, SectionCard, StatusBadge } from '@/components/dashboard';
@@ -72,7 +73,7 @@ export default function LandlordPropertiesPage() {
   const deleteDraft = async (draft: PropertyDraft) => {
     try {
       await deleteDoc(doc(firestore, 'propertyDrafts', draft.id));
-      Object.values(draft.media ?? {}).forEach((url) => url && void deleteMedia(url));
+      draftMediaUrls(draft.media).forEach((url) => void deleteMedia(url));
       toast({ title: 'Draft deleted' });
     } catch (error) {
       console.error('Delete draft failed:', error);
@@ -306,6 +307,11 @@ export default function LandlordPropertiesPage() {
                             <DropdownMenuItem asChild>
                               <Link href={`/landlord/properties/${property.id}/edit`}>
                                 <Pencil className="mr-2 h-4 w-4" /> Edit listing
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <Link href={`/landlord/properties/new?from=${property.id}`}>
+                                <Copy className="mr-2 h-4 w-4" /> Duplicate
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem asChild>

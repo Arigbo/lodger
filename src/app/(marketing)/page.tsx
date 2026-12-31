@@ -63,7 +63,7 @@ export default async function HomePage() {
         id="how-it-works"
         eyebrow="How it works"
         title="From search to keys in four steps"
-        description="No agent to chase, nothing to print. You can do all of it from your phone, between lectures."
+        description="No agent to chase. You can do all of it from your phone, between lectures. (Renting with a friend? For now they sign a printed copy of the lease.)"
         set="students"
       />
 

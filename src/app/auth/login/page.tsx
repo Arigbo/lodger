@@ -216,7 +216,7 @@ export default function LoginPage() {
             <div className="flex min-h-screen items-center justify-center bg-background px-4">
                 <Card className="w-full max-w-md">
                     <CardHeader className="text-center">
-                        <h1 className="font-headline text-3xl font-semibold leading-none tracking-tight">Welcome Back</h1>
+                        <h1 className="font-headline text-3xl font-semibold leading-none tracking-tight">Sign in to Lodger</h1>
                         <CardDescription>Select your account type to continue</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">

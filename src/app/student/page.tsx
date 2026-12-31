@@ -1,6 +1,6 @@
 "use client";
 
-import { perPeriod } from "@/lib/rent";
+import { perPeriod, rentLabel } from "@/lib/rent";
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import { ArrowRight, Heart, Home, KeyRound, MessageSquare, PenLine, Search, Send, Wallet, Wrench } from "lucide-react";
@@ -92,7 +92,7 @@ export default function StudentHomePage() {
               index: 1,
               eyebrow: "Waiting on landlords",
               title: `${pendingRequests.length} request${pendingRequests.length === 1 ? "" : "s"} awaiting a reply`,
-              body: "Landlords usually reply within a few days. Keep browsing in the meantime — you can request more than one home.",
+              body: "Landlords usually reply within a few days. Requests don't expire, so if one goes quiet, message the landlord or withdraw it. You can request more than one home.",
               cta: { href: "/student/requests", label: "Track requests" },
               icon: Send,
             }
@@ -150,7 +150,7 @@ export default function StudentHomePage() {
       {activeLease && home && (
         <section className="grid gap-4 sm:grid-cols-3">
           {[
-            { label: "Monthly rent", value: formatPrice(home.price, home.currency), icon: Wallet },
+            { label: rentLabel(home), value: formatPrice(home.price, home.currency), icon: Wallet },
             { label: "Lease ends", value: new Date(activeLease.endDate).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }), icon: Home },
             { label: "Need a repair?", value: "Report an issue", icon: Wrench, href: `/student/tenancy/${activeLease.propertyId}` },
           ].map(({ label, value, icon: Icon, href }) => {

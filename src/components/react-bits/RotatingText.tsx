@@ -62,7 +62,7 @@ export interface RotatingTextProps
   direction?: 'up' | 'down';
   highlight?: boolean;
   highlightColor?: string;
-  animatePresenceMode?: 'sync' | 'wait';
+  animatePresenceMode?: 'sync' | 'wait' | 'popLayout';
   animatePresenceInitial?: boolean;
   rotationInterval?: number;
   staggerDuration?: number;

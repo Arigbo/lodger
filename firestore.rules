@@ -128,7 +128,11 @@ service cloud.firestore {
 
     // Unpublished listings: private to the landlord who is writing them.
     match /propertyDrafts/{draftId} {
-      allow read, delete: if signedIn() && resource.data.landlordId == request.auth.uid;
+      // `resource == null` lets a landlord learn that a draft no longer exists
+      // (it was published or deleted) instead of getting a permission error;
+      // a missing draft holds no data to leak.
+      allow read: if signedIn() && (resource == null || resource.data.landlordId == request.auth.uid);
+      allow delete: if signedIn() && resource.data.landlordId == request.auth.uid;
       allow create: if signedIn() && request.resource.data.landlordId == request.auth.uid;
       allow update: if signedIn() && resource.data.landlordId == request.auth.uid
         && request.resource.data.landlordId == request.auth.uid;

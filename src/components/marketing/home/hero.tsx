@@ -11,9 +11,9 @@ import { useGSAP } from "@gsap/react";
 import BlurText from "@/components/react-bits/BlurText";
 import RotatingText from "@/components/react-bits/RotatingText";
 import ShinyText from "@/components/react-bits/ShinyText";
-import SplitText from "@/components/react-bits/SplitText";
 import { Button } from "@/components/ui/button";
 import { optimizedImageProps } from "@/config/images";
+import { perPeriod } from "@/lib/rent";
 import { formatPrice } from "@/lib/utils";
 import type { Property } from "@/types";
 
@@ -73,7 +73,8 @@ export function HomeHero({ showcase, quickSearches }: HeroProps) {
           </div>
 
           <h1 className="font-headline text-[2.6rem] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
-            <SplitText text="Your room near campus," tag="span" textAlign="left" splitType="chars" delay={30} duration={1} trigger="load" className="block" />
+            {/* Plain text with a CSS fade, so the first line shows at first paint even before (or without) the page's scripts. */}
+            <span className="block duration-700 animate-in fade-in slide-in-from-bottom-3 motion-reduce:animate-none">Your room near campus,</span>
             <span className="mt-1 flex flex-wrap items-baseline gap-x-3">
               <span data-hero-fade>minus the</span>
               <RotatingText
@@ -81,6 +82,8 @@ export function HomeHero({ showcase, quickSearches }: HeroProps) {
                 rotationInterval={2400}
                 staggerDuration={0.02}
                 staggerFrom="last"
+                // Pop the leaving word out of the layout, so the pill is never empty between words.
+                animatePresenceMode="popLayout"
                 mainClassName="overflow-hidden rounded-2xl bg-primary px-3 pb-1 text-primary-foreground sm:px-4"
                 splitLevelClassName="overflow-hidden"
                 aria-label="agent wahala, guesswork, paperwork, stress"
@@ -175,7 +178,7 @@ export function HomeHero({ showcase, quickSearches }: HeroProps) {
                   </p>
                   <p className="mt-2 text-sm">
                     <span className="font-semibold">{formatPrice(p.price, p.currency)}</span>
-                    <span className="text-muted-foreground"> / month</span>
+                    <span className="text-muted-foreground"> {perPeriod(p)}</span>
                   </p>
                 </div>
               </div>

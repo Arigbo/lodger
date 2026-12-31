@@ -114,6 +114,9 @@ export function RequestToRent({ property, landlord, state, compact }: RequestToR
         participantIds: [user.uid, landlord.id].sort(),
         timestamp: serverTimestamp(),
         read: false,
+        // Like ordinary messages, so the chat shows which home this is about.
+        propertyId: property.id,
+        propertyTitle: property.title,
       });
       await sendNotification({
         toUserId: landlord.id,
@@ -184,7 +187,10 @@ export function RequestToRent({ property, landlord, state, compact }: RequestToR
           <p className="flex items-center gap-2 font-medium">
             <Clock aria-hidden className="h-4 w-4" /> Request sent {formatDistanceToNow(new Date(state.request.applicationDate), { addSuffix: true })}
           </p>
-          <p className="mt-1 text-amber-900/80">The landlord will accept or decline. You&apos;ll get a notification either way.</p>
+          <p className="mt-1 text-amber-900/80">
+            The landlord will accept or decline, and you&apos;ll get a notification either way. Requests don&apos;t expire: if they don&apos;t
+            reply, it stays open until you withdraw it.
+          </p>
           <Link href="/student/requests" className="mt-2 inline-block font-medium underline underline-offset-2">
             Track your requests
           </Link>
@@ -205,7 +211,10 @@ export function RequestToRent({ property, landlord, state, compact }: RequestToR
           <DialogHeader>
             <DialogTitle>Request to rent</DialogTitle>
             <DialogDescription>
-              {property.title}. {landlord ? `${landlord.name} will see your request and profile.` : ""}
+              {property.title}.{" "}
+              {landlord
+                ? `${landlord.name} will see your request and profile, plus your phone number, email and legal name so they can contact you.`
+                : ""}
             </DialogDescription>
           </DialogHeader>
 
@@ -267,7 +276,7 @@ export function RequestToRent({ property, landlord, state, compact }: RequestToR
               <span>
                 <span className="font-medium">I&apos;m renting with a friend</span>
                 <span className="block text-xs text-muted-foreground">
-                  You&apos;ll both be named on the lease as joint tenants, so you&apos;re both responsible for the whole rent; how you split it is up to you. You sign in Lodger; your friend signs the printed copy, because they don&apos;t have a Lodger account.
+                  You&apos;ll both be named on the lease as joint tenants, so you&apos;re both responsible for the whole rent; how you split it is up to you. You sign in Lodger. Your friend can&apos;t sign in the app yet: they sign a printed copy of the lease.
                 </span>
               </span>
             </label>
@@ -301,6 +310,11 @@ export function RequestToRent({ property, landlord, state, compact }: RequestToR
               </div>
             )}
           </div>
+
+          <p className="text-xs text-muted-foreground">
+            Requesting is free and doesn&apos;t commit you to anything. The request stays open until the landlord accepts or declines
+            it, or you withdraw it from My requests; it doesn&apos;t expire on its own.
+          </p>
 
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)} disabled={sending}>

@@ -119,13 +119,17 @@ export default function Header({ variant = "marketing", onToggleNav }: HeaderPro
           {user ? (
             <>
               {isMarketing && (
-                <Button asChild size="sm" variant="outline" className="hidden rounded-full sm:inline-flex">
+                // On phones too: signed-in students looked for a way back to their dashboard.
+                <Button asChild size="sm" variant="outline" className="rounded-full px-3 sm:px-4">
                   <Link href={dashboardHref}>
                     <LayoutDashboard className="mr-1.5 h-4 w-4" /> Dashboard
                   </Link>
                 </Button>
               )}
-              <NotificationsMenu userId={user.uid} role={role} />
+              {/* Phones: room for the Dashboard button; notifications are on the dashboard. */}
+              <span className={isMarketing ? "hidden sm:contents" : "contents"}>
+                <NotificationsMenu userId={user.uid} role={role} />
+              </span>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-10 w-10 rounded-full p-0" aria-label="Account menu">
@@ -169,11 +173,12 @@ export default function Header({ variant = "marketing", onToggleNav }: HeaderPro
             </>
           ) : (
             !isUserLoading && (
-              <div className="hidden items-center gap-2 md:flex">
+              <div className="flex items-center gap-2">
+                {/* Sign in stays visible on phones, not only inside the menu. */}
                 <Button asChild variant="ghost" size="sm" className="rounded-full">
                   <Link href="/auth/login">Sign in</Link>
                 </Button>
-                <Button asChild size="sm" className="rounded-full px-5 shadow-md shadow-primary/20">
+                <Button asChild size="sm" className="hidden rounded-full px-5 shadow-md shadow-primary/20 md:inline-flex">
                   <Link href="/auth/signup">Get started</Link>
                 </Button>
               </div>

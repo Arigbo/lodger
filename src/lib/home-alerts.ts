@@ -1,5 +1,6 @@
 import { NIGERIAN_UNIVERSITIES } from '@/data/nigerian-universities';
 import { convertCurrency } from '@/lib/currencies';
+import { monthlyRent } from '@/lib/rent';
 import type { Property } from '@/types';
 
 /**
@@ -19,7 +20,7 @@ export type HomeAlert = {
   city?: string;
   /** What the student typed, kept for showing the alert back to them. */
   query?: string;
-  /** Highest rent, in naira. */
+  /** Highest rent per month, in naira (yearly rent counts as a twelfth a month, as on the browse page). */
   maxPrice?: number;
   propertyType?: string;
   createdAt: string; // ISO string
@@ -160,12 +161,12 @@ export function describeAlert(criteria: HomeAlertCriteria, formatNaira: (amount:
     criteria.school ? `Near ${criteria.school}` : `Around ${alertPlaceLabel(criteria)}`,
     criteria.school && criteria.city ? `around ${titleCase(criteria.city)}` : '',
     criteria.propertyType ?? '',
-    criteria.maxPrice ? `Up to ${formatNaira(criteria.maxPrice)}` : '',
+    criteria.maxPrice ? `Up to ${formatNaira(criteria.maxPrice)} a month` : '',
   ];
   return parts.filter(Boolean).join(' · ');
 }
 
-type ListingForMatch = Pick<Property, 'landlordId' | 'price' | 'currency' | 'type'> & {
+type ListingForMatch = Pick<Property, 'landlordId' | 'price' | 'currency' | 'type'> & Partial<Pick<Property, 'rentPeriod'>> & {
   location?: Partial<Property['location']> | null;
 };
 
@@ -195,7 +196,7 @@ export function alertMatchesListing(alert: HomeAlert, listing: ListingForMatch):
     if (!haystack.includes(alert.city)) return false;
   }
   if (alert.maxPrice) {
-    const naira = convertCurrency(Number(listing.price) || 0, listing.currency || 'NGN', 'NGN');
+    const naira = convertCurrency(monthlyRent(listing), listing.currency || 'NGN', 'NGN');
     if (naira > alert.maxPrice) return false;
   }
   if (alert.propertyType && alert.propertyType !== listing.type) return false;

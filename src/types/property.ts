@@ -54,5 +54,5 @@ export type PropertyReview = {
 export const amenities = [
   "Borehole water", "Generator or inverter", "Prepaid meter", "Wi-Fi", "Furnished", "Own toilet and bathroom",
   "Own kitchen", "Fenced and gated", "Security guard", "Parking Spot", "In-unit Laundry", "All Utilities Included",
-  "Secure Entry", "Pet Friendly", "Gym Access", "Dishwasher", "Rooftop Access", "Private Yard",
+  "Secure Entry", "Pet Friendly", "Rooftop Access", "Private Yard",
 ];

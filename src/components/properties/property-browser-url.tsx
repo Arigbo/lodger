@@ -1,19 +1,35 @@
 "use client";
 
-import { Suspense, type ComponentProps } from "react";
+import { Suspense, useState, type ComponentProps } from "react";
 import { useSearchParams } from "next/navigation";
 import PropertyBrowser from "@/components/properties/property-browser";
-import { filtersFromParams } from "@/lib/browse-search";
+import { filtersFromParams, searchKeyOf, sortFromParams } from "@/lib/browse-search";
 
-type Props = Omit<ComponentProps<typeof PropertyBrowser>, "initialQuery" | "initialFilters" | "autoNotify">;
+type Props = Omit<ComponentProps<typeof PropertyBrowser>, "initialQuery" | "initialFilters" | "initialSort" | "autoNotify" | "onSearchWritten">;
 
 function BrowserWithQuery(props: Props) {
   const params = useSearchParams();
   const q = params.get("q") ?? "";
   const filters = filtersFromParams(params);
-  // `notify` is dropped from the address once handled, so it isn't part of the key.
-  const key = [q, filters.school, filters.city, filters.state, filters.price, filters.propertyType].join("|");
-  return <PropertyBrowser key={key} {...props} initialQuery={q} initialFilters={filters} autoNotify={params.get("notify") === "1"} />;
+  // The browser writes the student's search into the address as they type (so it survives going back
+  // or reloading). Only a search that came from elsewhere, like a link or the header search, starts it
+  // again; one it wrote itself must not, or typing would reset the box. `notify` isn't part of the key.
+  const incoming = searchKeyOf(params.toString());
+  const [seen, setSeen] = useState({ mount: 0, address: incoming, written: null as string | null });
+  if (incoming !== seen.address) {
+    setSeen((s) => ({ mount: incoming === s.written ? s.mount : s.mount + 1, address: incoming, written: null }));
+  }
+  return (
+    <PropertyBrowser
+      key={seen.mount}
+      {...props}
+      initialQuery={q}
+      initialFilters={filters}
+      initialSort={sortFromParams(params)}
+      autoNotify={params.get("notify") === "1"}
+      onSearchWritten={(written) => setSeen((s) => ({ ...s, written }))}
+    />
+  );
 }
 
 /**

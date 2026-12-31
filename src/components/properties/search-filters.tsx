@@ -22,9 +22,9 @@ import { cn, formatPrice } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-/** Quick "up to" budgets, per currency. */
+/** Quick "up to" budgets per month, per currency. */
 const BUDGETS: Record<string, number[]> = {
-  NGN: [50000, 100000, 200000, 400000],
+  NGN: [30000, 50000, 100000, 200000],
   GHS: [1000, 2000, 4000],
   USD: [200, 500, 1000],
 };
@@ -208,7 +208,7 @@ export default function SearchFilters({
           )}
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="max-rent">Most you can pay</Label>
+          <Label htmlFor="max-rent">Most you can pay a month</Label>
           <div className="relative">
             <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
               {formatPrice(0, userCurrency).replace(/[\d.,\s]/g, "")}
@@ -238,12 +238,13 @@ export default function SearchFilters({
                   filters.price === amount ? "border-foreground bg-foreground text-background" : "hover:bg-accent",
                 )}
               >
-                Up to {formatPrice(amount, userCurrency)}
+                Up to {formatPrice(amount, userCurrency)}/month
               </button>
             ))}
           </div>
           <p id="max-rent-hint" className="text-xs text-muted-foreground">
-            The rent the landlord asks. Lodger charges students nothing on top. Leave empty for any price.
+            Rent per month. Homes let by the year count at a twelfth of the yearly rent, so {formatPrice(budgets[1] * 12, userCurrency)} a year
+            counts as {formatPrice(budgets[1], userCurrency)} a month. Lodger charges students nothing on top. Leave empty for any price.
           </p>
         </div>
         <div className="grid gap-2">

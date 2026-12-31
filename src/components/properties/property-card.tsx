@@ -1,10 +1,10 @@
 "use client";
 
-import { perPeriod } from "@/lib/rent";
-import Image from "next/image";
+import { monthlyEquivalentText, perPeriod } from "@/lib/rent";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Building2, GraduationCap, Heart, MapPin } from "lucide-react";
+import { SafeImage } from "@/components/shared/safe-image";
 import { optimizedImageProps } from "@/config/images";
 import { listingCover } from "@/lib/listing-images";
 import { setPropertyBookmarked, useFirestore, useUser } from "@/firebase";
@@ -73,13 +73,15 @@ export default function PropertyCard({ property, as = "link", className, priorit
 
       <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
         {image ? (
-          <Image
+          // A photo that fails to load shows the plain placeholder, not a broken-image icon.
+          <SafeImage
             {...optimizedImageProps(image)}
             alt=""
             fill
             priority={priority}
             sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
             className={cn("object-cover transition-transform duration-500 group-hover:scale-[1.04]", let_ && "grayscale-[40%]")}
+            fallback={<Building2 aria-hidden className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 text-muted-foreground opacity-30" />}
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-1 text-muted-foreground">
@@ -128,6 +130,7 @@ export default function PropertyCard({ property, as = "link", className, priorit
         <p className="mt-auto pt-2">
           <span className="font-semibold">{formatPrice(property.price, property.currency)}</span>
           <span className="text-sm text-muted-foreground"> {perPeriod(property)}</span>
+          {monthlyEquivalentText(property) && <span className="block text-xs text-muted-foreground">{monthlyEquivalentText(property)}</span>}
         </p>
       </div>
     </article>

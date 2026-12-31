@@ -19,6 +19,14 @@ import { siteConfig } from "@/config/site";
 /** Lodger's service fee on rent paid through the platform, e.g. 20. */
 export const commissionPercent = Math.round(siteConfig.platformCommissionRate * 100);
 
+/** The fee in naira on an example rent, e.g. "on ₦50,000 of rent, the landlord receives ₦40,000 and Lodger keeps ₦10,000". */
+const EXAMPLE_RENT = 50_000;
+const feeExample = (() => {
+  const fee = Math.round(EXAMPLE_RENT * siteConfig.platformCommissionRate);
+  const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
+  return `on ${naira(EXAMPLE_RENT)} of rent, the landlord receives ${naira(EXAMPLE_RENT - fee)} and Lodger keeps ${naira(fee)}`;
+})();
+
 /**
  * Marketing copy shared by the home, how-it-works, landlords and FAQ pages, so
  * every page describes the product the same way. Keep claims to what the app
@@ -54,7 +62,7 @@ export const studentSteps: Step[] = [
   },
   {
     title: "Sign the lease",
-    body: "When the landlord says yes, the lease lands in your dashboard. Read every line, then sign on your phone. No printing, no running around.",
+    body: "When the landlord says yes, the lease lands in your dashboard. Read every line, then sign on your phone. A friend renting with you signs a printed copy for now.",
     icon: FileSignature,
     detail: ["Read the full agreement before you sign", "Both signatures recorded with the date", "Download or print a copy any time"],
     image: "/images/marketing/student-writing.webp",
@@ -132,12 +140,14 @@ export const faqs: Faq[] = [
   { group: "Students", q: "Can I request more than one home?", a: "Yes. Send as many requests as you like while you decide. You'll get a notification when each landlord accepts or declines." },
   { group: "Students", q: "What happens after a landlord accepts my request?", a: "The lease appears in your dashboard. Read it, sign it online, then pay your first rent. Your tenancy starts once the payment is complete or confirmed." },
   { group: "Students", q: "Can I see a home before I commit?", a: "Message the landlord from the listing to ask questions or arrange a viewing. Nothing is binding until you sign the lease." },
+  { group: "Students", q: "What if a landlord never replies to my request?", a: "Requests don't expire. A request stays open until the landlord accepts or declines it, or you withdraw it from My requests, which is free. If a landlord goes quiet, message them, or withdraw and request another home. If the home is let to someone else, we'll let you know." },
+  { group: "Students", q: "Can I rent with a friend?", a: "Yes. When you request a home, tick \"I'm renting with a friend\" and add their name. You'll both be named on the lease as joint tenants and are both responsible for the whole rent. You sign in Lodger; for now your friend signs a printed copy of the lease, because they can't sign in the app yet." },
   { group: "Students", q: "How do I report a repair?", a: "Open your tenancy page and choose Report an issue. Your landlord is notified, and you can follow the status until it's fixed." },
   { group: "Landlords", q: "How much does it cost to list a property?", a: `Listing is free. When rent is paid through Lodger, Lodger keeps ${commissionPercent}% as its service fee and you receive the rest; you'll see this when you set your price. Payments a tenant makes to you directly and records as offline go straight to you.` },
   { group: "Landlords", q: "Do I need a lease template?", a: "Yes, you need one before you can accept a request. You can write your own or generate one from your listing's details, then edit it." },
   { group: "Landlords", q: "Can I choose my tenant?", a: "Always. You see each student's profile and message, can chat with them first, and accept only the request you want." },
   { group: "Landlords", q: "Can I edit a listing after publishing it?", a: "Yes, any time. Changes to the rent or rules apply to new leases; leases that are already signed keep the terms they were signed with." },
-  { group: "Payments", q: "How does rent payment work?", a: `Tenants can pay by card through Stripe, which pays the landlord out to their bank (less Lodger's ${commissionPercent}% service fee), or pay the landlord directly by bank transfer and record it in Lodger for the landlord to confirm. Students never pay an extra Lodger fee on top of the rent shown.` },
+  { group: "Payments", q: "How does rent payment work?", a: `Tenants can pay by card through Stripe, which pays the landlord out to their bank (less Lodger's ${commissionPercent}% service fee: ${feeExample}), or pay the landlord directly by bank transfer and record it in Lodger for the landlord to confirm. Students never pay an extra Lodger fee on top of the rent shown.` },
   { group: "Payments", q: "Is it safe to pay through Lodger?", a: "Card payments are processed by Stripe; Lodger never sees or stores card numbers. Never send money to anyone before you've signed a lease in Lodger." },
   { group: "Account", q: "How do I delete my account?", a: "Go to Settings and choose Delete account. You can't delete an account while a lease is still open, so finish or end your tenancies first." },
   { group: "Account", q: "I forgot my password. What do I do?", a: "Choose Forgot password on the sign-in page and we'll email you a link to set a new one." },

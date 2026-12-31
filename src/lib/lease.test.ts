@@ -105,3 +105,16 @@ describe("joint tenants", () => {
     expect(text.indexOf("Co-tenant signature")).toBeGreaterThan(text.indexOf(signatureLine("Tenant")));
   });
 });
+
+describe("unfilled placeholders", () => {
+  it("leaves out placeholders it has no data for instead of showing {{BRACES}}", () => {
+    const text = generateLeaseText("Landlord: {{LANDLORD_NAME}}\nAgent: {{MANAGING_AGENT}}\nAt {{PROPERTY_ADDRESS}}, {{PROPERTY_ZIP}}.", {
+      landlord: { name: "Grace" } as UserWithContact,
+      tenant: { name: "Ada" } as UserWithContact,
+      property: { price: 1, currency: "NGN", location: { address: "12 Pedro Road", city: "", state: "", country: "", zip: "" }, amenities: [], rules: [] } as unknown as Property,
+    });
+    expect(text).not.toContain("{{");
+    expect(text).toContain("Landlord: Grace");
+    expect(text).toContain("At 12 Pedro Road.");
+  });
+});

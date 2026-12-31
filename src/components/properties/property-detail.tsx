@@ -1,6 +1,6 @@
 "use client";
 
-import { leaseLengthText, moveInCost, perPeriod, rentPeriodOf, rentText } from "@/lib/rent";
+import { leaseLengthText, monthlyEquivalentText, moveInCost, perPeriod, rentPeriodOf, rentText } from "@/lib/rent";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -449,10 +449,13 @@ function PropertyView({
           <Section title="Costs and lease">
             <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
               {[
-                { label: rentPeriodOf(property) === "year" ? "Rent, paid yearly" : "Rent, paid monthly", value: rentText(property) },
+                {
+                  label: rentPeriodOf(property) === "year" ? "Rent, paid yearly" : "Rent, paid monthly",
+                  value: monthlyEquivalentText(property) ? `${rentText(property)} (${monthlyEquivalentText(property)})` : rentText(property),
+                },
                 {
                   label: "Caution fee",
-                  value: property.cautionFee ? `${formatPrice(property.cautionFee, property.currency)}, refundable` : "None",
+                  value: property.cautionFee ? `${formatPrice(property.cautionFee, property.currency)}, paid to the landlord; refund terms are in the lease` : "None",
                 },
                 { label: "To move in", value: `${formatPrice(moveInCost(property), property.currency)} (first rent${property.cautionFee ? " + caution fee" : ""})` },
                 { label: "Lease length", value: leaseLengthText(property) },
@@ -682,6 +685,7 @@ function PropertyView({
           <div className="sticky top-24 space-y-4 rounded-2xl border bg-card p-6 shadow-sm">
             <div>
               <p>{price}</p>
+              {monthlyEquivalentText(property) && <p className="text-xs text-muted-foreground">That&apos;s {monthlyEquivalentText(property)}</p>}
               {converted && (
                 <p className="text-xs text-muted-foreground">
                   About {converted} {perPeriod(property)}

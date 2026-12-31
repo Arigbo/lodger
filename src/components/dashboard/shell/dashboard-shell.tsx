@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, Sparkles, X } from "lucide-react";
@@ -74,12 +74,12 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
 function SetupBanner({ role }: { role: DashboardRole }) {
   const { profile } = useUser();
   const pathname = usePathname();
-  const [dismissed, setDismissed] = useState(false);
-  if (!profile || dismissed) return null;
 
-  const banner =
-    role === "student" && !profile.phone
+  const banner = !profile
+    ? null
+    : role === "student" && !profile.phone
       ? {
+          id: "student-phone",
           title: "Add your phone number",
           body: "Landlords respond faster when they can reach you directly.",
           href: "/student/account",
@@ -90,6 +90,7 @@ function SetupBanner({ role }: { role: DashboardRole }) {
           !profile.stripeBannerDismissed &&
           (!profile.stripeAccountId || !profile.stripeDetailsSubmitted)
         ? {
+            id: "landlord-payouts",
             title: "Set up payouts",
             body: "Connect Stripe so tenants can pay rent online straight to your bank.",
             href: "/landlord/account",
@@ -97,7 +98,9 @@ function SetupBanner({ role }: { role: DashboardRole }) {
           }
         : null;
 
-  if (!banner || pathname === banner.href) return null;
+  // Closing a banner is remembered on this browser, per account, so it doesn't come back on the next page.
+  const [dismissed, setDismissed] = useLocalStorageFlag(`lodger:banner-dismissed:${profile?.id ?? "none"}:${banner?.id ?? "none"}`);
+  if (!banner || dismissed || pathname === banner.href) return null;
 
   return (
     <div role="status" className="mb-6 flex items-center gap-3 rounded-2xl border bg-card p-3 pr-2 shadow-sm sm:p-4 print:hidden">

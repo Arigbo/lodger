@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
+import { SafeImage } from "@/components/shared/safe-image";
 import { Check } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -106,7 +106,7 @@ export function StepsScroller({ eyebrow, title, description, set, id }: StepsScr
             <div className="relative aspect-[16/9] bg-muted">
               {/* Every step's photo is rendered once and cross-faded, so switching steps never waits on a download. */}
               {steps.map((s, i) => (
-                <Image
+                <SafeImage
                   key={s.image}
                   src={s.image}
                   alt={i === active ? s.imageAlt : ""}
@@ -155,7 +155,7 @@ export function StepsScroller({ eyebrow, title, description, set, id }: StepsScr
           {steps.map((s, i) => (
             <li key={s.title} className="overflow-hidden rounded-2xl border bg-card">
               <div className="relative aspect-[16/9] bg-muted">
-                <Image src={s.image} alt={s.imageAlt} fill sizes="(min-width: 640px) 640px, 100vw" className="object-cover" />
+                <SafeImage src={s.image} alt={s.imageAlt} fill sizes="(min-width: 640px) 640px, 100vw" className="object-cover" />
               </div>
               <div className="p-5">
               <div className="flex items-center gap-3">

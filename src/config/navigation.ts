@@ -44,6 +44,7 @@ export const footerNav = [
       { href: '/properties', label: 'Browse homes' },
       { href: '/how-it-works', label: 'How it works' },
       { href: '/auth/signup', label: 'Create an account' },
+      { href: '/auth/login', label: 'Student sign in' },
     ],
   },
   {

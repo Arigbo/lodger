@@ -2,7 +2,7 @@
 
 import type { Control, FieldValues, Path } from "react-hook-form";
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { MoneyInput } from "@/components/properties/money-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type RentTermsValues = FieldValues & { rentPeriod?: "month" | "year"; cautionFee?: number | ""; leaseMonths?: number };
@@ -21,18 +21,19 @@ export function RentTermsFields<T extends RentTermsValues>({ control, currencySy
         render={({ field }) => (
           <FormItem>
             <FormLabel>Rent is paid</FormLabel>
-            <Select value={field.value ?? "month"} onValueChange={(v) => v && field.onChange(v)}>
+            {/* No default: landlords near campus quote both, so they choose. */}
+            <Select value={field.value ?? ""} onValueChange={(v) => v && field.onChange(v)}>
               <FormControl>
                 <SelectTrigger className="h-11 bg-background">
-                  <SelectValue />
+                  <SelectValue placeholder="Choose…" />
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value="year">Yearly</SelectItem>
-                <SelectItem value="month">Monthly</SelectItem>
+                <SelectItem value="year">Yearly (per year)</SelectItem>
+                <SelectItem value="month">Monthly (per month)</SelectItem>
               </SelectContent>
             </Select>
-            <FormDescription>The price above is for this period.</FormDescription>
+            <FormDescription>The rent you entered is for this period.</FormDescription>
             <FormMessage />
           </FormItem>
         )}
@@ -44,20 +45,16 @@ export function RentTermsFields<T extends RentTermsValues>({ control, currencySy
           <FormItem>
             <FormLabel>Caution fee (refundable)</FormLabel>
             <FormControl>
-              <div className="relative">
-                <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                  {currencySymbol}
-                </span>
-                <Input
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  placeholder="0"
-                  {...field}
-                  value={field.value ?? ""}
-                  className="h-11 bg-background pl-10"
-                />
-              </div>
+              <MoneyInput
+                name={field.name}
+                ref={field.ref}
+                onBlur={field.onBlur}
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                symbol={currencySymbol}
+                placeholder="0"
+                className="h-11 bg-background"
+              />
             </FormControl>
             <FormDescription>Leave empty if there is none.</FormDescription>
             <FormMessage />

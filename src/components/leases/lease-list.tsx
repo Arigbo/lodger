@@ -6,6 +6,7 @@ import { ArrowRight, Check, FileText } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/dashboard";
+import { perPeriod } from "@/lib/rent";
 import { cn, formatPrice } from "@/lib/utils";
 import type { LeaseAgreement, Property, UserProfile } from "@/types";
 
@@ -93,7 +94,7 @@ export function LeaseList({ items, viewer }: { items: LeaseListItem[]; viewer: V
               <tr key={lease.id} className="transition-colors hover:bg-accent/40">
                 <td className="px-5 py-4">
                   <p className="font-medium">{property?.title ?? "Unknown property"}</p>
-                  {property && <p className="text-xs text-muted-foreground">{formatPrice(property.price, property.currency)}/mo</p>}
+                  {property && <p className="text-xs text-muted-foreground">{formatPrice(property.price, property.currency)}{perPeriod(property)}</p>}
                 </td>
                 <td className="px-5 py-4">
                   <span className="flex items-center gap-2">

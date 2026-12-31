@@ -18,6 +18,7 @@ import { useDoc, useFirestore, useMemoFirebase, useUser } from "@/firebase";
 import { moderateAndUpload } from "@/firebase/storage";
 import { useToast } from "@/hooks/use-toast";
 import { describeUploadError } from "@/lib/errors";
+import { describeSaveError } from "@/lib/save-errors";
 import { deleteMedia, uploadMedia } from "@/lib/media/upload-media";
 import { formatPrice } from "@/lib/utils";
 import type { Property } from "@/types";
@@ -154,6 +155,18 @@ export default function EditPropertyPage() {
     toast({ title: "Photo removed" });
   }
 
+  async function handleMakeCover(url: string) {
+    if (!property || !propertyRef) return;
+    const images = [url, ...(property.images || []).filter((u) => u !== url)];
+    try {
+      await updateDoc(propertyRef, { images });
+      refreshPublicListings(id);
+      toast({ title: "Cover photo changed", description: "Students now see this photo first." });
+    } catch (error) {
+      toast({ variant: "destructive", ...describeSaveError(error, "change the cover photo") });
+    }
+  }
+
   async function handleVideoUpload(files: FileList | null) {
     if (!files?.[0] || !property || !propertyRef) return;
     setIsUploading(true);
@@ -178,7 +191,7 @@ export default function EditPropertyPage() {
   const generateLease = () => {
     const values = form.getValues();
     if (values.leaseTemplate?.trim() && !window.confirm("Replace your current lease template with a generated one?")) return;
-    form.setValue("leaseTemplate", generateLeaseTextForTemplate(values as never), { shouldDirty: true });
+    form.setValue("leaseTemplate", generateLeaseTextForTemplate(), { shouldDirty: true });
   };
 
   async function onSubmit(values: EditFormValues) {
@@ -293,7 +306,7 @@ export default function EditPropertyPage() {
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-10">
-          <SettingsSection id="basics" title="Basics" description="The title, description, type and monthly rent students see first.">
+          <SettingsSection id="basics" title="Basics" description="The title, description, type and rent students see first.">
             <IdentitySection form={form} handleCurrencyChange={handleCurrencyChange} />
           </SettingsSection>
 
@@ -322,6 +335,7 @@ export default function EditPropertyPage() {
               isUploading={isUploading}
               handleImageUpload={handleImageUpload}
               handleRemoveImage={handleRemoveImage}
+              handleMakeCover={handleMakeCover}
               handleVideoUpload={handleVideoUpload}
               handleRemoveVideo={handleRemoveVideo}
             />

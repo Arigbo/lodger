@@ -85,15 +85,22 @@ export default function PrivacyPolicyPage() {
         <li>
           <strong>Other users:</strong> signed-in users can see your public profile: your name, photo or avatar,
           role, school, location, bio and any WhatsApp or X links you add. Your email address, phone number and
-          legal name are not part of it. When you send a rental request, the landlord sees your request along with
-          your email, phone number and legal name. Once a landlord accepts your request, you can see theirs too, as
-          needed for the lease. Payout details and saved homes are never shown to other users. Listings are public.
+          legal name are not part of it. When you send a rental request, that landlord sees your request along with
+          your email, phone number and legal name, so they can contact you about it, whether or not they accept. If
+          you withdraw the request, they can no longer see it or those details in Lodger, but anything they already
+          noted and the message you sent with it stay with them. Once a landlord accepts your request, you can see
+          their email, phone number and legal name too, as needed for the lease. Other users never see your phone
+          number, email or legal name. Payout details and saved homes are never shown to other users. Listings are
+          public.
         </li>
         <li>
           <strong>Service providers that process data for us:</strong> Google Firebase (accounts, database and file
           storage), Stripe (payments and landlord payouts), Google Gemini (checking listing photos and helping
           landlords draft descriptions), Resend (sending emails), Upstash (rate limiting to stop abuse), Vercel
-          (hosting) and OpenStreetMap (map tiles, which receive your IP address when a map loads).
+          (hosting), and Mapbox and OpenStreetMap for maps: when a map loads, Mapbox sends the map tiles (built from
+          OpenStreetMap data) and receives your IP address; where Mapbox isn&apos;t available, tiles come from
+          OpenStreetMap&apos;s servers instead. Landlords&apos; address searches when placing a listing on the map are
+          also sent to Mapbox.
         </li>
         <li>
           <strong>Authorities:</strong> when the law requires it, or to protect someone&apos;s safety.

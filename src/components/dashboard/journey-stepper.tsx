@@ -30,7 +30,7 @@ export function JourneyStepper({ steps, current, className }: JourneyStepperProp
               {done ? <Check aria-hidden className="h-4 w-4" /> : i + 1}
               <span className="sr-only">{done ? " (done)" : active ? " (current)" : ""}</span>
             </span>
-            <span className={cn("hidden text-xs leading-tight sm:block", active ? "font-semibold text-foreground" : "text-muted-foreground")}>
+            <span className={cn("text-[10px] leading-tight sm:text-xs", active ? "font-semibold text-foreground" : "text-muted-foreground")}>
               {step}
             </span>
           </li>

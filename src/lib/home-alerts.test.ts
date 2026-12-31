@@ -122,6 +122,12 @@ describe('alertMatchesListing', () => {
     expect(alertMatchesListing(alert({ school: 'University of Lagos', city: 'choba' }), listing)).toBe(false);
   });
 
+  it('compares yearly rent with a monthly budget per month', () => {
+    const yearly = { ...listing, price: 650000, rentPeriod: 'year' as const };
+    expect(alertMatchesListing(alert({ school: 'University of Lagos', maxPrice: 70000 }), yearly)).toBe(true);
+    expect(alertMatchesListing(alert({ school: 'University of Lagos', maxPrice: 50000 }), yearly)).toBe(false);
+  });
+
   it('compares prices in naira', () => {
     expect(alertMatchesListing(alert({ school: 'University of Lagos', maxPrice: 100000 }), { ...listing, price: 1000, currency: 'USD' })).toBe(false);
   });
@@ -181,7 +187,7 @@ describe('labels', () => {
     expect(alertPlaceLabel({ city: 'port harcourt' })).toBe('Port Harcourt');
     const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`;
     expect(describeAlert({ school: 'University of Lagos', propertyType: 'Self Contain', maxPrice: 300000 }, naira)).toBe(
-      'Near University of Lagos · Self Contain · Up to ₦300,000',
+      'Near University of Lagos · Self Contain · Up to ₦300,000 a month',
     );
     expect(describeAlert({ city: 'akoka' }, naira)).toBe('Around Akoka');
   });
