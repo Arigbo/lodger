@@ -97,7 +97,7 @@ export default async function HomePage() {
         eyebrow="Got a property near campus?"
         title="Students are looking for your rooms"
         body="List for free, choose your tenant, sign the lease online and collect rent, all from one dashboard."
-        points={["No listing fee", `A clear ${commissionPercent}% service fee on rent paid through Lodger`, "Leases signed online by both sides", "Requests, tenants and repairs in one place"]}
+        points={["No listing fee", commissionPercent > 0 ? `A clear ${commissionPercent}% service fee on rent paid through Lodger` : "No Lodger fee on rent during launch", "Leases signed online by both sides", "Requests, tenants and repairs in one place"]}
         primary={{ href: "/landlords", label: "How it works for landlords" }}
         secondary={{ href: "/auth/signup?type=landlord", label: "Start listing" }}
       />

@@ -40,6 +40,7 @@ import { useUserContact } from '@/hooks/use-user-contacts';
 import { useToast } from '@/hooks/use-toast';
 import { sendNotification } from '@/lib/notifications';
 import { rentLabel } from '@/lib/rent';
+import { leaseLengthMonths, monthsText } from '@/lib/rent-payments';
 import { formatPrice } from '@/lib/utils';
 import type { LeaseAgreement, MaintenanceRequest, Property, Transaction, UserProfile } from '@/types';
 
@@ -117,7 +118,7 @@ export default function TenancyDetailPage() {
             firestore,
             propertyName: property.title,
             link: `/landlord/leases/${lease.id}`,
-            customMessage: `${profile?.name || 'Your tenant'} signed the lease and paid the first month's rent.`,
+            customMessage: `${profile?.name || 'Your tenant'} signed the lease and paid the first rent.`,
           });
           toast({ title: 'Tenancy active', description: 'Your payment is confirmed. Welcome home!' });
         }
@@ -127,7 +128,7 @@ export default function TenancyDetailPage() {
           description:
             details.method === 'Offline'
               ? 'Your landlord will confirm it shortly.'
-              : `${formatPrice(details.amount, property.currency)} for ${details.months} month${details.months === 1 ? '' : 's'}.`,
+              : `${formatPrice(details.amount, property.currency)} for ${monthsText(details.months)}.`,
         });
       }
       setIsPaymentOpen(false);
@@ -289,7 +290,7 @@ export default function TenancyDetailPage() {
         />
         <StatCard label={rentLabel(property)} value={formatPrice(property.price, property.currency)} icon={Wallet} />
         <StatCard label="Lease ends" value={format(end, 'd MMM yyyy')} icon={Home} hint={isCurrent ? `${daysLeft} days left` : undefined} />
-        <StatCard label="Paid so far" value={formatPrice(totalPaid, property.currency)} icon={Receipt} tone="success" hint={`${monthsPaid} month${monthsPaid === 1 ? '' : 's'} of rent`} />
+        <StatCard label="Paid so far" value={formatPrice(totalPaid, property.currency)} icon={Receipt} tone="success" hint={`${monthsText(monthsPaid)} of rent`} />
       </StatGrid>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
@@ -305,7 +306,7 @@ export default function TenancyDetailPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">
                         {t.type === 'Lease Activation' ? 'First payment' : t.type}
-                        {(t.months ?? 1) > 1 && <span className="text-muted-foreground"> · {t.months} months</span>}
+                        {(t.months ?? 1) > 1 && <span className="text-muted-foreground"> · {monthsText(t.months ?? 1)}</span>}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {t.date ? format(new Date(t.date), 'd MMM yyyy') : '—'} · {t.paymentMethod ?? t.method ?? 'Card'}
@@ -450,7 +451,9 @@ export default function TenancyDetailPage() {
         isOpen={isPaymentOpen}
         onClose={() => setIsPaymentOpen(false)}
         onPaymentSuccess={handlePaymentSuccess}
-        amount={property.price}
+        rent={property}
+        leaseId={lease.id}
+        leaseMonths={leaseLengthMonths(lease, property)}
         tenantName={profile?.name || user.displayName || user.email || ''}
         tenantId={user.uid}
         landlordId={property.landlordId}

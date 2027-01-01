@@ -24,7 +24,7 @@ export default defineConfig([
     },
   },
   globalIgnores([
-    ".next/**", "out/**", "build/**", "node_modules/**", "next-env.d.ts", ".idx/**",
+    ".next/**", ".claude/**", "out/**", "build/**", "node_modules/**", "next-env.d.ts", ".idx/**",
     // Vendored, unmodified React Bits components (see src/components/react-bits/LICENSE.md).
     "src/components/react-bits/**",
   ]),

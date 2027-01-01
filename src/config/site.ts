@@ -37,8 +37,13 @@ export const siteConfig = {
     privacyEmail: 'support@lodger.com',
     lastUpdated: 'December 31, 2026',
   },
-  /** Share of each rent payment Lodger keeps; shown to landlords when they set a price. */
-  platformCommissionRate: 0.2,
+  /**
+   * Share of each card rent payment Lodger keeps (0.2 = 20%). 0 during launch:
+   * landlords receive the full rent. Every page and the listing wizard derive
+   * their fee copy from this (src/lib/platform-fee.ts), and card payments take
+   * it as a Stripe application fee (src/app/api/create-payment-intent/route.ts).
+   */
+  platformCommissionRate: 0,
   themeColor: '#77773c',
   social: {
     twitter: '',

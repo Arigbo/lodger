@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { AlertCircle, CheckCircle2, Star } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { landlordPayout } from '@/lib/money';
+import { feePercent } from '@/lib/platform-fee';
 import { leaseLengthText } from '@/lib/rent';
 import { photoLabelText, type ListingPhoto } from '@/lib/listing-photos';
 import { MIN_LISTING_PHOTOS } from '@/lib/listing-images';
@@ -13,7 +14,7 @@ import { parseRules } from '@/app/landlord/properties/[id]/edit/edit-utils';
 import { PROPERTY_TYPES } from '@/types/property-types';
 import type { PropertyForm } from '../../types';
 
-const commissionPercent = Math.round(siteConfig.platformCommissionRate * 100);
+const commissionPercent = feePercent(siteConfig.platformCommissionRate);
 
 interface ReviewStepProps {
     form: PropertyForm;
@@ -86,11 +87,19 @@ export const ReviewStep = ({ form, photos, video, flagged, onEditStep }: ReviewS
                             <span className="text-sm font-normal text-muted-foreground">{period ? `per ${period}` : ''}</span>
                         </p>
                         {!period && <p className="text-destructive">Choose whether the rent is per month or per year.</p>}
-                        <p className="text-muted-foreground">
-                            If paid through Lodger you receive <strong className="text-foreground">{formatPrice(payout.receives, currency)}</strong>
-                            {period ? ` per ${period}` : ''} after Lodger&apos;s {commissionPercent}% fee ({formatPrice(payout.fee, currency)}). Rent paid
-                            to you directly has no fee.
-                        </p>
+                        {commissionPercent > 0 ? (
+                            <p className="text-muted-foreground">
+                                If paid through Lodger you receive <strong className="text-foreground">{formatPrice(payout.receives, currency)}</strong>
+                                {period ? ` per ${period}` : ''} after Lodger&apos;s {commissionPercent}% fee ({formatPrice(payout.fee, currency)}). Rent paid
+                                to you directly has no fee.
+                            </p>
+                        ) : (
+                            <p className="text-muted-foreground">
+                                No Lodger fee during launch. You receive the full rent
+                                {price > 0 ? <> of <strong className="text-foreground">{formatPrice(payout.receives, currency)}</strong></> : null}
+                                {period ? ` per ${period}` : ''}, whether it&apos;s paid through Lodger or to you directly.
+                            </p>
+                        )}
                     </Row>
                     <Row label="Caution fee" onEdit={() => onEditStep(1)}>
                         {caution > 0 ? `${formatPrice(caution, currency)} (refundable)` : 'None'}

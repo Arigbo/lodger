@@ -31,6 +31,7 @@ import { useToast } from '@/hooks/use-toast';
 import { authHeaders } from '@/lib/api-client';
 import { sendNotification } from '@/lib/notifications';
 import { rentPeriodOf } from '@/lib/rent';
+import { leaseLengthMonths } from '@/lib/rent-payments';
 import { formatPrice } from '@/lib/utils';
 import type { LeaseAgreement, Property, UserProfile } from '@/types';
 
@@ -311,7 +312,9 @@ export default function StudentLeasePage() {
           isOpen={isPaymentOpen}
           onClose={() => setIsPaymentOpen(false)}
           onPaymentSuccess={handlePaymentSuccess}
-          amount={property.price}
+          rent={property}
+          leaseId={lease.id}
+          leaseMonths={leaseLengthMonths(lease, property)}
           tenantName={tenant?.name || currentUser.displayName || currentUser.email || ''}
           tenantId={currentUser.uid}
           landlordId={lease.landlordId}

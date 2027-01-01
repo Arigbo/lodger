@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, MailLink } from "@/components/marketing/legal-page";
 import { siteConfig } from "@/config/site";
+import { feePercent } from "@/lib/platform-fee";
 
 export const metadata: Metadata = {
   title: "Terms of service",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const { entity, address } = siteConfig.legal;
-const commissionPercent = Math.round(siteConfig.platformCommissionRate * 100);
+const commissionPercent = feePercent(siteConfig.platformCommissionRate);
 
 export default function TermsOfServicePage() {
   return (
@@ -61,9 +62,19 @@ export default function TermsOfServicePage() {
           Stripe&apos;s identity checks.
         </li>
         <li>
-          Lodger keeps {commissionPercent}% of each rent payment made through the platform as its service fee, and the
-          landlord receives the rest. Landlords see the fee when they set a price. Students pay no extra Lodger fee
-          on top of the rent shown.
+          {commissionPercent > 0 ? (
+            <>
+              Lodger keeps {commissionPercent}% of each rent payment made through the platform as its service fee, and the
+              landlord receives the rest. Landlords see the fee when they set a price.
+            </>
+          ) : (
+            <>
+              Lodger charges no fee on rent during launch: the landlord receives the full amount of each rent payment
+              made through the platform. If we introduce a fee, we&apos;ll tell landlords before it applies, and they&apos;ll
+              see it when they set a price.
+            </>
+          )}{" "}
+          Students pay no extra Lodger fee on top of the rent shown.
         </li>
         <li>
           Payments recorded as &quot;offline&quot; are made directly between landlord and tenant. Lodger only records

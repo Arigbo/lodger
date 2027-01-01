@@ -66,3 +66,6 @@ firebase-export-*
 !/seed/scout-notes.md
 !/seed/market.json
 testing/ai-testers/state/
+
+# Agent working copies
+.claude/worktrees/

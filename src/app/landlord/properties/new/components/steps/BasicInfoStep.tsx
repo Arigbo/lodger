@@ -30,9 +30,10 @@ import type { PropertyForm } from "../../types";
 import { siteConfig } from "@/config/site";
 import { MoneyInput } from "@/components/properties/money-input";
 import { landlordPayout } from "@/lib/money";
+import { feePercent } from "@/lib/platform-fee";
 import { formatPrice } from "@/lib/utils";
 
-const commissionPercent = Math.round(siteConfig.platformCommissionRate * 100);
+const commissionPercent = feePercent(siteConfig.platformCommissionRate);
 
 interface BasicInfoStepProps {
   form: PropertyForm;
@@ -152,7 +153,13 @@ export const BasicInfoStep = ({ form }: BasicInfoStepProps) => {
               <FormDescription className="flex items-start gap-2 text-xs text-muted-foreground">
                 <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" aria-hidden />
                 <span>
-                  {price > 0 ? (
+                  {commissionPercent === 0 ? (
+                    <>
+                      No Lodger fee during launch. You receive the full rent
+                      {price > 0 ? <> of <strong className="text-foreground">{formatPrice(payout.receives, currency)}</strong></> : null}
+                      {rentPeriod ? ` per ${rentPeriod}` : ""}, whether it&apos;s paid through Lodger or to you directly.
+                    </>
+                  ) : price > 0 ? (
                     <>
                       When a student pays through Lodger you receive{" "}
                       <strong className="text-foreground">{formatPrice(payout.receives, currency)}</strong>

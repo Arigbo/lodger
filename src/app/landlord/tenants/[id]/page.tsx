@@ -12,6 +12,7 @@ import { EmptyState, PageHeader, SectionCard, StatCard, StatusBadge } from '@/co
 import Link from 'next/link';
 import { format, differenceInDays, isPast, addMonths } from "date-fns";
 import { formatPrice } from '@/lib/utils';
+import { proratedRefund } from '@/lib/rent-payments';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -168,7 +169,8 @@ export default function TenantDetailPage() {
         const leaseEndDate = new Date(lease.endDate);
 
         const lastRentPayment = tenantTransactions
-            .filter(t => t.type === 'Rent' && t.status === 'Completed')
+            // The first payment (card) is recorded as 'Lease Activation'; it is rent too.
+            .filter(t => (t.type === 'Rent' || t.type === 'Lease Activation') && t.status === 'Completed')
             .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
 
         const isLeaseActive = lease.status === 'active' || lease.status === 'terminating';
@@ -201,17 +203,9 @@ export default function TenantDetailPage() {
         const leaseDaysRemaining = differenceInDays(leaseEndDate, today);
         const isLeaseEndingSoon = isLeaseActive && leaseDaysRemaining <= 90;
 
-        // Pro-rated Refund Calculation
-        let calculatedRefund = 0;
-        if (status === 'Paid' && isLeaseActive) {
-            const dailyRate = property.price / 30;
-            const totalDaysRemaining = differenceInDays(nextRentDueDate, today);
-            if (totalDaysRemaining > 0) {
-                const fullMonths = Math.floor(totalDaysRemaining / 30);
-                const remainingDays = totalDaysRemaining % 30;
-                calculatedRefund = (fullMonths * property.price) + (remainingDays * dailyRate);
-            }
-        }
+        // Pro-rated refund for rent paid ahead, at the monthly rate (yearly rent ÷ 12).
+        const calculatedRefund =
+            status === 'Paid' && isLeaseActive ? proratedRefund(property, differenceInDays(nextRentDueDate, today)) : 0;
 
         return {
             status,
