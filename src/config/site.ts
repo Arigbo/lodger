@@ -9,7 +9,7 @@ export const siteConfig = {
   shortName: 'Lodger',
   tagline: 'Student living, simplified',
   description:
-    'Lodger helps university students find, compare and rent homes near campus — and gives landlords one place to list properties, sign leases and collect rent.',
+    'Lodger helps university students find and rent homes near campus, sign leases online and pay rent in one place, and gives landlords one dashboard to list, let and get paid.',
   url: rawUrl.replace(/\/$/, ''),
   locale: 'en_NG',
   keywords: [
@@ -24,6 +24,8 @@ export const siteConfig = {
   ],
   blogUrl: 'https://lodger-blog.vercel.app/',
   supportEmail: 'jesse.arigbo.aedeveloper@gmail.com',
+  supportWhatsApp: 'https://wa.me/2348109432202',
+  supportPhone: '08109432202',
   /**
    * Who runs Lodger, as named in the privacy policy and terms. Replace with the
    * CAC-registered company name, RC number and registered address once they exist.
@@ -33,10 +35,15 @@ export const siteConfig = {
     address: 'Port Harcourt, Rivers State, Nigeria',
     /** Where privacy requests and complaints go. Must be an inbox the team reads. */
     privacyEmail: 'jesse.arigbo.aedeveloper@gmail.com',
-    lastUpdated: 'December 29, 2026',
+    lastUpdated: 'January 1, 2027',
   },
-  /** Share of each rent payment Lodger keeps; shown to landlords when they set a price. */
-  platformCommissionRate: 0.2,
+  /**
+   * Share of each card rent payment Lodger keeps (0.2 = 20%). 0 during launch:
+   * landlords receive the full rent. Every page and the listing wizard derive
+   * their fee copy from this (src/lib/platform-fee.ts), and card payments take
+   * it as a Stripe application fee (src/app/api/create-payment-intent/route.ts).
+   */
+  platformCommissionRate: 0,
   themeColor: '#77773c',
   social: {
     twitter: '',

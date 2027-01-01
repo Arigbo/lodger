@@ -13,7 +13,8 @@ import { FirebaseApp } from "firebase/app";
 import { Firestore, doc, onSnapshot } from "firebase/firestore";
 import { Auth, User, onAuthStateChanged } from "firebase/auth";
 import { FirebaseErrorListener } from "@/components/shared/firebase-error-listener";
-import type { UserProfile } from "@/types";
+import { mergeOwnProfile, PRIVATE_COLLECTION, PRIVATE_DOC_ID } from "@/lib/user-fields";
+import type { OwnUserProfile, PrivateUserDetails, UserProfile } from "@/types";
 
 interface FirebaseProviderProps {
   children: ReactNode;
@@ -27,7 +28,8 @@ type Role = Exclude<UserProfile["role"], "admin"> | null;
 // Internal state for user authentication
 interface UserAuthState {
   user: User | null;
-  profile: WithId<UserProfile> | null;
+  /** The signed-in user's public profile merged with their private details. */
+  profile: WithId<OwnUserProfile> | null;
   role: Role;
   isUserLoading: boolean;
   userError: Error | null;
@@ -68,9 +70,10 @@ export const FirebaseContext = createContext<FirebaseContextState | undefined>(
 
 /**
  * FirebaseProvider manages Firebase services and the signed-in user's state.
- * The user's Firestore profile is subscribed to in real time so every
- * component reading `useUser()` sees profile edits immediately, without each
- * one opening its own listener.
+ * The user's public profile (`users/{uid}`) and private details
+ * (`users/{uid}/private/details`) are subscribed to in real time and merged,
+ * so every component reading `useUser()` sees profile edits immediately,
+ * without each one opening its own listener.
  */
 export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   children,
@@ -84,11 +87,6 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   });
 
   useEffect(() => {
-    if (!auth) {
-      setUserAuthState({ ...SIGNED_OUT, userError: new Error("Auth service not provided.") });
-      return;
-    }
-
     let unsubscribeProfile: (() => void) | undefined;
 
     const unsubscribeAuth = onAuthStateChanged(
@@ -104,28 +102,94 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
 
         setUserAuthState((prev) => ({ ...prev, user, isUserLoading: true }));
 
-        unsubscribeProfile = onSnapshot(
-          doc(firestore, "users", user.uid),
-          (snap) => {
-            const profile = snap.exists()
-              ? ({ ...(snap.data() as UserProfile), id: snap.id } as WithId<UserProfile>)
-              : null;
+        // `undefined` until the first snapshot of each document arrives.
+        let publicData: (UserProfile & PrivateUserDetails) | null | undefined;
+        let privateData: PrivateUserDetails | null | undefined;
+        let failed = false;
 
-            if (profile?.banned && window.location.pathname !== "/auth/banned") {
-              window.location.href = "/auth/banned";
-              return;
-            }
+        const publish = () => {
+          if (failed || publicData === undefined || privateData === undefined) return;
 
-            const role: Role =
-              profile?.role === "student" || profile?.role === "landlord" ? profile.role : null;
+          const profile = publicData
+            ? ({ ...mergeOwnProfile(publicData, privateData), id: user.uid } as WithId<OwnUserProfile>)
+            : null;
 
-            setUserAuthState({ user, profile, role, isUserLoading: false, userError: null });
-          },
-          (error) => {
-            console.error("Error loading user profile:", error);
-            setUserAuthState({ user, profile: null, role: null, isUserLoading: false, userError: error });
-          },
-        );
+          // Moderation flags are private now; older records may still carry
+          // one on the public profile.
+          if ((privateData?.banned || publicData?.banned) && window.location.pathname !== "/auth/banned") {
+            window.location.href = "/auth/banned";
+            return;
+          }
+
+          const role: Role =
+            profile?.role === "student" || profile?.role === "landlord" ? profile.role : null;
+
+          setUserAuthState({ user, profile, role, isUserLoading: false, userError: null });
+        };
+
+        // Right after sign-up the first listen can reach Firestore before the new
+        // sign-in does and be refused; a listener that fails stays dead, which left
+        // new accounts on a loading screen until they reloaded. So retry a few times.
+        let unsubscribePublicListener: () => void = () => {};
+        let retryTimer: ReturnType<typeof setTimeout> | undefined;
+        const listenPublic = (attempt: number) => {
+          unsubscribePublicListener = onSnapshot(
+            doc(firestore, "users", user.uid),
+            (snap) => {
+              publicData = snap.exists() ? (snap.data() as UserProfile & PrivateUserDetails) : null;
+              publish();
+            },
+            (error) => {
+              if (error.code === "permission-denied" && attempt < 4) {
+                retryTimer = setTimeout(() => listenPublic(attempt + 1), 500 * 2 ** attempt);
+                return;
+              }
+              console.error("Error loading user profile:", error);
+              failed = true;
+              setUserAuthState({ user, profile: null, role: null, isUserLoading: false, userError: error });
+            },
+          );
+        };
+        listenPublic(0);
+        const unsubscribePublic = () => {
+          clearTimeout(retryTimer);
+          unsubscribePublicListener();
+        };
+
+        let unsubscribePrivateListener: () => void = () => {};
+        let privateRetryTimer: ReturnType<typeof setTimeout> | undefined;
+        const listenPrivate = (attempt: number) => {
+          unsubscribePrivateListener = onSnapshot(
+            doc(firestore, "users", user.uid, PRIVATE_COLLECTION, PRIVATE_DOC_ID),
+            (snap) => {
+              privateData = snap.exists() ? (snap.data() as PrivateUserDetails) : null;
+              publish();
+            },
+            (error) => {
+              // Don't lock the user out over their private details: carry on
+              // with the public profile alone, and keep trying in the background.
+              if (privateData === undefined) {
+                privateData = null;
+                publish();
+              }
+              if (error.code === "permission-denied" && attempt < 4) {
+                privateRetryTimer = setTimeout(() => listenPrivate(attempt + 1), 500 * 2 ** attempt);
+                return;
+              }
+              console.error("Error loading private profile details:", error);
+            },
+          );
+        };
+        listenPrivate(0);
+        const unsubscribePrivate = () => {
+          clearTimeout(privateRetryTimer);
+          unsubscribePrivateListener();
+        };
+
+        unsubscribeProfile = () => {
+          unsubscribePublic();
+          unsubscribePrivate();
+        };
       },
       (error) => setUserAuthState({ ...SIGNED_OUT, userError: error }),
     );
@@ -207,17 +271,23 @@ export const useFirebaseApp = (): FirebaseApp => {
   return firebaseApp;
 };
 
-type MemoFirebase<T> = T & { __memo?: boolean };
+/** Firestore refs/queries created through useMemoFirebase (checked by useDoc/useCollection). */
+const memoizedFirebaseObjects = new WeakSet<object>();
 
-export function useMemoFirebase<T>(
-  factory: () => T,
-  deps: DependencyList,
-): T | MemoFirebase<T> {
+export function isMemoizedFirebaseObject(value: unknown): boolean {
+  return typeof value === "object" && value !== null && memoizedFirebaseObjects.has(value);
+}
+
+/**
+ * useMemo for Firestore refs and queries. useDoc/useCollection subscribe by
+ * identity, so an un-memoised query would resubscribe on every render; they
+ * throw if given a ref that did not come from this hook.
+ */
+export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T {
+  // A generic memo wrapper must forward caller-provided deps.
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo
   const memoized = useMemo(factory, deps);
-
-  if (typeof memoized !== "object" || memoized === null) return memoized;
-  (memoized as MemoFirebase<T>).__memo = true;
-
+  if (typeof memoized === "object" && memoized !== null) memoizedFirebaseObjects.add(memoized);
   return memoized;
 }
 

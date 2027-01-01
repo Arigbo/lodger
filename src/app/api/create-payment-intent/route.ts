@@ -3,67 +3,86 @@ import type Stripe from 'stripe';
 import { ApiError, readJson, requireUser, withApiHandler } from '@/lib/server/api';
 import { getStripe } from '@/lib/server/stripe';
 import { getAdminDb } from '@/firebase/admin';
+import { getPrivateDetailsFor } from '@/lib/server/users';
 import { siteConfig } from '@/config/site';
-import { splitPayment } from '@/lib/rent';
+import { landlordPayout } from '@/lib/money';
+import { CARD_MAX_MINOR_UNITS, rentChargeFor } from '@/lib/rent-payments';
+import { formatPrice } from '@/lib/utils';
+import type { LeaseAgreement, Property } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
-const MAX_AMOUNT = 1_000_000; // sanity cap in major currency units
-
 type Body = {
-  amount?: number;
-  currency?: string;
-  landlordId?: string;
-  metadata?: Record<string, string | number | undefined>;
+  leaseId?: unknown;
+  /** How many rent periods (months for monthly rent, years for yearly rent) to pay. */
+  periods?: unknown;
+  tenantName?: unknown;
 };
 
 /**
- * Creates a PaymentIntent for rent. The tenant is always the signed-in user,
- * and funds are routed to the landlord's connected account when available.
+ * Creates a PaymentIntent for rent on a lease. The tenant is always the
+ * signed-in user, and the amount, currency and landlord come from the stored
+ * lease and listing: the browser only says which lease and how many rent
+ * periods. Funds go to the landlord's connected Stripe account, less
+ * Lodger's fee (siteConfig.platformCommissionRate, 0 during launch).
  */
 export const POST = withApiHandler(async (request: Request) => {
   const { uid } = await requireUser(request);
-  const { amount, currency = 'usd', landlordId, metadata = {} } = await readJson<Body>(request);
-
-  if (!landlordId) throw new ApiError(400, 'Landlord ID is required.');
-  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT) {
-    throw new ApiError(400, 'Invalid payment amount.');
-  }
-  if (!/^[a-z]{3}$/i.test(currency)) throw new ApiError(400, 'Invalid currency.');
+  const { leaseId, periods, tenantName } = await readJson<Body>(request);
+  if (typeof leaseId !== 'string' || !leaseId || leaseId.includes('/')) throw new ApiError(400, 'Lease ID is required.');
 
   const db = getAdminDb();
-  const propertyId = typeof metadata.propertyId === 'string' ? metadata.propertyId : undefined;
-  if (propertyId) {
-    const property = await db.collection('properties').doc(propertyId).get();
-    if (!property.exists || property.data()?.landlordId !== landlordId) {
-      throw new ApiError(400, 'Property and landlord do not match.');
-    }
+  const leaseSnap = await db.collection('leaseAgreements').doc(leaseId).get();
+  const lease = leaseSnap.data() as LeaseAgreement | undefined;
+  if (!lease) throw new ApiError(404, 'Lease not found.');
+  const propertySnap = await db.collection('properties').doc(lease.propertyId).get();
+  const property = propertySnap.data() as Property | undefined;
+  if (!property) throw new ApiError(404, 'Property not found.');
+
+  const charge = rentChargeFor({ uid, lease, property, periods });
+  if (!charge.ok) throw new ApiError(charge.status, charge.message);
+
+  const amountMinor = Math.round(charge.amount * 100);
+  if (amountMinor > CARD_MAX_MINOR_UNITS) {
+    throw new ApiError(
+      400,
+      `Card payments are limited to ${formatPrice(CARD_MAX_MINOR_UNITS / 100, charge.currency)} at a time. Pay by bank transfer instead.`,
+    );
   }
 
-  const landlord = await db.collection('users').doc(landlordId).get();
-  const destination: string | undefined = landlord.data()?.stripeAccountId;
+  const destination = (await getPrivateDetailsFor(lease.landlordId))?.stripeAccountId;
+  // Without a connected account the money would stay with Lodger, not the landlord.
+  if (!destination) throw new ApiError(400, "The property owner hasn't set up card payments yet. Pay by bank transfer instead.");
 
-  // Stripe metadata values must be strings.
-  const cleanMetadata = Object.fromEntries(
-    Object.entries({ ...metadata, landlordId, tenantId: uid })
-      .filter(([, v]) => v !== undefined && v !== null)
-      .map(([k, v]) => [k, String(v).slice(0, 500)]),
-  );
+  const { fee } = landlordPayout(amountMinor, siteConfig.platformCommissionRate);
 
-  const amountMinor = Math.round(amount * 100);
-  // Lodger's fee stays on the platform account; the rest goes to the landlord.
-  const { platformFeeMinor } = splitPayment(amountMinor, siteConfig.platformCommissionRate);
+  // Stripe metadata values must be strings. Set here, never from the browser:
+  // the payment record is written from it.
+  const metadata: Record<string, string> = {
+    landlordId: lease.landlordId,
+    tenantId: uid,
+    propertyId: lease.propertyId,
+    leaseId,
+    type: charge.type,
+    months: String(charge.months),
+    periods: String(charge.periods),
+    rentPeriod: property.rentPeriod === 'year' ? 'year' : 'month',
+    currency: charge.currency,
+    ...(typeof tenantName === 'string' && tenantName ? { tenantName: tenantName.slice(0, 200) } : {}),
+  };
+
   const params: Stripe.PaymentIntentCreateParams = {
     amount: amountMinor,
-    currency: currency.toLowerCase(),
+    currency: charge.currency.toLowerCase(),
     automatic_payment_methods: { enabled: true },
-    metadata: cleanMetadata,
-    ...(destination ? { transfer_data: { destination }, application_fee_amount: platformFeeMinor } : {}),
+    metadata,
+    transfer_data: { destination },
+    ...(fee > 0 ? { application_fee_amount: fee } : {}),
   };
 
   try {
     const intent = await getStripe().paymentIntents.create(params);
-    return NextResponse.json({ clientSecret: intent.client_secret });
+    return NextResponse.json({ clientSecret: intent.client_secret, amount: charge.amount, currency: charge.currency });
   } catch (error) {
     const code = (error as { code?: string }).code;
     if (code === 'insufficient_capabilities_for_transfer') {

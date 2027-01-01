@@ -27,11 +27,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useFirestore } from '@/firebase';
-import { collection, query, getDocs, addDoc, orderBy, startAt, endAt, limit } from 'firebase/firestore';
+import { useFirestore, useUser } from '@/firebase';
+import { collection, query, getDocs, addDoc, limit } from 'firebase/firestore';
+import { NIGERIAN_UNIVERSITIES, schoolMatches } from '@/data/nigerian-universities';
 import { useToast } from "@/hooks/use-toast";
 import { Combobox as BaseCombobox } from "@/components/ui/combobox";
 import { countries } from '@/data/countries';
+import { schoolsInStateFirst } from '@/lib/schools';
 
 const getStates = (countryName: string) => {
     return countries.find(c => c.name === countryName)?.states || [];
@@ -39,9 +41,17 @@ const getStates = (countryName: string) => {
 
 interface School {
     id: string;
-    value: string; // This will hold the school name for display/saving
+    value: string; // the school's name, which is what gets saved
     label: string;
+    short?: string;
+    city?: string;
+    state?: string;
 }
+
+const BUILT_IN: School[] = NIGERIAN_UNIVERSITIES.map((u) => ({
+    id: `builtin-${u.short}`, value: u.name, label: u.name, short: u.short, city: u.city, state: u.state,
+}));
+const MAX_RESULTS = 30;
 
 interface SchoolComboboxProps {
     value?: string;
@@ -50,6 +60,8 @@ interface SchoolComboboxProps {
     emptyText?: string;
     className?: string;
     disabled?: boolean;
+    /** The state the student chose: its schools are listed first. */
+    state?: string;
 }
 
 export function SchoolCombobox({
@@ -59,122 +71,83 @@ export function SchoolCombobox({
     emptyText = 'School not found.',
     className,
     disabled = false,
+    state,
 }: SchoolComboboxProps) {
     const [open, setOpen] = React.useState(false);
-    const [schools, setSchools] = React.useState<School[]>([]);
+    const [addedSchools, setAddedSchools] = React.useState<School[]>([]);
     const [searchValue, setSearchValue] = React.useState('');
-    const [loading, setLoading] = React.useState(false);
     const firestore = useFirestore();
+    const { user } = useUser();
     const { toast } = useToast();
 
     // Add School Dialog State
     const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
     const [newSchoolName, setNewSchoolName] = React.useState('');
     const [newSchoolCity, setNewSchoolCity] = React.useState('');
-    const [newSchoolCountry, setNewSchoolCountry] = React.useState('');
+    const [newSchoolCountry, setNewSchoolCountry] = React.useState('Nigeria');
     const [newSchoolState, setNewSchoolState] = React.useState('');
     const [isAdding, setIsAdding] = React.useState(false);
 
-    // Initial load & Search
+    // Schools other people have added, loaded once when the list is first opened.
+    const loadedRef = React.useRef(false);
     React.useEffect(() => {
-        if (!firestore) return;
+        if (!open || !firestore || loadedRef.current) return;
+        loadedRef.current = true;
+        getDocs(query(collection(firestore, 'schools'), limit(300)))
+            .then((snapshot) =>
+                setAddedSchools(
+                    snapshot.docs
+                        .map((doc) => ({ id: doc.id, value: String(doc.data().name ?? ''), label: String(doc.data().name ?? ''), city: doc.data().city, state: doc.data().state }))
+                        .filter((school) => school.value),
+                ),
+            )
+            .catch((error) => console.error('Error fetching schools:', error));
+    }, [open, firestore]);
 
-        const fetchSchools = async () => {
-            setLoading(true);
-            try {
-                const schoolsRef = collection(firestore, 'schools');
-                let q;
+    // Built-in universities first, then added ones not already listed; matched on any part of the name, abbreviation or city.
+    const schools = React.useMemo(() => {
+        // "University of Lagos (UNILAG)" added by someone is the same school as the built-in "University of Lagos".
+        const key = (name: string) => name.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+        const known = new Set(BUILT_IN.flatMap((s) => [key(s.value), (s.short ?? '').toLowerCase()]));
+        const all = [...BUILT_IN, ...addedSchools.filter((s) => !known.has(key(s.value)) && !known.has(s.value.toLowerCase()))];
+        const matching = all.filter((s) => schoolMatches({ name: s.value, short: s.short, city: s.city, state: s.state }, searchValue));
+        return schoolsInStateFirst(matching, state).slice(0, MAX_RESULTS);
+    }, [addedSchools, searchValue, state]);
 
-                if (searchValue.trim()) {
-                    // Simple prefix search (case-sensitive in Firestore, usually needs a standardized field for better search)
-                    // For MVP, we'll just search by name
-                    q = query(
-                        schoolsRef,
-                        orderBy('name'),
-                        startAt(searchValue),
-                        endAt(searchValue + '\uf8ff'),
-                        limit(20)
-                    );
-                } else {
-                    q = query(schoolsRef, orderBy('name'), limit(20));
-                }
-
-                const snapshot = await getDocs(q);
-                const fetchedSchools: School[] = snapshot.docs.map(doc => ({
-                    id: doc.id,
-                    value: doc.data().name, // We use name as the value for now
-                    label: doc.data().name
-                }));
-                setSchools(fetchedSchools);
-            } catch (error) {
-                console.error("Error fetching schools:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        const timer = setTimeout(() => {
-            fetchSchools();
-        }, 300); // Debounce
-
-        return () => clearTimeout(timer);
-    }, [searchValue, firestore]);
+    const choose = (name: string) => {
+        onChange(name);
+        setSearchValue('');
+        setOpen(false);
+    };
 
     const handleAddSchool = async () => {
-        if (!newSchoolName || !newSchoolCountry || !newSchoolCity) {
-            toast({
-                variant: 'destructive',
-                title: 'Missing Fields',
-                description: 'Please fill in Name, City, and Country.'
-            });
+        const name = newSchoolName.trim();
+        if (!name) {
+            toast({ variant: 'destructive', title: 'Add the school\'s name', description: 'Type the full name of your school.' });
             return;
         }
-
-        if (!firestore) {
-            toast({
-                variant: 'destructive',
-                title: 'System Error',
-                description: 'Database connection not available.'
-            });
-            return;
-        }
-
         setIsAdding(true);
-        try {
-            const schoolsRef = collection(firestore, 'schools');
-            await addDoc(schoolsRef, {
-                name: newSchoolName,
-                city: newSchoolCity,
-                country: newSchoolCountry,
-                state: newSchoolState || null,
-                createdAt: new Date().toISOString()
-            });
-
-            // Select the new school
-            onChange(newSchoolName);
-            setSearchValue(''); // Reset search
-            setIsAddDialogOpen(false);
-            // Reset Form
-            setNewSchoolName('');
-            setNewSchoolCity('');
-            setNewSchoolState('');
-            setNewSchoolCountry('');
-
-            toast({
-                title: 'School Added',
-                description: `${newSchoolName} has been added to our database.`
-            });
-
-        } catch (error) {
-            console.error("Error adding school:", error);
-            toast({
-                variant: 'destructive',
-                title: 'Error',
-                description: 'Failed to add school. Please try again.'
-            });
-        } finally {
-            setIsAdding(false);
+        // The school is used straight away. Signed-in users also save it so others can find it;
+        // during sign-up there is no account yet, so it is only kept on this profile.
+        if (user && firestore) {
+            try {
+                await addDoc(collection(firestore, 'schools'), {
+                    name,
+                    city: newSchoolCity.trim() || null,
+                    country: newSchoolCountry || null,
+                    state: newSchoolState || null,
+                    createdAt: new Date().toISOString(),
+                });
+            } catch (error) {
+                console.error('Saving the new school for others failed:', error);
+            }
         }
+        choose(name);
+        setIsAddDialogOpen(false);
+        setNewSchoolName('');
+        setNewSchoolCity('');
+        setNewSchoolState('');
+        setIsAdding(false);
     };
 
     const availableStates = React.useMemo(() => {
@@ -204,55 +177,65 @@ export function SchoolCombobox({
                     onOpenAutoFocus={(e) => e.preventDefault()}
                 >
                     <Command shouldFilter={false}>
-                        {/* Disable local filtering because we do server-side search */}
                         <CommandInput
-                            placeholder="Search university..."
+                            placeholder="Search: e.g. UNILAG, Lagos, Choba"
                             value={searchValue}
                             onValueChange={setSearchValue}
                         />
                         <CommandList>
                             <CommandEmpty className="p-2">
-                                <p className="text-sm text-muted-foreground mb-2">{loading ? "Loading schools…" : emptyText}</p>
+                                <p className="text-sm text-muted-foreground mb-2">{emptyText}</p>
                                 <Button
                                     size="sm"
                                     variant="secondary"
                                     className="w-full text-xs h-7"
                                     onClick={() => {
-                                        setNewSchoolName(searchValue); // Pre-fill name
+                                        setNewSchoolName(searchValue);
+                                        setNewSchoolState(state ?? '');
                                         setOpen(false);
                                         setIsAddDialogOpen(true);
                                     }}
                                 >
-                                    <Plus className="mr-1 h-3 w-3" /> Add "{searchValue || 'New School'}"
+                                    <Plus className="mr-1 h-3 w-3" /> Add &ldquo;{searchValue || 'my school'}&rdquo;
                                 </Button>
                             </CommandEmpty>
                             <CommandGroup>
                                 {schools.map((school) => (
                                     <CommandItem
                                         key={school.id}
-                                        value={school.label}
-                                        onPointerDown={(e) => {
-                                            e.preventDefault();
-                                        }}
-                                        onSelect={(currentValue) => {
-                                            onChange(currentValue === value ? "" : currentValue);
-                                            setOpen(false);
-                                        }}
-                                        onClick={() => {
-                                            onChange(school.label === value ? "" : school.label);
-                                            setOpen(false);
-                                        }}
+                                        value={school.value}
+                                        onPointerDown={(e) => e.preventDefault()}
+                                        onSelect={() => choose(school.value)}
+                                        onClick={() => choose(school.value)}
                                     >
-                                        <Check
-                                            className={cn(
-                                                "mr-2 h-4 w-4",
-                                                value === school.value ? "opacity-100" : "opacity-0"
-                                            )}
-                                        />
-                                        {school.label}
+                                        <Check className={cn('mr-2 h-4 w-4 shrink-0', value === school.value ? 'opacity-100' : 'opacity-0')} />
+                                        <span className="flex min-w-0 flex-col">
+                                            <span>
+                                                {school.label}
+                                                {school.short && <span className="ml-1 text-muted-foreground">({school.short})</span>}
+                                            </span>
+                                            {school.city && <span className="text-xs text-muted-foreground">{school.city}</span>}
+                                        </span>
                                     </CommandItem>
                                 ))}
                             </CommandGroup>
+                            {schools.length > 0 && (
+                                <div className="border-t p-1">
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        className="w-full justify-start text-xs h-8 text-muted-foreground"
+                                        onClick={() => {
+                                            setNewSchoolName(searchValue);
+                                            setNewSchoolState(state ?? '');
+                                            setOpen(false);
+                                            setIsAddDialogOpen(true);
+                                        }}
+                                    >
+                                        <Plus className="mr-1 h-3 w-3" /> My school isn&apos;t listed
+                                    </Button>
+                                </div>
+                            )}
                         </CommandList>
                     </Command>
                 </PopoverContent>
@@ -262,7 +245,7 @@ export function SchoolCombobox({
                 <DialogHeader>
                     <DialogTitle>Add New School</DialogTitle>
                     <DialogDescription>
-                        Can't find your university? Add it to our database.
+                        Type its full name. You can carry on straight away.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
@@ -302,14 +285,14 @@ export function SchoolCombobox({
                             id="city"
                             value={newSchoolCity}
                             onChange={(e) => setNewSchoolCity(e.target.value)}
-                            placeholder="e.g. London"
+                            placeholder="e.g. Ibadan"
                         />
                     </div>
                 </div>
                 <DialogFooter>
                     <Button variant="outline" onClick={() => setIsAddDialogOpen(false)} disabled={isAdding}>Cancel</Button>
                     <Button onClick={handleAddSchool} disabled={isAdding}>
-                        {isAdding ? "Adding..." : "Add School"}
+                        {isAdding ? "Adding..." : "Use this school"}
                     </Button>
                 </DialogFooter>
             </DialogContent>

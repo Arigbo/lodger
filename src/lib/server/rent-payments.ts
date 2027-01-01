@@ -3,7 +3,7 @@ import { getAdminDb } from '@/firebase/admin';
 import { buildNotification } from '@/lib/notifications';
 import { formatPrice } from '@/lib/utils';
 import { siteConfig } from '@/config/site';
-import { splitPayment } from '@/lib/rent';
+import { landlordPayout } from '@/lib/money';
 import type { PaymentMetadata, VerifiedTransaction } from '@/lib/server/paystack';
 
 function readMetadata(raw: VerifiedTransaction['metadata']): PaymentMetadata | null {
@@ -22,8 +22,25 @@ function readMetadata(raw: VerifiedTransaction['metadata']): PaymentMetadata | n
     landlordId: String(meta.landlordId),
     propertyId: String(meta.propertyId),
     months: Number(meta.months) || 1,
+    periods: Number(meta.periods) || 1,
     type: meta.type === 'Lease Activation' ? 'Lease Activation' : 'Rent',
   };
+}
+
+/**
+ * Lodger's fee and the landlord's share of a payment, in kobo, as Paystack
+ * actually split it. Falls back to the current fee setting for payments
+ * without split details.
+ */
+export function splitOf(tx: Pick<VerifiedTransaction, 'amount' | 'fees_split'>) {
+  const split = tx.fees_split;
+  const landlord = Number(split?.subaccount);
+  const charge = Number(split?.params?.transaction_charge);
+  if (split && Number.isFinite(landlord) && Number.isFinite(charge)) {
+    return { platformFeeMinor: charge, landlordShareMinor: landlord };
+  }
+  const { fee, receives } = landlordPayout(tx.amount, siteConfig.platformCommissionRate);
+  return { platformFeeMinor: fee, landlordShareMinor: receives };
 }
 
 export type RecordResult =
@@ -46,7 +63,7 @@ export async function recordPaystackPayment(tx: VerifiedTransaction): Promise<Re
   const leaseRef = db.collection('leaseAgreements').doc(metadata.leaseId);
   const propertyRef = db.collection('properties').doc(metadata.propertyId);
   const amount = tx.amount / 100;
-  const { platformFeeMinor, landlordShareMinor } = splitPayment(tx.amount, siteConfig.platformCommissionRate);
+  const { platformFeeMinor, landlordShareMinor } = splitOf(tx);
   const now = new Date().toISOString();
 
   const outcome = await db.runTransaction(async (t) => {

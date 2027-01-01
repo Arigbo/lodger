@@ -88,8 +88,22 @@ export type PaymentMetadata = {
   landlordId: string;
   propertyId: string;
   months: number;
+  /** Rent periods paid: months for monthly rent, years (or 0.5) for yearly rent. */
+  periods: number;
   type: 'Rent' | 'Lease Activation';
 };
+
+/**
+ * How a payment is split between Lodger and the landlord's subaccount. The fee
+ * is always sent explicitly, because Paystack would otherwise fall back to the
+ * subaccount's stored percentage. With a fee, Lodger pays Paystack's charges
+ * out of it; with no fee (launch), the landlord's share bears them, so Lodger
+ * never pays card fees out of nothing.
+ */
+export function splitParams(platformFeeMinor: number) {
+  const fee = Number.isSafeInteger(platformFeeMinor) && platformFeeMinor > 0 ? platformFeeMinor : 0;
+  return { transaction_charge: fee, bearer: fee > 0 ? ('account' as const) : ('subaccount' as const) };
+}
 
 export async function initializeTransaction(input: {
   email: string;
@@ -109,9 +123,7 @@ export async function initializeTransaction(input: {
       reference: input.reference,
       callback_url: input.callbackUrl,
       subaccount: input.subaccount,
-      // Lodger's fee, fixed per payment, and Lodger pays Paystack's fees from it.
-      transaction_charge: input.platformFeeMinor,
-      bearer: 'account',
+      ...splitParams(input.platformFeeMinor),
       metadata: input.metadata,
     },
   });
@@ -126,6 +138,13 @@ export type VerifiedTransaction = {
   channel?: string;
   paid_at?: string | null;
   fees?: number | null;
+  /** How Paystack split the payment, in kobo; `integration` is Lodger's share after Paystack's charges. */
+  fees_split?: {
+    paystack?: number;
+    integration?: number;
+    subaccount?: number;
+    params?: { bearer?: string; transaction_charge?: string | number };
+  } | null;
   metadata?: Partial<PaymentMetadata> | string | null;
 };
 

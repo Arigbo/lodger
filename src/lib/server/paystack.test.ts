@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
-import { isValidWebhookSignature } from './paystack';
+import { isValidWebhookSignature, splitParams } from './paystack';
 
 describe('isValidWebhookSignature', () => {
   const body = JSON.stringify({ event: 'charge.success', data: { reference: 'lodger_1' } });
@@ -26,5 +26,16 @@ describe('isValidWebhookSignature', () => {
 
   it('rejects everything when Paystack is not configured', () => {
     expect(isValidWebhookSignature(body, 'abc')).toBe(false);
+  });
+});
+
+describe('splitParams', () => {
+  it('sends Lodger fee explicitly and Lodger pays Paystack charges from it', () => {
+    expect(splitParams(4_500_000)).toEqual({ transaction_charge: 4_500_000, bearer: 'account' });
+  });
+  it('sends a zero fee during launch and the landlord share bears the charges', () => {
+    expect(splitParams(0)).toEqual({ transaction_charge: 0, bearer: 'subaccount' });
+    expect(splitParams(-1)).toEqual({ transaction_charge: 0, bearer: 'subaccount' });
+    expect(splitParams(Number.NaN)).toEqual({ transaction_charge: 0, bearer: 'subaccount' });
   });
 });

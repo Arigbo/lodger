@@ -1,45 +1,38 @@
+import type { Property } from '@/types';
+import { formatPrice } from '@/lib/utils';
+
+type RentTerms = Pick<Property, 'price' | 'currency'> & Partial<Pick<Property, 'rentPeriod' | 'cautionFee' | 'leaseMonths'>>;
+
+export const rentPeriodOf = (p: Partial<RentTerms>): 'month' | 'year' => (p.rentPeriod === 'year' ? 'year' : 'month');
+
+/** "/month" or "/year", for beside a price. */
+export const perPeriod = (p: Partial<RentTerms>) => `/${rentPeriodOf(p)}`;
+
+/** "₦540,000 a year" */
+export const rentText = (p: RentTerms) => `${formatPrice(p.price, p.currency)} a ${rentPeriodOf(p)}`;
+
+export const leaseLengthText = (p: Partial<RentTerms>) => {
+  const months = p.leaseMonths && p.leaseMonths > 0 ? p.leaseMonths : 12;
+  if (months % 12 === 0) return months === 12 ? '1 year' : `${months / 12} years`;
+  return `${months} month${months === 1 ? '' : 's'}`;
+};
+
 /**
- * Rent maths shared by the listing pages, the payment dialog and the payment
- * API. A listing's price is per `rentPeriod`: a month, or a year (the norm for
- * student housing near Nigerian campuses). Payments are always counted in
- * months so the tenancy schedule works the same for both.
+ * The rent as a monthly amount, in the listing's own currency: yearly rent ÷ 12.
+ * Used to filter, sort and compare homes priced by the month and by the year
+ * on the same basis (a ₦650,000/year home is about ₦54,167 a month).
  */
-export type RentPeriod = 'month' | 'year';
+export const monthlyRent = (p: Pick<RentTerms, 'price'> & Partial<RentTerms>): number => {
+  const price = Number(p.price) || 0;
+  return rentPeriodOf(p) === 'year' ? price / 12 : price;
+};
 
-export function rentPeriodOf(listing: { rentPeriod?: RentPeriod | null }): RentPeriod {
-  return listing.rentPeriod === 'year' ? 'year' : 'month';
-}
+/** "about ₦54,167 a month" for yearly rent; null when the rent is already monthly. */
+export const monthlyEquivalentText = (p: RentTerms): string | null =>
+  rentPeriodOf(p) === 'year' ? `about ${formatPrice(Math.round(monthlyRent(p)), p.currency)} a month` : null;
 
-/** The short suffix shown after a price, e.g. "₦450,000/yr". */
-export function rentSuffix(listing: { rentPeriod?: RentPeriod | null }): string {
-  return rentPeriodOf(listing) === 'year' ? '/yr' : '/mo';
-}
+/** "Monthly rent" or "Yearly rent", for labels beside the amount. */
+export const rentLabel = (p: Partial<RentTerms>) => (rentPeriodOf(p) === 'year' ? 'Yearly rent' : 'Monthly rent');
 
-export type PaymentOption = { months: number; label: string };
-
-/** What a tenant can pay at once: 1-12 months, or a full or half year. */
-export function paymentOptions(period: RentPeriod): PaymentOption[] {
-  if (period === 'year') {
-    return [
-      { months: 12, label: 'Full year' },
-      { months: 6, label: 'Half year' },
-    ];
-  }
-  return Array.from({ length: 12 }, (_, i) => ({ months: i + 1, label: `${i + 1} ${i === 0 ? 'month' : 'months'}` }));
-}
-
-export function isAllowedMonths(period: RentPeriod, months: number): boolean {
-  return paymentOptions(period).some((o) => o.months === months);
-}
-
-/** The amount due for `months` of rent, rounded to the minor unit (kobo, cents). */
-export function rentForMonths(price: number, period: RentPeriod, months: number): number {
-  const raw = period === 'year' ? (price * months) / 12 : price * months;
-  return Math.round(raw * 100) / 100;
-}
-
-/** Splits a payment into Lodger's fee and the landlord's share, in minor units. */
-export function splitPayment(amountMinor: number, commissionRate: number) {
-  const platformFeeMinor = Math.round(amountMinor * commissionRate);
-  return { platformFeeMinor, landlordShareMinor: amountMinor - platformFeeMinor };
-}
+/** What a student pays before moving in: the first rent payment plus any caution fee. */
+export const moveInCost = (p: RentTerms) => p.price + (p.cautionFee && p.cautionFee > 0 ? p.cautionFee : 0);

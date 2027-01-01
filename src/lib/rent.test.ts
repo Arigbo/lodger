@@ -1,30 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { isAllowedMonths, paymentOptions, rentForMonths, rentPeriodOf, rentSuffix, splitPayment } from './rent';
+import { leaseLengthText, monthlyEquivalentText, monthlyRent, moveInCost, perPeriod, rentLabel, rentText } from './rent';
 
-describe('rent', () => {
+describe('rent terms', () => {
   it('treats listings without a period as monthly', () => {
-    expect(rentPeriodOf({})).toBe('month');
-    expect(rentSuffix({})).toBe('/mo');
-    expect(rentSuffix({ rentPeriod: 'year' })).toBe('/yr');
+    expect(perPeriod({})).toBe('/month');
+    expect(rentText({ price: 45000, currency: 'NGN' })).toBe('₦45,000 a month');
   });
-
-  it('offers a full or half year for yearly rent', () => {
-    expect(paymentOptions('year').map((o) => o.months)).toEqual([12, 6]);
-    expect(paymentOptions('month')).toHaveLength(12);
-    expect(isAllowedMonths('year', 3)).toBe(false);
-    expect(isAllowedMonths('month', 3)).toBe(true);
+  it('shows yearly rent', () => {
+    expect(rentText({ price: 540000, currency: 'NGN', rentPeriod: 'year' })).toBe('₦540,000 a year');
   });
-
-  it('prices months of rent for both periods', () => {
-    expect(rentForMonths(400_000, 'year', 12)).toBe(400_000);
-    expect(rentForMonths(400_000, 'year', 6)).toBe(200_000);
-    expect(rentForMonths(35_000, 'month', 3)).toBe(105_000);
-    expect(rentForMonths(100_000, 'year', 6)).toBe(50_000);
+  it('adds the caution fee to the move-in cost', () => {
+    expect(moveInCost({ price: 540000, currency: 'NGN', cautionFee: 50000 })).toBe(590000);
+    expect(moveInCost({ price: 540000, currency: 'NGN' })).toBe(540000);
   });
-
-  it('splits a payment into the fee and the landlord share', () => {
-    expect(splitPayment(40_000_000, 0.2)).toEqual({ platformFeeMinor: 8_000_000, landlordShareMinor: 32_000_000 });
-    const odd = splitPayment(333, 0.2);
-    expect(odd.platformFeeMinor + odd.landlordShareMinor).toBe(333);
+  it('describes the lease length', () => {
+    expect(leaseLengthText({})).toBe('1 year');
+    expect(leaseLengthText({ leaseMonths: 6 })).toBe('6 months');
+    expect(leaseLengthText({ leaseMonths: 24 })).toBe('2 years');
+  });
+  it('compares yearly and monthly rent per month', () => {
+    expect(monthlyRent({ price: 650000, rentPeriod: 'year' })).toBeCloseTo(54166.67, 1);
+    expect(monthlyRent({ price: 50000, rentPeriod: 'month' })).toBe(50000);
+    expect(monthlyRent({ price: 45000 })).toBe(45000);
+    // A ₦650,000/year home fits a ₦70,000/month budget; a ₦900,000/year one doesn't.
+    expect(monthlyRent({ price: 650000, rentPeriod: 'year' }) <= 70000).toBe(true);
+    expect(monthlyRent({ price: 900000, rentPeriod: 'year' }) <= 70000).toBe(false);
+  });
+  it('gives yearly rent a monthly hint and a matching label', () => {
+    expect(monthlyEquivalentText({ price: 650000, currency: 'NGN', rentPeriod: 'year' })).toBe('about ₦54,167 a month');
+    expect(monthlyEquivalentText({ price: 50000, currency: 'NGN' })).toBeNull();
+    expect(rentLabel({ rentPeriod: 'year' })).toBe('Yearly rent');
+    expect(rentLabel({})).toBe('Monthly rent');
   });
 });

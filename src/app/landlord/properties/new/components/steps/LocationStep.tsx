@@ -22,22 +22,25 @@ import { motion } from "framer-motion";
 import { MapPin } from "lucide-react";
 import dynamic from "next/dynamic";
 import type { PropertyForm } from "../../types";
+import { campusCentre } from "@/lib/campus-locations";
 
 const LocationPickerMap = dynamic(
   () => import("@/components/properties/location-picker-map"),
   {
     ssr: false,
     loading: () => (
-      <div className="h-[400px] w-full rounded-3xl bg-muted animate-pulse border border-foreground/5" />
+      <div className="h-[400px] w-full rounded-xl bg-muted animate-pulse border border-foreground/5" />
     ),
   },
 );
 
 interface LocationStepProps {
   form: PropertyForm;
+  /** Set after someone tried to continue without a pin. */
+  showPinError?: boolean;
 }
 
-export const LocationStep = ({ form }: LocationStepProps) => {
+export const LocationStep = ({ form, showPinError }: LocationStepProps) => {
 
   const lat = form.watch("lat");
   const lng = form.watch("lng");
@@ -46,14 +49,14 @@ export const LocationStep = ({ form }: LocationStepProps) => {
     <motion.div
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
-      className="space-y-8 md:space-y-8"
+      className="space-y-8"
     >
       <div className="space-y-2">
-        <h2 className="text-xl md:text-3xl font-bold tracking-tight text-foreground">
+        <h2 className="font-headline text-xl font-bold tracking-tight sm:text-2xl">
           Location
         </h2>
-        <p className="text-xs md:text-xs font-bold text-muted-foreground/60 uppercase tracking-wider leading-relaxed">
-          Pin your property on the map and tell students which campus it is near.
+        <p className="text-sm text-muted-foreground">
+          Tell students where the home is: the address, the nearest campus, and a pin on the map.
         </p>
       </div>
 
@@ -63,37 +66,39 @@ export const LocationStep = ({ form }: LocationStepProps) => {
           name="address"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                Street Address
+              <FormLabel>
+                Address
               </FormLabel>
               <FormControl>
                 <Input
-                  placeholder="Enter full physical address"
+                  placeholder="e.g. 12 Pedro Road, Akoka"
                   {...field}
-                  className="h-14 md:h-16 rounded-2xl bg-foreground/[0.02] border border-transparent focus-visible:border-primary/20 font-bold text-sm tracking-tight"
                 />
               </FormControl>
+              <FormDescription>
+                Type it the way you would give directions. Include the area (Akoka, Choba, Alakahia…).
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-6">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <FormField
             control={form.control}
             name="country"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                  Nation
+                <FormLabel>
+                  Country
                 </FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select onValueChange={(v) => v && field.onChange(v)} /* Radix sends "" when the form resets */ value={field.value}>
                   <FormControl>
-                    <SelectTrigger className="h-14 md:h-16 rounded-2xl bg-foreground/[0.02] border border-transparent focus:ring-0 text-xs md:text-xs font-semibold uppercase tracking-wider">
+                    <SelectTrigger >
                       <SelectValue placeholder="Select Country" />
                     </SelectTrigger>
                   </FormControl>
-                  <SelectContent className="rounded-2xl border font-semibold text-xs uppercase">
+                  <SelectContent className="rounded-lg">
                     {countries.map((country) => (
                       <SelectItem key={country.iso2} value={country.name}>
                         {country.name}
@@ -110,14 +115,14 @@ export const LocationStep = ({ form }: LocationStepProps) => {
             name="state"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                  Province / State
+                <FormLabel>
+                  State
                 </FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="Region name"
+                    placeholder="e.g. Lagos or Rivers"
                     {...field}
-                    className="h-14 md:h-16 rounded-2xl bg-foreground/[0.02] border border-transparent focus-visible:border-primary/20 font-bold text-sm"
+                   
                   />
                 </FormControl>
                 <FormMessage />
@@ -126,20 +131,20 @@ export const LocationStep = ({ form }: LocationStepProps) => {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-6">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <FormField
             control={form.control}
             name="city"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                  Municipality (City)
+                <FormLabel>
+                  City or town
                 </FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="City name"
+                    placeholder="e.g. Lagos or Port Harcourt"
                     {...field}
-                    className="h-14 md:h-16 rounded-2xl bg-foreground/[0.02] border border-transparent focus-visible:border-primary/20 font-bold text-sm"
+                   
                   />
                 </FormControl>
                 <FormMessage />
@@ -151,14 +156,14 @@ export const LocationStep = ({ form }: LocationStepProps) => {
             name="zip"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                  Registry (Postal Code)
+                <FormLabel>
+                  Postal code (optional)
                 </FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="ZIP code"
+                    placeholder="Leave empty if you don't know it"
                     {...field}
-                    className="h-14 md:h-16 rounded-2xl bg-foreground/[0.02] border border-transparent focus-visible:border-primary/20 font-bold text-sm"
+                   
                   />
                 </FormControl>
                 <FormMessage />
@@ -168,8 +173,8 @@ export const LocationStep = ({ form }: LocationStepProps) => {
         </div>
       </div>
 
-      <div className="p-8 rounded-3xl bg-primary/5 border border-primary/10 relative overflow-hidden group">
-        <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform duration-700">
+      <div className="p-5 rounded-xl bg-primary/5 border border-primary/10 relative overflow-hidden group">
+        <div className="absolute top-0 right-0 p-5 opacity-10 group-hover:scale-110 transition-transform duration-700">
           <MapPin className="h-20 w-20 text-primary" />
         </div>
 
@@ -178,9 +183,7 @@ export const LocationStep = ({ form }: LocationStepProps) => {
           name="school"
           render={({ field }) => (
             <FormItem className="relative z-10">
-              <FormLabel className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Academic Proximity
-              </FormLabel>
+              <FormLabel>Nearest campus</FormLabel>
               <FormControl>
                 <div className="mt-4">
                   <SchoolCombobox
@@ -189,9 +192,8 @@ export const LocationStep = ({ form }: LocationStepProps) => {
                   />
                 </div>
               </FormControl>
-              <FormDescription className="text-xs font-bold text-primary/40 uppercase tracking-wider mt-4">
-                Strategic placement near educational hubs increases conversion
-                by 40%.
+              <FormDescription>
+                Students search by campus, so pick the one closest to the home.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -203,29 +205,22 @@ export const LocationStep = ({ form }: LocationStepProps) => {
         <LocationPickerMap
           lat={Number(lat) || 0}
           lng={Number(lng) || 0}
+          showError={showPinError}
+          near={campusCentre(form.watch("school"))}
+          areaHint={[form.watch("city"), form.watch("state")].filter(Boolean).join(", ")}
           onChange={(newLat, newLng) => {
-            form.setValue("lat", newLat);
-            form.setValue("lng", newLng);
+            form.setValue("lat", newLat, { shouldDirty: true });
+            form.setValue("lng", newLng, { shouldDirty: true });
           }}
         />
 
-        {/* Simplified Instructions */}
-        <div className="flex items-center gap-3 px-6 py-4 rounded-2xl bg-muted/30 border border-border/50">
-          <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Use the{" "}
-            <span className="text-foreground">"Get Accurate Location"</span>{" "}
-            button on the map for precision.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-6">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <FormField
             control={form.control}
             name="lat"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                <FormLabel>
                   Latitude
                 </FormLabel>
                 <FormControl>
@@ -234,12 +229,13 @@ export const LocationStep = ({ form }: LocationStepProps) => {
                     step="any"
                     placeholder="6.5244"
                     {...field}
+                    value={field.value ?? ""}
                     onChange={(e) =>
                       field.onChange(
                         e.target.value === "" ? "" : parseFloat(e.target.value),
                       )
                     }
-                    className="h-14 md:h-16 rounded-2xl bg-foreground/[0.02] border border-transparent focus-visible:border-primary/20 font-bold text-sm"
+                   
                   />
                 </FormControl>
                 <FormMessage />
@@ -251,7 +247,7 @@ export const LocationStep = ({ form }: LocationStepProps) => {
             name="lng"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                <FormLabel>
                   Longitude
                 </FormLabel>
                 <FormControl>
@@ -260,12 +256,13 @@ export const LocationStep = ({ form }: LocationStepProps) => {
                     step="any"
                     placeholder="3.3792"
                     {...field}
+                    value={field.value ?? ""}
                     onChange={(e) =>
                       field.onChange(
                         e.target.value === "" ? "" : parseFloat(e.target.value),
                       )
                     }
-                    className="h-14 md:h-16 rounded-2xl bg-foreground/[0.02] border border-transparent focus-visible:border-primary/20 font-bold text-sm"
+                   
                   />
                 </FormControl>
                 <FormMessage />

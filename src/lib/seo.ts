@@ -106,14 +106,27 @@ export function propertyJsonLd(property: Property) {
     offers: {
       '@type': 'Offer',
       price: property.price,
-      priceCurrency: property.currency || 'USD',
+      priceCurrency: property.currency || 'NGN',
       availability: property.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
       priceSpecification: {
         '@type': 'UnitPriceSpecification',
         price: property.price,
-        priceCurrency: property.currency || 'USD',
+        priceCurrency: property.currency || 'NGN',
         unitText: rentPeriodOf(property) === 'year' ? 'YEAR' : 'MONTH',
       },
     },
+  };
+}
+
+/** FAQPage structured data, so answers can appear directly in search results. */
+export function faqJsonLd(items: { q: string; a: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
   };
 }

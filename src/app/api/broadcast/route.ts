@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { ApiError, readJson, requireUser, withApiHandler } from '@/lib/server/api';
 import { dispatchBroadcast, type BroadcastTarget } from '@/lib/server/notifications';
+import { isAdmin } from '@/lib/server/admins';
 import { siteConfig } from '@/config/site';
-import { isAdmin } from '@/lib/server/admin';
 
 export const dynamic = 'force-dynamic';
 

@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { withApiHandler } from '@/lib/server/api';
-import { requireAdmin } from '@/lib/server/admin';
+import { requireAdmin } from '@/lib/server/admins';
 import { getAdminDb } from '@/firebase/admin';
+import { PRIVATE_COLLECTION, PRIVATE_DOC_ID } from '@/lib/user-fields';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,11 +13,18 @@ export const dynamic = 'force-dynamic';
 export const GET = withApiHandler(async (request: Request) => {
   await requireAdmin(request);
   const db = getAdminDb();
-  const [properties, users, transactions] = await Promise.all([
+  const [properties, users, privateDocs, transactions] = await Promise.all([
     db.collection('properties').get(),
-    db.collection('users').select('role', 'referralSource', 'referralDetail', 'createdAt', 'name', 'deleted').get(),
+    db.collection('users').select('role', 'createdAt', 'name', 'deleted').get(),
+    // "How did you hear about Lodger?" is kept in each user's private details.
+    db.collectionGroup(PRIVATE_COLLECTION).select('referralSource', 'referralDetail').get(),
     db.collection('transactions').where('paymentMethod', '==', 'Paystack').get(),
   ]);
+  const referrals = new Map(
+    privateDocs.docs
+      .filter((d) => d.id === PRIVATE_DOC_ID && d.ref.parent.parent)
+      .map((d) => [d.ref.parent.parent!.id, d]),
+  );
 
   const names = new Map(users.docs.map((u) => [u.id, (u.get('name') as string) || 'Unknown']));
   const listings = properties.docs
@@ -39,10 +47,11 @@ export const GET = withApiHandler(async (request: Request) => {
     if (u.get('deleted')) continue;
     const role = u.get('role');
     if (role !== 'student' && role !== 'landlord') continue;
-    const source = (u.get('referralSource') as string) || 'not asked';
+    const referral = referrals.get(u.id);
+    const source = (referral?.get('referralSource') as string) || 'not asked';
     sources[source] ??= { students: 0, landlords: 0 };
     sources[source][role === 'student' ? 'students' : 'landlords'] += 1;
-    const detail = ((u.get('referralDetail') as string) || '').trim();
+    const detail = ((referral?.get('referralDetail') as string) || '').trim();
     if (source === 'ambassador' && detail) ambassadors[detail] = (ambassadors[detail] || 0) + 1;
   }
 

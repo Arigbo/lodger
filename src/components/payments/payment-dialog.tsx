@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Building, CreditCard, Lock, CheckCircle, Landmark } from 'lucide-react';
+import { Building, CreditCard, Landmark, Lock, CheckCircle } from 'lucide-react';
 import { cn, formatPrice } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore } from '@/firebase';
@@ -24,8 +24,16 @@ import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
 import StripeCheckoutForm from '@/components/payments/stripe-checkout-form';
 import { apiPost, authHeaders } from "@/lib/api-client";
-import { paymentOptions, rentForMonths, type RentPeriod } from "@/lib/rent";
 import { getErrorMessage } from "@/lib/errors";
+import { rentPeriodOf } from "@/lib/rent";
+import {
+  exceedsCardLimit,
+  monthsCovered,
+  periodCountText,
+  rentPaymentAmount,
+  rentPeriodOptions,
+} from "@/lib/rent-payments";
+import type { Property } from "@/types";
 
 // Loaded lazily, and only when card payments are configured.
 const STRIPE_KEY = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
@@ -35,21 +43,23 @@ const getStripe = () => (STRIPE_KEY ? (stripePromise ??= loadStripe(STRIPE_KEY))
 interface PaymentDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onPaymentSuccess: (details: { months: number, method: 'Offline' | 'Stripe', amount: number, transactionId?: string }) => void;
-  /** The listing's price for one rent period. */
-  amount: number;
-  /** What `amount` covers (default: a month). */
-  rentPeriod?: RentPeriod;
-  /** The lease being paid for; needed for Paystack checkout. */
-  leaseId?: string;
-  /** The landlord has a Paystack payout account, so naira can be paid online. */
-  paystackEnabled?: boolean;
+  /** `months` is how many months the payment covers (12 per year of yearly rent). */
+  onPaymentSuccess: (details: { months: number, method: 'Offline' | 'Stripe' | 'Paystack', amount: number, transactionId?: string }) => void;
+  /** The listing's rent terms: the price is per month or per year (`rentPeriod`). */
+  rent: Pick<Property, 'price'> & Partial<Pick<Property, 'rentPeriod' | 'leaseMonths'>>;
+  /** The lease being paid for; card payments are priced from it on the server. */
+  leaseId: string;
+  /** The lease length in months, which caps how many years of yearly rent can be paid at once. */
+  leaseMonths?: number;
   tenantName: string;
   tenantId: string;
   landlordId: string;
   propertyId: string;
   currency?: string;
-  destinationAccountId?: string;
+  /** Whether the landlord has a Stripe account, so card payment can be offered. */
+  acceptsCardPayments?: boolean;
+  /** Whether the landlord has a Paystack payout account, so naira rent can be paid online. */
+  acceptsPaystack?: boolean;
   metadata?: Record<string, string | number | undefined>;
 }
 
@@ -57,38 +67,45 @@ export default function PaymentDialog({
   isOpen,
   onClose,
   onPaymentSuccess,
-  amount,
-  rentPeriod = 'month',
+  rent,
   leaseId,
-  paystackEnabled = false,
+  leaseMonths = 12,
   tenantName,
   tenantId,
   landlordId,
   propertyId,
-  currency = 'USD',
-  destinationAccountId,
+  currency = 'NGN',
+  acceptsCardPayments = false,
+  acceptsPaystack = false,
   metadata = {},
 }: PaymentDialogProps) {
   const [step, setStep] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
-  const options = paymentOptions(rentPeriod);
-  const [months, setMonths] = useState(options[0].months);
+  const [periods, setPeriods] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState<'Offline' | 'Stripe' | 'Paystack'>('Offline');
   const [createdTransactionId, setCreatedTransactionId] = useState<string | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const { toast } = useToast();
   const firestore = useFirestore();
 
-  const totalAmount = rentForMonths(amount, rentPeriod, months);
-  const canPayWithPaystack = paystackEnabled && Boolean(leaseId) && currency.toUpperCase() === 'NGN';
-  const canPayWithStripe = Boolean(destinationAccountId) && currency.toUpperCase() !== 'NGN';
-  const selectedLabel = options.find((o) => o.months === months)?.label ?? `${months} months`;
+  // Rent is paid in whole rent periods: months for monthly rent, years for
+  // yearly rent. A yearly price is never multiplied by a number of months.
+  const unit = rentPeriodOf(rent);
+  const periodOptions = rentPeriodOptions(rent, leaseMonths);
+  const totalAmount = rentPaymentAmount(rent, periods);
+  const months = monthsCovered(rent, periods);
+  const cardTooLarge = exceedsCardLimit(totalAmount);
+  // Naira rent goes through Paystack (card, bank transfer, USSD); Stripe is for other currencies.
+  const canPayWithPaystack = acceptsPaystack && currency.toUpperCase() === 'NGN';
+  const showStripe = acceptsCardPayments && !canPayWithPaystack;
 
+  /** Sends the student to Paystack's checkout; they come back to /payments/paystack/callback. */
   const startPaystackCheckout = async () => {
     setPaymentMethod('Paystack');
     setIsProcessing(true);
     try {
-      const { authorizationUrl } = await apiPost<{ authorizationUrl: string }>('/api/paystack/initialize', { leaseId, months });
+      // The server prices the payment from the stored lease and listing.
+      const { authorizationUrl } = await apiPost<{ authorizationUrl: string }>('/api/paystack/initialize', { leaseId, periods });
       window.location.assign(authorizationUrl);
     } catch (error) {
       toast({
@@ -112,6 +129,7 @@ export default function PaymentDialog({
         amount: totalAmount,
         currency,
         months,
+        leaseId,
         date: new Date().toISOString(),
         type: metadata.type || 'Rent',
         paymentMethod: 'Offline',
@@ -147,19 +165,8 @@ export default function PaymentDialog({
       const response = await fetch('/api/create-payment-intent', {
         method: 'POST',
         headers: await authHeaders(),
-        body: JSON.stringify({
-          amount: totalAmount,
-          currency,
-          landlordId,
-          metadata: {
-            tenantId,
-            propertyId,
-            tenantName,
-            months: months.toString(),
-            type: metadata.type || 'Rent',
-            ...metadata
-          }
-        }),
+        // The server prices the payment from the stored lease and listing.
+        body: JSON.stringify({ leaseId, periods, tenantName }),
       });
 
       const data = await response.json();
@@ -182,20 +189,31 @@ export default function PaymentDialog({
   };
 
   const handleStripeSuccess = async (paymentIntentId: string) => {
-    // The Stripe webhook records the completed transaction on the server
-    // (tenants cannot write completed payments themselves).
-    console.info('Stripe payment succeeded:', paymentIntentId);
-    setStep(4);
+    setIsProcessing(true);
+    try {
+      // The server records it under the PaymentIntent's ID, the same record the
+      // Stripe webhook writes, so the payment is never listed twice.
+      const { transactionId } = await apiPost<{ transactionId: string }>('/api/payments/record', { paymentIntentId });
+      setCreatedTransactionId(transactionId);
+
+      setIsProcessing(false);
+      setStep(4);
+    } catch (error) {
+      console.error("Error recording Stripe transaction:", error);
+      // The card was charged, so still show success: the webhook records it.
+      setIsProcessing(false);
+      setStep(4);
+    }
   };
 
   const handleFinish = () => {
-    onPaymentSuccess({ months, method: paymentMethod === 'Stripe' ? 'Stripe' : 'Offline', amount: totalAmount, transactionId: createdTransactionId || undefined });
+    onPaymentSuccess({ months, method: paymentMethod, amount: totalAmount, transactionId: createdTransactionId || undefined });
     toast({
       title: "Payment Recorded",
       description: `Your payment of ${formatPrice(totalAmount, currency)} has been submitted.`,
     });
     setStep(1);
-    setMonths(options[0].months);
+    setPeriods(1);
     setPaymentMethod('Offline');
     setClientSecret(null);
     onClose();
@@ -209,7 +227,7 @@ export default function PaymentDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-xl w-[95vw] p-0 border-none bg-white/80 backdrop-blur-2xl shadow-sm rounded-3xl overflow-visible">
+      <DialogContent className="sm:max-w-xl w-[95vw] p-0 border-none bg-white/80 backdrop-blur-2xl shadow-sm rounded-2xl overflow-visible">
         <div className="flex flex-col">
           {/* Progress Header */}
           <div className="relative h-24 bg-primary p-6 flex items-center justify-between rounded-t-[2.5rem]">
@@ -229,40 +247,48 @@ export default function PaymentDialog({
             </div>
           </div>
 
-          <div className="p-6 md:p-8 space-y-6">
+          <div className="p-6 space-y-6">
             {/* Step 1: Duration */}
             {step === 1 && (
               <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <div className="space-y-2">
                   <h3 className="text-2xl font-bold tracking-tight">Select Duration</h3>
                   <p className="text-sm font-medium text-muted-foreground">
-                    {rentPeriod === 'year' ? 'Pay the full year, or half now and half later.' : 'How many months of rent are you paying today?'}
+                    {periodOptions.length > 1
+                      ? `How many ${unit}s of rent are you paying today?`
+                      : `Your rent is paid by the ${unit}.`}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-3">
-                    <Label htmlFor="months" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">{rentPeriod === 'year' ? 'Period' : 'Months'}</Label>
-                    <Select value={months.toString()} onValueChange={(val) => setMonths(parseInt(val))}>
-                      <SelectTrigger id="months" className="h-11 rounded-2xl border-muted/20 bg-muted/5 font-bold text-xl px-6 focus:ring-primary/20">
-                        <SelectValue placeholder="Months" />
+                    <Label htmlFor="rent-periods" className="text-xs font-semibold text-muted-foreground px-1">
+                      {unit === 'year' ? 'Years' : 'Months'}
+                    </Label>
+                    <Select
+                      value={periods.toString()}
+                      onValueChange={(val) => setPeriods(Number(val))}
+                      disabled={periodOptions.length < 2}
+                    >
+                      <SelectTrigger id="rent-periods" className="h-11 rounded-2xl border-muted/20 bg-muted/5 font-bold text-xl px-6 focus:ring-primary/20">
+                        <SelectValue placeholder={unit === 'year' ? 'Years' : 'Months'} />
                       </SelectTrigger>
                       <SelectContent className="rounded-2xl border-none shadow-sm">
-                        {options.map((o) => (
-                          <SelectItem key={o.months} value={o.months.toString()} className="h-12 rounded-xl font-bold">
-                            {o.label}
+                        {periodOptions.map((n) => (
+                          <SelectItem key={n} value={n.toString()} className="h-12 rounded-xl font-bold">
+                            {periodCountText(rent, n)}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="p-6 rounded-3xl bg-primary/5 flex flex-col justify-center gap-1 border border-primary/10">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-primary/60">Total Amount</p>
-                    <p className="text-3xl font-bold tracking-tight text-primary">
+                  <div className="p-6 rounded-2xl bg-primary/5 flex flex-col justify-center gap-1 border border-primary/10">
+                    <p className="text-xs font-semibold text-primary/60">Total Amount</p>
+                    <p className="text-2xl font-bold tracking-tight text-primary">
                       {formatPrice(totalAmount, currency)}
                     </p>
-                    <p className="text-xs font-bold text-muted-foreground/60 uppercase">
-                      {rentPeriod === 'year' ? `${selectedLabel} of ${formatPrice(amount, currency)}/yr` : `${months} x ${formatPrice(amount, currency)}`}
+                    <p className="text-xs font-bold text-muted-foreground/60">
+                      {periodCountText(rent, periods)} at {formatPrice(rent.price, currency)} a {unit}
                     </p>
                   </div>
                 </div>
@@ -286,7 +312,7 @@ export default function PaymentDialog({
                     <button
                       onClick={startPaystackCheckout}
                       disabled={isProcessing}
-                      className="flex items-center justify-between p-6 rounded-3xl border border-primary/30 bg-primary/5 hover:border-primary transition-all text-left group disabled:opacity-50"
+                      className="flex items-center justify-between p-6 rounded-2xl border border-primary/30 bg-primary/5 hover:border-primary transition-all text-left group disabled:opacity-50"
                     >
                       <div className="flex items-center gap-4">
                         <div className="h-12 w-12 rounded-2xl bg-primary text-white flex items-center justify-center">
@@ -294,7 +320,7 @@ export default function PaymentDialog({
                         </div>
                         <div>
                           <p className="font-bold text-lg">Pay online</p>
-                          <p className="text-xs text-muted-foreground">Card, bank transfer or USSD, secured by Paystack. Recorded instantly.</p>
+                          <p className="text-xs text-muted-foreground">Card, bank transfer or USSD, secured by Paystack. Recorded straight away.</p>
                         </div>
                       </div>
                       {isProcessing && paymentMethod === 'Paystack' ? (
@@ -305,14 +331,19 @@ export default function PaymentDialog({
                     </button>
                   )}
 
-                  {canPayWithStripe && (
+                  {showStripe && cardTooLarge && (
+                    <p className="rounded-2xl border border-muted/10 p-4 text-sm text-muted-foreground">
+                      {formatPrice(totalAmount, currency)} is more than a single card payment allows. Pay by bank transfer instead.
+                    </p>
+                  )}
+                  {showStripe && !cardTooLarge && (
                     <button
                       onClick={() => {
                         setPaymentMethod('Stripe');
                         initStripePayment();
                       }}
                       disabled={isProcessing}
-                      className="flex items-center justify-between p-6 rounded-3xl border border-muted/10 hover:border-primary hover:bg-primary/5 transition-all text-left group disabled:opacity-50"
+                      className="flex items-center justify-between p-6 rounded-2xl border border-muted/10 hover:border-primary hover:bg-primary/5 transition-all text-left group disabled:opacity-50"
                     >
                       <div className="flex items-center gap-4">
                         <div className="h-12 w-12 rounded-2xl bg-muted/10 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
@@ -336,7 +367,7 @@ export default function PaymentDialog({
                       setPaymentMethod('Offline');
                       setStep(3);
                     }}
-                    className="flex items-center justify-between p-6 rounded-3xl border border-muted/10 hover:border-primary hover:bg-primary/5 transition-all text-left group"
+                    className="flex items-center justify-between p-6 rounded-2xl border border-muted/10 hover:border-primary hover:bg-primary/5 transition-all text-left group"
                   >
                     <div className="flex items-center gap-4">
                       <div className="h-12 w-12 rounded-2xl bg-muted/10 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
@@ -344,7 +375,7 @@ export default function PaymentDialog({
                       </div>
                       <div>
                         <p className="font-bold text-lg">Direct / Offline Payment</p>
-                        <p className="text-xs text-muted-foreground">Pay the landlord yourself. Lodger cannot refund or recover offline payments.</p>
+                        <p className="text-xs text-muted-foreground">Pay the landlord yourself. Lodger can&apos;t refund or recover offline payments.</p>
                       </div>
                     </div>
                     <CheckCircle className="h-6 w-6 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -367,7 +398,7 @@ export default function PaymentDialog({
                       <p className="text-sm font-medium text-muted-foreground">Follow these steps to complete your offline transaction.</p>
                     </div>
 
-                    <div className="p-8 rounded-3xl bg-primary/5 space-y-6 border border-primary/10 text-center">
+                    <div className="p-6 rounded-2xl bg-primary/5 space-y-6 border border-primary/10 text-center">
                       <div className="relative inline-block">
                         <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full scale-150" />
                         <Building className="h-12 w-12 text-primary relative" />
@@ -431,7 +462,7 @@ export default function PaymentDialog({
               <div className="flex flex-col items-center justify-center py-12 text-center space-y-8 animate-in zoom-in-95 duration-500">
                 <div className="relative">
                   <div className="absolute inset-0 bg-green-500/20 blur-3xl rounded-full scale-150 animate-pulse" />
-                  <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl bg-green-500 shadow-sm">
+                  <div className="relative flex h-24 w-24 items-center justify-center rounded-2xl bg-green-500 shadow-sm">
                     <CheckCircle className="h-12 w-12 text-white" />
                   </div>
                 </div>

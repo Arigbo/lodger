@@ -12,11 +12,11 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  } from "@/components/ui/card";
 import {
   FormControl,
   FormField,
+  FormDescription,
   FormItem,
   FormLabel,
   FormMessage,
@@ -38,12 +38,10 @@ import {
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { useAuth, useFirebaseApp, useFirestore } from "@/firebase/provider";
+import { useAuth, useFirestore } from "@/firebase/provider";
 import { useToast } from "@/hooks/use-toast";
-import { initiateEmailSignUp } from "@/firebase";
+import { initiateEmailSignUp, createOwnProfile } from "@/firebase";
 import { countries } from "@/data/countries";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { doc, setDoc } from "firebase/firestore";
 import { SchoolCombobox } from "@/components/shared/school-combobox";
 import { sendNotification } from "@/lib/notifications";
 import { getErrorMessage, getErrorCode } from "@/lib/errors";
@@ -55,6 +53,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { pickRedirect, withRedirect } from "@/lib/redirects";
+import { uploadProfileImage } from "@/firebase/storage";
+import { getCurrencyByCountry } from "@/lib/currencies";
+import { isValidPhone, PHONE_ERROR, PHONE_EXAMPLE } from "@/lib/phone";
 
 const formSchema = z
   .object({
@@ -66,7 +68,7 @@ const formSchema = z
     email: z.string().email("Invalid email address."),
     password: z.string().min(8, "Password must be at least 8 characters."),
     confirmPassword: z.string(),
-    phone: z.string().min(10, "Valid phone number is required."),
+    phone: z.string().trim().refine(isValidPhone, PHONE_ERROR),
     whatsappUrl: z
       .string()
       .url("Please enter a valid URL.")
@@ -159,7 +161,6 @@ export default function SignupPage() {
   const router = useRouter();
   const auth = useAuth();
   const firestore = useFirestore(); // Get Firestore instance
-  const firebaseApp = useFirebaseApp();
   const { toast } = useToast();
   const [states, setStates] = useState<{ name: string }[]>([]);
 
@@ -174,18 +175,26 @@ export default function SignupPage() {
       confirmPassword: "",
       referralSource: "",
       referralDetail: "",
+      // Lodger is for Nigeria first; anyone elsewhere can still change it.
+      country: "Nigeria",
     },
   });
 
   const { setError, watch } = form;
 
-  // Preselect the account type from links such as /auth/signup?type=landlord.
+  // Preselect the account type from links such as /auth/signup?type=landlord,
+  // and remember ?redirect= (e.g. a search started signed out) for afterwards.
+  const [redirect, setRedirect] = useState<string | null>(null);
   useEffect(() => {
-    const type = new URLSearchParams(window.location.search).get("type");
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get("type");
     if (type === "landlord" || type === "student") form.setValue("userType", type);
+    // Read once after mount: the page is pre-rendered without the query string.
+    setRedirect(params.get("redirect"));
   }, [form]);
   const userType = watch("userType");
   const countryValue = watch("country");
+  const stateValue = watch("state");
 
   useEffect(() => {
     if (countryValue) {
@@ -247,6 +256,13 @@ export default function SignupPage() {
     });
 
     if (!output) return;
+
+    // The schema's "passwords match" check only runs once every field is valid,
+    // so check it here too or the step lets mismatched passwords through.
+    if (fields.includes("confirmPassword") && form.getValues("password") !== form.getValues("confirmPassword")) {
+      form.setError("confirmPassword", { type: "manual", message: "Passwords don't match" }, { shouldFocus: true });
+      return;
+    }
 
     if (currentStep < totalSteps) {
       setCurrentStep((step) => step + 1);
@@ -330,13 +346,7 @@ export default function SignupPage() {
       let profileImageUrl = null;
       if (profileImage) {
         try {
-          const storage = getStorage(firebaseApp);
-          const imageRef = ref(storage, `users/${uid}/profile-picture`);
-          await uploadBytes(imageRef, profileImage, {
-            contentType: profileImage.type,
-            cacheControl: "public, max-age=3600",
-          });
-          profileImageUrl = await getDownloadURL(imageRef);
+          profileImageUrl = await uploadProfileImage(null, uid, profileImage);
         } catch (uploadError) {
           console.error("Error uploading profile image:", uploadError);
           // Continue with registration even if image upload fails
@@ -364,6 +374,7 @@ export default function SignupPage() {
         profileImageUrl: profileImageUrl,
         country: values.country || null,
         state: values.state || null,
+        currency: getCurrencyByCountry(values.country || "Nigeria"),
         school: values.school || null,
         phone: values.phone || null,
         whatsappUrl: values.whatsappUrl || null,
@@ -374,7 +385,9 @@ export default function SignupPage() {
         createdAt: new Date().toISOString(),
       };
 
-      await setDoc(doc(firestore, "users", uid), userData);
+      // Public fields go to users/{uid}; email, phone and legal name to the
+      // owner-only users/{uid}/private/details.
+      await createOwnProfile(firestore, uid, userData);
 
       await sendNotification({
         toUserId: uid,
@@ -383,12 +396,14 @@ export default function SignupPage() {
         link: `/${values.userType}/account`,
       });
 
+      // Creating the account already signed them in: go straight to their dashboard,
+      // or back to where they started (e.g. a home alert they asked for).
       toast({
-        title: "Account Created!",
-        description: "Welcome to Lodger! Please sign in.",
+        title: "Welcome to Lodger",
+        description: values.userType === "landlord" ? "Your account is ready. Add your first property when you're ready." : "Your account is ready. Start browsing homes.",
       });
 
-      router.push("/auth/login");
+      router.push(pickRedirect(redirect, `/${values.userType}`));
     } catch (error) {
       console.error("Signup error:", error);
       if (getErrorCode(error) === "auth/email-already-in-use") {
@@ -422,9 +437,9 @@ export default function SignupPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <Card className="w-full max-w-lg">
         <CardHeader className="text-center">
-          <CardTitle className="font-headline text-3xl">
+          <h1 className="font-headline text-3xl font-semibold leading-none tracking-tight">
             Create an Account
-          </CardTitle>
+          </h1>
           <CardDescription>
             Join our community of students and landlords.
           </CardDescription>
@@ -475,7 +490,7 @@ export default function SignupPage() {
                               school: "",
                             });
                           }}
-                          defaultValue={field.value}
+                          value={field.value}
                           className="grid grid-cols-2 gap-4"
                         >
                           <FormItem>
@@ -683,7 +698,10 @@ export default function SignupPage() {
                                 value: c.name,
                               }))}
                               value={field.value}
-                              onChange={field.onChange}
+                              onChange={(value) => {
+                                field.onChange(value);
+                                form.setValue("state", "");
+                              }}
                               placeholder="Select Country"
                               emptyText="No country found."
                             />
@@ -720,14 +738,19 @@ export default function SignupPage() {
                       name="phone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Phone Number (Required)</FormLabel>
+                          <FormLabel>Phone number</FormLabel>
                           <FormControl>
                             <Input
                               type="tel"
-                              placeholder="0803 123 4567"
+                              inputMode="tel"
+                              autoComplete="tel"
+                              placeholder={PHONE_EXAMPLE}
                               {...field}
                             />
                           </FormControl>
+                          <FormDescription>
+                            Students see it once you accept their request, so you can arrange the move-in.
+                          </FormDescription>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -741,7 +764,7 @@ export default function SignupPage() {
                           <FormControl>
                             <Input
                               type="url"
-                              placeholder="https://wa.me/11234567890"
+                              placeholder="https://wa.me/2348031234567"
                               {...field}
                             />
                           </FormControl>
@@ -788,7 +811,10 @@ export default function SignupPage() {
                                 value: c.name,
                               }))}
                               value={field.value}
-                              onChange={field.onChange}
+                              onChange={(value) => {
+                                field.onChange(value);
+                                form.setValue("state", "");
+                              }}
                               placeholder="Select Country"
                               emptyText="No country found."
                             />
@@ -831,6 +857,7 @@ export default function SignupPage() {
                               <SchoolCombobox
                                 value={field.value}
                                 onChange={field.onChange}
+                                state={stateValue}
                                 placeholder="Select School"
                                 emptyText="No school found."
                               />
@@ -844,14 +871,19 @@ export default function SignupPage() {
                         name="phone"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Phone Number (Required)</FormLabel>
+                            <FormLabel>Phone number</FormLabel>
                             <FormControl>
                               <Input
                                 type="tel"
-                                placeholder="0803 123 4567"
+                                inputMode="tel"
+                                autoComplete="tel"
+                                placeholder={PHONE_EXAMPLE}
                                 {...field}
                               />
                             </FormControl>
+                            <FormDescription>
+                              Landlords you send a rental request to see it, so they can call you about viewings.
+                            </FormDescription>
                             <FormMessage />
                           </FormItem>
                         )}
@@ -1025,7 +1057,7 @@ export default function SignupPage() {
           <p className="text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link
-              href="/auth/login"
+              href={withRedirect("/auth/login", redirect)}
               className="font-medium text-primary underline-offset-4 hover:underline"
             >
               Sign in

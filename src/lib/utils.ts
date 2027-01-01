@@ -6,8 +6,9 @@ export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs))
 }
 
-export function formatPrice(price: number, currency: string = "USD") {
-    return new Intl.NumberFormat("en-US", {
+/** Formats money for Nigerian readers: "₦45,000". Lodger prices are in naira unless a listing says otherwise. */
+export function formatPrice(price: number, currency: string = "NGN") {
+    return new Intl.NumberFormat("en-NG", {
         style: "currency",
         currency: currency,
         // "₦450,000" rather than "NGN 450,000"; USD stays "$".

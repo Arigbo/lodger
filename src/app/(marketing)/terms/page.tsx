@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, MailLink } from "@/components/marketing/legal-page";
 import { siteConfig } from "@/config/site";
+import { feePercent } from "@/lib/platform-fee";
 
 export const metadata: Metadata = {
   title: "Terms of service",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const { entity, address } = siteConfig.legal;
-const commissionPercent = Math.round(siteConfig.platformCommissionRate * 100);
+const commissionPercent = feePercent(siteConfig.platformCommissionRate);
 
 export default function TermsOfServicePage() {
   return (
@@ -47,10 +48,12 @@ export default function TermsOfServicePage() {
           honestly: real photos, the real price, and any fees.
         </li>
         <li>
-          Lodger may review listings and remove any that break these terms. A listing marked &quot;Checked&quot; has
-          been visited by a Lodger team member, who saw the landlord&apos;s ID and proof they can let it on the date
-          shown. A check is not a guarantee of the home&apos;s condition after that date. Until a listing is marked as
-          checked, Lodger has not inspected it: visit the home and confirm who you are dealing with before you pay.
+          Lodger may review listings and remove any that break these terms. A listing marked &quot;Visited by
+          Lodger&quot; was visited in person by someone from Lodger, who saw that the home matched the listing in the
+          month shown. A visit is not a guarantee of the home&apos;s condition after that date, and it does not check
+          the landlord&apos;s documents: that is what the &quot;Verified landlord&quot; badge means. Until a listing is
+          marked as visited, Lodger has not inspected it: visit the home and confirm who you are dealing with before
+          you pay.
         </li>
         <li>Never pay rent or deposits outside Lodger to someone you cannot verify. Report suspicious listings to us.</li>
       </ul>
@@ -63,20 +66,59 @@ export default function TermsOfServicePage() {
           in their name or their business&apos;s name, which we confirm with their bank through Paystack.
         </li>
         <li>
-          Lodger keeps {commissionPercent}% of each rent payment made through the platform as its service fee, and the
-          landlord receives the rest, paid by Paystack or Stripe straight to the landlord&apos;s account. Lodger pays
-          the payment processor&apos;s charges out of its fee. Landlords see the fee when they set a price. Students
-          pay no extra Lodger fee on top of the rent shown.
+          {commissionPercent > 0 ? (
+            <>
+              Lodger keeps {commissionPercent}% of each rent payment made through the platform as its service fee, and the
+              landlord receives the rest, paid by Paystack or Stripe straight to the landlord&apos;s account. Lodger pays
+              the payment processor&apos;s charges out of its fee. Landlords see the fee when they set a price.
+            </>
+          ) : (
+            <>
+              Lodger charges no fee on rent during launch: the landlord receives the full amount of each rent payment
+              made through the platform, less the payment processor&apos;s charge (Paystack&apos;s is currently capped at ₦2,000 per
+              payment), paid straight to the landlord&apos;s account. If we introduce a fee, we&apos;ll tell landlords before it applies, and they&apos;ll
+              see it when they set a price.
+            </>
+          )}{" "}
+          Students pay no extra Lodger fee on top of the rent shown.
         </li>
         <li>
           Payments recorded as &quot;offline&quot; are made directly between landlord and tenant. Lodger only records
           them and cannot recover them.
         </li>
         <li>
-          Refunds and deposits follow the lease. If a listing turns out to be fraudulent, contact us straight away and
-          we will help with your payment provider and the authorities.
+          If a listing turns out to be fraudulent, contact us straight away and we will help with your payment provider
+          and the authorities.
         </li>
       </ul>
+
+      {/* Describes what the app does today (request-to-rent, student requests, payment dialog, tenancy end). Update it when that changes. */}
+      <h3>Withdrawing a request</h3>
+      <p>
+        Sending a rental request is free and you pay nothing to send it. Until a landlord accepts it, you can withdraw
+        it at any time from <strong>My requests</strong>: it is deleted and the landlord no longer sees it, though the
+        message you sent with it stays in your chat with them. Requests do not expire on their own; a request stays
+        open until the landlord accepts or declines it, or you withdraw it. Once a request is accepted it can&apos;t be
+        withdrawn in the app, so message the landlord if you change your mind. Nothing is binding until you sign the
+        lease.
+      </p>
+
+      <h3>Caution fees and deposits</h3>
+      <p>
+        Lodger does not collect or hold caution fees or deposits. A listing shows any caution fee the landlord asks
+        for, and you pay it to the landlord directly. Whether and when it is returned is set by your lease and is
+        between you and the landlord; Lodger cannot return it for you.
+      </p>
+
+      <h3>Rent refunds</h3>
+      <p>
+        Lodger does not keep a balance or wallet for you, so there is nothing to withdraw from Lodger. Card payments
+        go through Stripe to the landlord&apos;s Stripe account, and bank transfers go straight to the landlord.
+        Lodger cannot refund rent from inside the app. If a landlord ends a tenancy while rent is paid ahead, Lodger
+        works out a pro-rated amount for the unused time; the landlord pays it to you directly, and you confirm in the
+        app once you have received it. Any other refund is agreed between you and the landlord under the lease. If
+        something goes wrong, contact us and we will help where we can.
+      </p>
 
       <h2>5. What you must not do</h2>
       <ul>

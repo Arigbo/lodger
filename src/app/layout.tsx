@@ -18,7 +18,7 @@ const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfa
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} — Find student homes near campus`,
+    default: `${siteConfig.name} — Student homes near campus`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -31,12 +31,12 @@ export const metadata: Metadata = {
     locale: siteConfig.locale,
     url: siteConfig.url,
     siteName: siteConfig.name,
-    title: `${siteConfig.name} — Find student homes near campus`,
+    title: `${siteConfig.name} — Student homes near campus`,
     description: siteConfig.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — Find student homes near campus`,
+    title: `${siteConfig.name} — Student homes near campus`,
     description: siteConfig.description,
   },
   robots: {
@@ -58,7 +58,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="h-full" suppressHydrationWarning>
+    <html lang="en" className="h-full" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body
         className={cn(
           "min-h-screen bg-background font-sans text-foreground antialiased",

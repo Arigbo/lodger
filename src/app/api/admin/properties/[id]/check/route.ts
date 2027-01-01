@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ApiError, readJson, withApiHandler } from '@/lib/server/api';
-import { requireAdmin } from '@/lib/server/admin';
+import { requireAdmin } from '@/lib/server/admins';
 import { getAdminDb } from '@/firebase/admin';
 
 export const dynamic = 'force-dynamic';

@@ -29,18 +29,18 @@ function PaystackCallback() {
   const params = useSearchParams();
   const reference = params.get('reference') || params.get('trxref') || '';
   const { user, isUserLoading } = useUser();
-  const [view, setView] = useState<View>({ kind: 'checking' });
+  const [checked, setView] = useState<View>({ kind: 'checking' });
+  // Nothing to check without a reference or a signed-in user.
+  const view: View = isUserLoading
+    ? { kind: 'checking' }
+    : !reference
+      ? { kind: 'failed', message: 'No payment reference was found.' }
+      : !user
+        ? { kind: 'failed', message: 'Sign in again to see your payment.' }
+        : checked;
 
   useEffect(() => {
-    if (isUserLoading) return;
-    if (!reference) {
-      setView({ kind: 'failed', message: 'No payment reference was found.' });
-      return;
-    }
-    if (!user) {
-      setView({ kind: 'failed', message: 'Sign in again to see your payment.' });
-      return;
-    }
+    if (isUserLoading || !reference || !user) return;
     let cancelled = false;
     apiGet<VerifyResult>(`/api/paystack/verify?reference=${encodeURIComponent(reference)}`)
       .then((result) => {

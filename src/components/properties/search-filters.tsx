@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
 import {
   Select,
   SelectContent,
@@ -18,7 +10,7 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { amenities as allAmenities } from "@/types";
 import { MapPin, Info } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -27,7 +19,15 @@ import { PROPERTY_TYPES } from "@/types/property-types";
 import { Combobox } from "@/components/ui/combobox";
 import { SchoolCombobox } from "@/components/shared/school-combobox";
 import { cn, formatPrice } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+/** Quick "up to" budgets per month, per currency. */
+const BUDGETS: Record<string, number[]> = {
+  NGN: [30000, 50000, 100000, 200000],
+  GHS: [1000, 2000, 4000],
+  USD: [200, 500, 1000],
+};
 
 export type FilterState = {
   country?: string;
@@ -44,7 +44,6 @@ export type FilterState = {
 
 type SearchFiltersProps = {
   onFilterChange: (filters: FilterState) => void;
-  onReset: () => void;
   initialFilters?: FilterState;
   onLocationSuccess: (coords: { lat: number; lng: number }) => void;
   schoolsInArea?: string[] | null;
@@ -55,40 +54,34 @@ type SearchFiltersProps = {
 
 export default function SearchFilters({
   onFilterChange,
-  onReset,
   initialFilters,
   onLocationSuccess,
   schoolsInArea,
   availableStates,
-  userCurrency = "USD",
+  userCurrency = "NGN",
   className,
 }: SearchFiltersProps) {
+  const { toast } = useToast();
   const [filters, setFilters] = useState<FilterState>(initialFilters || {});
-  const [price, setPrice] = useState(initialFilters?.price || 3000);
 
-  useEffect(() => {
-    if (initialFilters) {
-      setFilters(initialFilters);
-      setPrice(
-        initialFilters.price ||
-          (userCurrency === "NGN"
-            ? 1000000
-            : userCurrency === "GHS"
-              ? 10000
-              : 3000),
-      );
-    }
-  }, [initialFilters, userCurrency]);
+  // Re-sync local state when the parent passes new filters (adjusted during
+  // render rather than in an effect).
+  const [syncedFrom, setSyncedFrom] = useState(initialFilters);
+  if (initialFilters && syncedFrom !== initialFilters) {
+    setSyncedFrom(initialFilters);
+    setFilters(initialFilters);
+  }
+  const budgets = BUDGETS[userCurrency] ?? BUDGETS.NGN;
 
-  const handleInputChange = (field: keyof FilterState, value: any) => {
+  const handleInputChange = <K extends keyof FilterState>(field: K, value: FilterState[K]) => {
     const newFilters = { ...filters, [field]: value };
     // If a manual location filter is changed, turn off `useCurrentLocation`
     if (["country", "state", "city", "school"].includes(field)) {
       newFilters.useCurrentLocation = false;
     }
     setFilters(newFilters);
-    // Auto-apply filters immediately
-    onFilterChange({ ...newFilters, price });
+    // Auto-apply filters immediately. No price limit unless the student sets one.
+    onFilterChange(newFilters);
   };
 
   const handleAmenityChange = (amenity: string, checked: boolean) => {
@@ -99,12 +92,6 @@ export default function SearchFilters({
     handleInputChange("amenities", newAmenities);
   };
 
-  const handleReset = () => {
-    setPrice(
-      userCurrency === "NGN" ? 1000000 : userCurrency === "GHS" ? 10000 : 3000,
-    );
-    onReset();
-  };
 
   const handleCurrentLocation = () => {
     if (navigator.geolocation) {
@@ -117,9 +104,11 @@ export default function SearchFilters({
         },
         (error) => {
           console.error("Geolocation error:", error);
-          alert(
-            "Could not get your location. Please ensure location services are enabled and try again.",
-          );
+          toast({
+            variant: "destructive",
+            title: "Couldn't get your location",
+            description: "Allow location access in your browser, then try again.",
+          });
           // Reset location state if it fails
           const newFilters = { ...filters, useCurrentLocation: false };
           setFilters(newFilters);
@@ -127,16 +116,12 @@ export default function SearchFilters({
         },
       );
     } else {
-      alert("Geolocation is not supported by this browser.");
+      toast({ variant: "destructive", title: "Location isn't available in this browser" });
     }
   };
 
   return (
-    <Card className={cn("h-full", className)}>
-      <CardHeader>
-        <CardTitle className="font-headline">Filter & Sort</CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-6">
+    <div className={cn("grid gap-6", className)}>
         <div className="grid gap-2">
           <Label htmlFor="country">Country</Label>
           <Combobox
@@ -171,10 +156,10 @@ export default function SearchFilters({
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="city">City</Label>
+            <Label htmlFor="city">City or area</Label>
             <Input
               id="city"
-              placeholder="Enter city"
+              placeholder="e.g. Akoka, Choba"
               value={filters.city || ""}
               onChange={(e) => handleInputChange("city", e.target.value)}
               disabled={filters.useCurrentLocation}
@@ -223,36 +208,49 @@ export default function SearchFilters({
           )}
         </div>
         <div className="grid gap-2">
-          <Label>Max Price: {formatPrice(price, userCurrency)}</Label>
-          <Slider
-            value={[price]}
-            onValueChange={(value) => {
-              setPrice(value[0]);
-              onFilterChange({ ...filters, price: value[0] });
-            }}
-            max={
-              userCurrency === "NGN"
-                ? 5000000
-                : userCurrency === "GHS"
-                  ? 50000
-                  : 10000
-            }
-            min={
-              userCurrency === "NGN"
-                ? 50000
-                : userCurrency === "GHS"
-                  ? 500
-                  : 100
-            }
-            step={
-              userCurrency === "NGN" ? 10000 : userCurrency === "GHS" ? 100 : 50
-            }
-          />
+          <Label htmlFor="max-rent">Most you can pay a month</Label>
+          <div className="relative">
+            <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+              {formatPrice(0, userCurrency).replace(/[\d.,\s]/g, "")}
+            </span>
+            <Input
+              id="max-rent"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={5000}
+              placeholder="Any price"
+              value={filters.price ?? ""}
+              onChange={(e) => handleInputChange("price", e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)))}
+              className="pl-8"
+              aria-describedby="max-rent-hint"
+            />
+          </div>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick budgets">
+            {budgets.map((amount) => (
+              <button
+                key={amount}
+                type="button"
+                aria-pressed={filters.price === amount}
+                onClick={() => handleInputChange("price", filters.price === amount ? undefined : amount)}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-xs transition-colors",
+                  filters.price === amount ? "border-foreground bg-foreground text-background" : "hover:bg-accent",
+                )}
+              >
+                Up to {formatPrice(amount, userCurrency)}/month
+              </button>
+            ))}
+          </div>
+          <p id="max-rent-hint" className="text-xs text-muted-foreground">
+            Rent per month. Homes let by the year count at a twelfth of the yearly rent, so {formatPrice(budgets[1] * 12, userCurrency)} a year
+            counts as {formatPrice(budgets[1], userCurrency)} a month. Lodger charges students nothing on top. Leave empty for any price.
+          </p>
         </div>
         <div className="grid gap-2">
           <Label htmlFor="property-type">Property Type</Label>
           <Select
-            value={filters.propertyType}
+            value={filters.propertyType ?? "any"}
             onValueChange={(value) => handleInputChange("propertyType", value)}
           >
             <SelectTrigger id="property-type">
@@ -281,7 +279,7 @@ export default function SearchFilters({
                           <Info className="h-3 w-3" />
                         </div>
                       </TooltipTrigger>
-                      <TooltipContent className="max-w-[200px] font-bold text-xs uppercase tracking-wider text-primary p-4 rounded-xl border">
+                      <TooltipContent className="max-w-[200px] font-bold text-xs text-primary p-4 rounded-xl border">
                         <p>{type.description}</p>
                       </TooltipContent>
                     </Tooltip>
@@ -295,7 +293,7 @@ export default function SearchFilters({
           <div className="grid gap-2">
             <Label htmlFor="bedrooms">Beds</Label>
             <Select
-              value={filters.bedrooms}
+              value={filters.bedrooms ?? "any"}
               onValueChange={(value) => handleInputChange("bedrooms", value)}
             >
               <SelectTrigger id="bedrooms">
@@ -313,7 +311,7 @@ export default function SearchFilters({
           <div className="grid gap-2">
             <Label htmlFor="bathrooms">Baths</Label>
             <Select
-              value={filters.bathrooms}
+              value={filters.bathrooms ?? "any"}
               onValueChange={(value) => handleInputChange("bathrooms", value)}
             >
               <SelectTrigger id="bathrooms">
@@ -350,12 +348,6 @@ export default function SearchFilters({
             ))}
           </div>
         </div>
-      </CardContent>
-      <CardFooter className="flex-col gap-2">
-        <Button variant="ghost" className="w-full" onClick={handleReset}>
-          Reset All Filters
-        </Button>
-      </CardFooter>
-    </Card>
+    </div>
   );
 }

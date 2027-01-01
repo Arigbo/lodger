@@ -28,15 +28,20 @@ const daysAgo = (n) => new Date(now.getTime() - n * 86_400_000).toISOString();
 const daysFromNow = (n) => new Date(now.getTime() + n * 86_400_000).toISOString();
 const img = (id) => `https://images.unsplash.com/${id}?q=80&w=1600&auto=format&fit=crop`;
 
+// Private fields live in users/{uid}/private/details (see src/lib/user-fields.ts).
+const PRIVATE_FIELDS = new Set(['email', 'phone', 'legalName', 'stripeAccountId', 'stripeDetailsSubmitted', 'banned', 'bookmarkedPropertyIds']);
+
 async function upsertUser({ uid, email, name, role, ...profile }) {
   try {
     await auth.createUser({ uid, email, password: 'password123', displayName: name, emailVerified: true });
   } catch (error) {
     if (error.code !== 'auth/uid-already-exists' && error.code !== 'auth/email-already-exists') throw error;
   }
-  await db.doc(`users/${uid}`).set({
-    id: uid, email, name, role, profileImageUrl: '', createdAt: daysAgo(90), country: 'Nigeria', currency: 'NGN', ...profile,
-  });
+  const all = { id: uid, email, name, role, profileImageUrl: '', createdAt: daysAgo(90), country: 'Nigeria', currency: 'NGN', ...profile };
+  const publicData = Object.fromEntries(Object.entries(all).filter(([k]) => !PRIVATE_FIELDS.has(k)));
+  const privateData = Object.fromEntries(Object.entries(all).filter(([k]) => PRIVATE_FIELDS.has(k)));
+  await db.doc(`users/${uid}`).set(publicData);
+  await db.doc(`users/${uid}/private/details`).set(privateData);
 }
 
 const landlordId = 'demo-landlord';
@@ -52,11 +57,11 @@ const base = {
   location: { address: '', city: 'Lagos', state: 'Lagos', country: 'Nigeria', zip: '101245', school: 'University of Lagos', lat: 6.5158, lng: 3.3898 },
 };
 const properties = [
-  { id: 'demo-prop-1', title: 'Sunny self-contain near UNILAG gate', type: 'Self Contain', price: 45000, bedrooms: 1, bathrooms: 1, area: 280, status: 'occupied', currentTenantId: studentId, leaseStartDate: daysAgo(60).slice(0, 10), images: [img('photo-1522708323590-d24dbb6b0267')], amenities: ['Furnished', 'Wi-Fi', 'Secure Entry'], address: '12 University Road, Akoka' },
-  { id: 'demo-prop-2', title: 'Modern 2-bed flat in Yaba', type: 'Flat', price: 120000, bedrooms: 2, bathrooms: 2, area: 750, status: 'available', images: [img('photo-1502672260266-1c1ef2d93688')], amenities: ['Furnished', 'Wi-Fi', 'In-unit Laundry', 'Parking Spot'], address: '4 Herbert Macaulay Way, Yaba' },
-  { id: 'demo-prop-3', title: 'Quiet studio for postgraduates', type: 'Studio', price: 60000, bedrooms: 1, bathrooms: 1, area: 350, status: 'available', images: [img('photo-1505691938895-1758d7feb511')], amenities: ['Wi-Fi', 'All Utilities Included'], address: '7 Akoka Close, Akoka' },
-  { id: 'demo-prop-4', title: 'Shared duplex with study room', type: 'Duplex', price: 85000, bedrooms: 3, bathrooms: 2, area: 1200, status: 'available', images: [img('photo-1560448204-e02f11c3d0e2')], amenities: ['Furnished', 'Gym Access', 'Private Yard'], address: '21 Abule Oja Street, Yaba' },
-  { id: 'demo-prop-5', title: 'Budget room close to campus shuttle', type: 'Self Contain', price: 30000, bedrooms: 1, bathrooms: 1, area: 220, status: 'available', images: [img('photo-1493809842364-78817add7ffb')], amenities: ['Secure Entry'], address: '3 St. Finbarr’s Road, Akoka' },
+  { id: 'demo-prop-1', title: 'Sunny self-contain near UNILAG gate', type: 'Self Contain', price: 45000, bedrooms: 1, bathrooms: 1, area: 280, status: 'occupied', currentTenantId: studentId, leaseStartDate: daysAgo(60).slice(0, 10), images: [img('photo-1522708323590-d24dbb6b0267')], amenities: ['Borehole water', 'Prepaid meter', 'Furnished', 'Wi-Fi', 'Secure Entry'], address: '12 University Road, Akoka' },
+  { id: 'demo-prop-2', title: 'Modern 2-bed flat in Yaba', type: 'Flat', price: 120000, bedrooms: 2, bathrooms: 2, area: 750, status: 'available', images: [img('photo-1502672260266-1c1ef2d93688')], amenities: ['Borehole water', 'Generator or inverter', 'Prepaid meter', 'Furnished', 'Wi-Fi', 'Parking Spot'], address: '4 Herbert Macaulay Way, Yaba' },
+  { id: 'demo-prop-3', title: 'Quiet studio for postgraduates', type: 'Studio', price: 60000, bedrooms: 1, bathrooms: 1, area: 350, status: 'available', images: [img('photo-1505691938895-1758d7feb511')], amenities: ['Borehole water', 'Generator or inverter', 'Wi-Fi', 'All Utilities Included'], address: '7 Akoka Close, Akoka' },
+  { id: 'demo-prop-4', title: 'Shared duplex with study room', type: 'Duplex', price: 85000, bedrooms: 3, bathrooms: 2, area: 1200, status: 'available', images: [img('photo-1560448204-e02f11c3d0e2')], amenities: ['Borehole water', 'Prepaid meter', 'Furnished', 'Fenced and gated'], address: '21 Abule Oja Street, Yaba' },
+  { id: 'demo-prop-5', title: 'Budget room close to campus shuttle', type: 'Self Contain', price: 30000, bedrooms: 1, bathrooms: 1, area: 220, status: 'available', images: [img('photo-1493809842364-78817add7ffb')], amenities: ['Borehole water', 'Prepaid meter', 'Secure Entry'], address: '3 St. Finbarr’s Road, Akoka' },
 ];
 for (const { id, address, ...p } of properties) {
   await db.doc(`properties/${id}`).set({
@@ -75,6 +80,8 @@ await db.doc(`leaseAgreements/${leaseId}`).set({
 });
 
 const applications = [
+  // The current tenant's accepted request: it lets the landlord and tenant see each other's contact details.
+  { id: 'demo-app-0', propertyId: 'demo-prop-1', tenantId: studentId, status: 'approved', messageToLandlord: 'I would love to rent the self-contain from next month.', applicationDate: daysAgo(64) },
   { id: 'demo-app-1', propertyId: 'demo-prop-2', tenantId: student2Id, status: 'pending', messageToLandlord: 'Hi! I am a 300-level student looking to move in next month.', applicationDate: daysAgo(2) },
   { id: 'demo-app-2', propertyId: 'demo-prop-3', tenantId: studentId, status: 'pending', messageToLandlord: 'Is the studio still available for a postgraduate student?', applicationDate: daysAgo(1) },
 ];

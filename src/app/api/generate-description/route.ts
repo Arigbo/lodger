@@ -1,93 +1,32 @@
 import { NextResponse } from 'next/server';
 import { ApiError, readJson, withApiHandler } from '@/lib/server/api';
-
-type DescriptionInput = Parameters<typeof generatePropertyDescription>[0];
+import { generateListingDescription, type DescriptionInput } from '@/lib/listing-description';
 
 /** Builds a listing description from structured property details (deterministic, no AI call). */
 export const POST = withApiHandler(async (request: Request) => {
     const body = await readJson<DescriptionInput>(request);
-    if (!body.type || !body.city) throw new ApiError(400, 'Missing required fields (type, city).');
+    if (!body.type) throw new ApiError(400, 'Choose the property type first.');
 
     const amenities = Array.isArray(body.amenities) ? body.amenities.filter((a) => typeof a === 'string') : [];
-    return NextResponse.json({ description: generatePropertyDescription({ ...body, amenities }) });
+    const text = (v: unknown) => (typeof v === 'string' ? v.slice(0, 200) : undefined);
+    const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v ? Number(v) || undefined : undefined);
+    return NextResponse.json({
+        description: generateListingDescription({
+            title: text(body.title),
+            type: text(body.type),
+            bedrooms: num(body.bedrooms),
+            bathrooms: num(body.bathrooms),
+            amenities: amenities.slice(0, 30),
+            address: text(body.address),
+            city: text(body.city),
+            state: text(body.state),
+            country: text(body.country),
+            school: text(body.school),
+            price: num(body.price),
+            currency: text(body.currency),
+            rentPeriod: text(body.rentPeriod),
+            cautionFee: num(body.cautionFee),
+            leaseMonths: num(body.leaseMonths),
+        }),
+    });
 });
-
-function generatePropertyDescription(data: {
-    title?: string;
-    type?: string;
-    bedrooms?: number;
-    bathrooms?: number;
-    area?: number;
-    amenities?: string[];
-    city?: string;
-    state?: string;
-    country?: string;
-    school?: string;
-}): string {
-    const {
-        title,
-        type,
-        bedrooms,
-        bathrooms,
-        area,
-        amenities,
-        city,
-        state,
-        country,
-        school,
-    } = data;
-
-    // Build description parts
-    const parts: string[] = [];
-
-    // Opening statement
-    if (title && type) {
-        parts.push(`Welcome to ${title}, a beautiful ${type.toLowerCase()} perfect for students and young professionals.`);
-    } else if (type) {
-        parts.push(`This stunning ${type.toLowerCase()} offers comfortable living in a prime location.`);
-    }
-
-    // Property details
-    const details: string[] = [];
-    if (bedrooms) details.push(`${bedrooms} ${bedrooms === 1 ? 'bedroom' : 'bedrooms'}`);
-    if (bathrooms) details.push(`${bathrooms} ${bathrooms === 1 ? 'bathroom' : 'bathrooms'}`);
-    if (area) details.push(`${area} square feet of living space`);
-
-    if (details.length > 0) {
-        parts.push(`The property features ${details.join(', ')}, providing ample space for comfortable living.`);
-    }
-
-    // Location
-    const locationParts: string[] = [];
-    if (city) locationParts.push(city);
-    if (state) locationParts.push(state);
-    if (country) locationParts.push(country);
-
-    if (locationParts.length > 0) {
-        let locationText = `Located in ${locationParts.join(', ')}`;
-        if (school) {
-            locationText += `, this property is conveniently situated near ${school}, making it ideal for students`;
-        }
-        locationText += '.';
-        parts.push(locationText);
-    }
-
-    // Amenities
-    const localAmenities = amenities || [];
-    if (localAmenities.length > 0) {
-        const amenityList = localAmenities.slice(0, 5).join(', ');
-        const remaining = localAmenities.length - 5;
-
-        let amenityText = `Enjoy modern amenities including ${amenityList}`;
-        if (remaining > 0) {
-            amenityText += `, and ${remaining} more`;
-        }
-        amenityText += '.';
-        parts.push(amenityText);
-    }
-
-    // Closing statement
-    parts.push('This property offers excellent value and a comfortable lifestyle. Schedule a viewing today to experience it for yourself!');
-
-    return parts.join(' ');
-}

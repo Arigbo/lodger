@@ -31,4 +31,12 @@ export type RentalApplication = {
     status: 'pending' | 'approved' | 'declined';
     messageToLandlord: string;
     applicationDate: string; // ISO 8601 date string
+    /** A friend renting together with the student; named on the lease as a joint tenant. */
+    coTenant?: CoTenant | null;
+};
+
+export type CoTenant = {
+    /** Full legal name, as it should appear on the lease. */
+    name: string;
+    phone?: string;
 };

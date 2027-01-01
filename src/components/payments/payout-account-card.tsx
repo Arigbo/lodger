@@ -2,24 +2,21 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Landmark, CheckCircle2 } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { apiGet, apiPost } from '@/lib/api-client';
 import { getErrorMessage } from '@/lib/errors';
-import { siteConfig } from '@/config/site';
-import type { UserProfile } from '@/types';
+import type { PrivateUserDetails } from '@/types';
 
 type Bank = { name: string; code: string };
-type PayoutAccount = NonNullable<UserProfile['payoutAccount']>;
-
-const commissionPercent = Math.round(siteConfig.platformCommissionRate * 100);
+type PayoutAccount = NonNullable<PrivateUserDetails['payoutAccount']>;
 
 /**
- * Where a landlord's rent is paid. Tenants pay online through Paystack, the
- * landlord's share goes straight to this account and Lodger keeps its fee.
+ * Where a landlord's naira rent is paid. Tenants pay online through Paystack
+ * and the landlord's share goes straight to this account. Shown in the
+ * Payouts part of the settings page, which explains Lodger's fee.
  */
 export function PayoutAccountCard({ payoutAccount }: { payoutAccount?: PayoutAccount }) {
   const { toast } = useToast();
@@ -66,27 +63,19 @@ export function PayoutAccountCard({ payoutAccount }: { payoutAccount?: PayoutAcc
   };
 
   return (
-    <Card className="border-none bg-card shadow-sm rounded-3xl overflow-hidden">
-      <CardHeader className="p-6 border-b border-muted/20">
-        <CardTitle className="text-2xl font-bold">Rent payouts</CardTitle>
-        <CardDescription className="text-base font-medium text-muted-foreground/70">
-          Tenants pay online by card, bank transfer or USSD through Paystack. Your {100 - commissionPercent}% goes to this
-          account and Lodger keeps {commissionPercent}%. You only get online payments once this is set up.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="p-6 space-y-6">
+    <div className="space-y-5">
         {saved && !editing ? (
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between rounded-3xl bg-green-500/5 border border-green-500/10 p-6">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between rounded-xl bg-emerald-50 p-4 text-emerald-900">
             <div className="flex items-center gap-4">
-              <CheckCircle2 className="h-8 w-8 text-green-600" aria-hidden />
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
               <div>
-                <p className="font-bold">{saved.accountName}</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="font-medium">{saved.accountName}</p>
+                <p className="text-sm text-emerald-900/80">
                   {saved.bankName} ••••{saved.last4}
                 </p>
               </div>
             </div>
-            <Button variant="outline" className="rounded-2xl" onClick={() => setEditing(true)}>
+            <Button variant="outline" className="rounded-lg" onClick={() => setEditing(true)}>
               Change account
             </Button>
           </div>
@@ -105,14 +94,14 @@ export function PayoutAccountCard({ payoutAccount }: { payoutAccount?: PayoutAcc
                     placeholder="Search your bank"
                     value={filter}
                     onChange={(e) => setFilter(e.target.value)}
-                    className="rounded-2xl"
+                    className="rounded-lg"
                   />
                   <select
                     aria-label="Choose your bank"
                     size={6}
                     value={bankCode}
                     onChange={(e) => setBankCode(e.target.value)}
-                    className="w-full rounded-2xl border bg-background p-2 text-sm"
+                    className="w-full rounded-lg border bg-background p-2 text-sm"
                   >
                     {shownBanks.map((b) => (
                       <option key={b.code} value={b.code}>
@@ -133,26 +122,25 @@ export function PayoutAccountCard({ payoutAccount }: { payoutAccount?: PayoutAcc
                 placeholder="10-digit NUBAN"
                 value={accountNumber}
                 onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, ''))}
-                className="rounded-2xl"
+                className="rounded-lg"
               />
               <p className="text-xs text-muted-foreground">
                 We check the name on the account with your bank. It should match your name or your business name.
               </p>
             </div>
             <div className="flex gap-3">
-              <Button onClick={save} disabled={isSaving || !bankCode || accountNumber.length !== 10} className="rounded-2xl">
+              <Button onClick={save} disabled={isSaving || !bankCode || accountNumber.length !== 10} className="rounded-lg">
                 <Landmark className="mr-2 h-4 w-4" aria-hidden />
                 {isSaving ? 'Checking account…' : 'Save payout account'}
               </Button>
               {saved && (
-                <Button variant="ghost" className="rounded-2xl" onClick={() => setEditing(false)}>
+                <Button variant="ghost" className="rounded-lg" onClick={() => setEditing(false)}>
                   Cancel
                 </Button>
               )}
             </div>
           </div>
         )}
-      </CardContent>
-    </Card>
+    </div>
   );
 }

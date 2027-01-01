@@ -15,12 +15,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Sparkles, AlertCircle, Info } from "lucide-react";
+import { AlertCircle, Info } from "lucide-react";
+import { RentTermsFields } from "@/components/properties/rent-terms-fields";
+import { MoneyInput } from "@/components/properties/money-input";
+import { currencySymbols } from "@/lib/currencies";
 import { UseFormReturn } from "react-hook-form";
 import { EditFormValues } from "@/app/landlord/properties/[id]/edit/edit-schemas";
 
 import { PROPERTY_TYPES } from "@/types/property-types";
-import { RentPeriodToggle } from "@/components/properties/rent-period-toggle";
 import {
   Tooltip,
   TooltipContent,
@@ -37,15 +39,7 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
   handleCurrencyChange,
 }) => {
   return (
-    <div className="space-y-10">
-      <div className="inline-flex items-center gap-4">
-        <div className="h-10 w-10 md:h-12 md:w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
-          <Sparkles className="h-5 w-5 md:h-6 md:w-6" />
-        </div>
-        <h3 className="font-headline text-xl md:text-3xl font-bold tracking-tight">
-          Basics
-        </h3>
-      </div>
+    <div className="space-y-6">
 
       <div className="grid grid-cols-1 gap-8 md:gap-8">
         <FormField
@@ -53,14 +47,14 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
           name="title"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                Property Name
+              <FormLabel>
+                Listing title
               </FormLabel>
               <FormControl>
                 <Input
-                  placeholder="e.g., NICE 2-BEDROOM APARTMENT"
+                  placeholder="e.g. Self-contain near UNILAG gate, Akoka"
                   {...field}
-                  className="h-16 md:h-20 rounded-2xl md:rounded-3xl bg-muted/20 border border-transparent focus-visible:border-primary/20 text-lg md:text-2xl font-bold tracking-tight"
+                  
                 />
               </FormControl>
               <FormMessage />
@@ -72,14 +66,14 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+              <FormLabel>
                 Description
               </FormLabel>
               <FormControl>
                 <Textarea
                   placeholder="Write a short description of the property..."
                   {...field}
-                  className="min-h-[150px] md:min-h-[200px] rounded-2xl md:rounded-3xl bg-muted/20 border border-transparent focus-visible:border-primary/20 text-xs md:text-sm font-medium p-4 md:p-6 italic"
+                  className="min-h-[150px]"
                 />
               </FormControl>
               <FormMessage />
@@ -87,42 +81,28 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="rentPeriod"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                Rent is charged
-              </FormLabel>
-              <FormControl>
-                <RentPeriodToggle value={field.value} onChange={field.onChange} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <FormField
             control={form.control}
             name="price"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                  {form.watch("rentPeriod") === "month" ? "Price per month" : "Price per year"}
-                </FormLabel>
+                <FormLabel>Rent</FormLabel>
                 <FormControl>
-                  <Input
-                    type="number"
-                    placeholder="1200"
-                    {...field}
-                    className="h-16 md:h-20 rounded-2xl md:rounded-3xl bg-muted/20 border border-transparent focus-visible:border-primary/20 text-xl md:text-3xl font-bold text-primary"
+                  <MoneyInput
+                    name={field.name}
+                    ref={field.ref}
+                    onBlur={field.onBlur}
+                    value={field.value || ""}
+                    onChange={field.onChange}
+                    symbol={currencySymbols[form.watch("currency")] ?? form.watch("currency")}
+                    suffix={form.watch("rentPeriod") ? `per ${form.watch("rentPeriod")}` : undefined}
+                    placeholder="0"
                   />
                 </FormControl>
                 <div className="mt-2 flex items-start gap-2 text-amber-600 bg-amber-500/10 p-4 rounded-xl border border-amber-500/10">
                   <AlertCircle className="h-4 w-4 shrink-0" />
-                  <p className="text-xs font-bold leading-tight uppercase tracking-tight">
+                  <p className="text-xs font-bold leading-tight tracking-tight">
                     Price changes apply to <strong>future</strong> tenants.
                     Active tenants won't see new prices until their lease ends.
                   </p>
@@ -137,7 +117,7 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
               name="currency"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                  <FormLabel>
                     Currency
                   </FormLabel>
                   <Select
@@ -145,13 +125,13 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
                     value={field.value}
                   >
                     <FormControl>
-                      <SelectTrigger className="h-16 md:h-20 rounded-2xl md:rounded-3xl bg-muted/20 border border-transparent focus:ring-0 text-sm md:text-base font-bold uppercase tracking-wider">
-                        <SelectValue placeholder="Protocol" />
+                      <SelectTrigger>
+                        <SelectValue placeholder="Currency" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent className="rounded-2xl border font-semibold text-xs uppercase">
-                      <SelectItem value="USD">USD ($)</SelectItem>
+                    <SelectContent className="rounded-lg">
                       <SelectItem value="NGN">NGN (₦)</SelectItem>
+                      <SelectItem value="USD">USD ($)</SelectItem>
                       <SelectItem value="GHS">GHS (₵)</SelectItem>
                       <SelectItem value="KES">KES (KSh)</SelectItem>
                       <SelectItem value="GBP">GBP (£)</SelectItem>
@@ -167,20 +147,20 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
               name="type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                  <FormLabel>
                     Property Type
                   </FormLabel>
                   <Select
-                    onValueChange={field.onChange}
+                    onValueChange={(v) => v && field.onChange(v)} /* Radix sends "" when the form resets */
                     defaultValue={field.value}
                     value={field.value}
                   >
                     <FormControl>
-                      <SelectTrigger className="h-16 md:h-20 rounded-2xl md:rounded-3xl bg-muted/20 border border-transparent focus:ring-0 text-sm md:text-base font-bold uppercase tracking-wider">
-                        <SelectValue placeholder="Class" />
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose a type" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent className="rounded-2xl border font-semibold text-xs uppercase">
+                    <SelectContent className="rounded-lg">
                       {PROPERTY_TYPES.map((type) => (
                         <SelectItem
                           key={type.value}
@@ -198,7 +178,7 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
                                   <Info className="h-3.5 w-3.5" />
                                 </div>
                               </TooltipTrigger>
-                              <TooltipContent className="max-w-[200px] font-bold text-xs uppercase tracking-wider text-primary p-4 rounded-xl border">
+                              <TooltipContent className="max-w-[220px] text-xs">
                                 <p>{type.description}</p>
                               </TooltipContent>
                             </Tooltip>
@@ -214,6 +194,7 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
           </div>
         </div>
       </div>
+      <RentTermsFields control={form.control} currencySymbol={currencySymbols[form.watch("currency")] ?? form.watch("currency")} />
     </div>
   );
 };
