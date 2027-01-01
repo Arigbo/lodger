@@ -460,6 +460,7 @@ export default function TenancyDetailPage() {
         propertyId={property.id}
         currency={property.currency}
         acceptsCardPayments={!!landlord?.acceptsCardPayments}
+        acceptsPaystack={!!landlord?.acceptsPaystack}
         metadata={{ type: lease.status === 'pending' ? 'Lease Activation' : 'Rent', leaseId: lease.id }}
       />
     </div>

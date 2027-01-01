@@ -48,9 +48,12 @@ export default function TermsOfServicePage() {
           honestly: real photos, the real price, and any fees.
         </li>
         <li>
-          Lodger may review listings and remove any that break these terms. We are building in-person checks of homes
-          and landlords. Until a listing is marked as checked, Lodger has not inspected it: visit the home and confirm
-          who you are dealing with before you pay.
+          Lodger may review listings and remove any that break these terms. A listing marked &quot;Visited by
+          Lodger&quot; was visited in person by someone from Lodger, who saw that the home matched the listing in the
+          month shown. A visit is not a guarantee of the home&apos;s condition after that date, and it does not check
+          the landlord&apos;s documents: that is what the &quot;Verified landlord&quot; badge means. Until a listing is
+          marked as visited, Lodger has not inspected it: visit the home and confirm who you are dealing with before
+          you pay.
         </li>
         <li>Never pay rent or deposits outside Lodger to someone you cannot verify. Report suspicious listings to us.</li>
       </ul>
@@ -58,19 +61,22 @@ export default function TermsOfServicePage() {
       <h2>4. Payments and fees</h2>
       <ul>
         <li>
-          Card payments are processed by Stripe under its own terms. Landlords who receive payouts must complete
-          Stripe&apos;s identity checks.
+          Online payments in naira (card, bank transfer and USSD) are processed by Paystack, and payments in other
+          currencies by Stripe, each under its own terms. Landlords who want online payments must add a bank account
+          in their name or their business&apos;s name, which we confirm with their bank through Paystack.
         </li>
         <li>
           {commissionPercent > 0 ? (
             <>
               Lodger keeps {commissionPercent}% of each rent payment made through the platform as its service fee, and the
-              landlord receives the rest. Landlords see the fee when they set a price.
+              landlord receives the rest, paid by Paystack or Stripe straight to the landlord&apos;s account. Lodger pays
+              the payment processor&apos;s charges out of its fee. Landlords see the fee when they set a price.
             </>
           ) : (
             <>
               Lodger charges no fee on rent during launch: the landlord receives the full amount of each rent payment
-              made through the platform. If we introduce a fee, we&apos;ll tell landlords before it applies, and they&apos;ll
+              made through the platform, less the payment processor&apos;s charge (Paystack&apos;s is currently capped at ₦2,000 per
+              payment), paid straight to the landlord&apos;s account. If we introduce a fee, we&apos;ll tell landlords before it applies, and they&apos;ll
               see it when they set a price.
             </>
           )}{" "}

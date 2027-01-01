@@ -19,7 +19,9 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes",
     "deploy:storage-rules": "firebase deploy --only storage",
-    "test:rules": "node scripts/test-rules.mjs"
+    "test:rules": "node scripts/test-rules.mjs",
+    "deploy:rules:sa": "scripts/firebase-sa.sh deploy --only firestore:rules,firestore:indexes",
+    "deploy:storage-rules:sa": "scripts/firebase-sa.sh deploy --only storage"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

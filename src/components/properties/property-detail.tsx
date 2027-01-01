@@ -42,6 +42,7 @@ import { SharePropertyModal } from "@/components/properties/share-property-modal
 import { ReportListingDialog } from "@/components/properties/report-listing-dialog";
 import { ModerationBanner } from "@/components/properties/moderation-banner";
 import { VerifiedLandlordBadge } from "@/components/properties/verified-landlord-badge";
+import { CheckedBadge, CheckStatusNote } from "@/components/properties/checked-badge";
 import { isListingLive } from "@/lib/listing-moderation";
 import { recordPropertyView } from "@/lib/property-views";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -410,7 +411,15 @@ function PropertyView({
       </header>
 
       {isOwner && <ModerationBanner property={property} className="mt-4" />}
-      {property.landlordVerifiedAt && <VerifiedLandlordBadge checkedAt={property.landlordVerifiedAt} className="mt-3" />}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {property.landlordVerifiedAt && <VerifiedLandlordBadge checkedAt={property.landlordVerifiedAt} />}
+        <CheckedBadge property={property} />
+      </div>
+      {!isOwner && (
+        <div className="mt-3">
+          <CheckStatusNote property={property} />
+        </div>
+      )}
 
       {property.images?.length || property.videos?.length ? (
       <PropertyGallery

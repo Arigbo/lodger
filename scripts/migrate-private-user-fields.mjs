@@ -30,7 +30,7 @@
 import admin from 'firebase-admin';
 
 // Keep in sync with src/lib/user-fields.ts.
-const PRIVATE_FIELDS = ['email', 'phone', 'legalName', 'stripeAccountId', 'stripeDetailsSubmitted', 'banned', 'bookmarkedPropertyIds'];
+const PRIVATE_FIELDS = ['email', 'phone', 'legalName', 'stripeAccountId', 'stripeDetailsSubmitted', 'banned', 'bookmarkedPropertyIds', 'paystackSubaccountCode', 'payoutAccount', 'referralSource', 'referralDetail'];
 const OPEN_LEASE_STATUSES = new Set(['active', 'pending', 'terminating']);
 const PAGE_SIZE = 200;
 

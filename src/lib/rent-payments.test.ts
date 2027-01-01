@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CARD_MAX_MINOR_UNITS,
   exceedsCardLimit,
+  HALF_YEAR,
   isValidRentPeriods,
   leaseLengthMonths,
   maxRentPeriods,
@@ -55,7 +56,7 @@ describe('how many periods can be paid at once', () => {
     expect(maxRentPeriods(yearly, 6)).toBe(1);
     expect(maxRentPeriods(yearly, 24)).toBe(2);
     expect(maxRentPeriods(yearly, 60)).toBe(3);
-    expect(rentPeriodOptions(yearly, 24)).toEqual([1, 2]);
+    expect(rentPeriodOptions(yearly, 24)).toEqual([HALF_YEAR, 1, 2]);
   });
 
   it('validates the chosen count', () => {
@@ -167,5 +168,30 @@ describe('rentChargeFor', () => {
     expect(rentChargeFor({ uid: 'stu', lease, property, periods: 2 })).toMatchObject({ ok: false, status: 400 });
     expect(rentChargeFor({ uid: 'stu', lease, property, periods: '1' })).toMatchObject({ ok: false, status: 400 });
     expect(rentChargeFor({ uid: 'stu', lease, property: { ...property, price: 0 }, periods: 1 })).toMatchObject({ ok: false, status: 400 });
+  });
+});
+
+describe('half a year of yearly rent', () => {
+  it('is offered first for yearly rent, never for monthly', () => {
+    expect(rentPeriodOptions(yearly, 12)).toEqual([HALF_YEAR, 1]);
+    expect(rentPeriodOptions(yearly, 24)).toEqual([HALF_YEAR, 1, 2]);
+    expect(rentPeriodOptions(monthly)).not.toContain(HALF_YEAR);
+  });
+  it('costs half the yearly rent and covers six months', () => {
+    expect(isValidRentPeriods(yearly, HALF_YEAR, 12)).toBe(true);
+    expect(isValidRentPeriods(monthly, HALF_YEAR)).toBe(false);
+    expect(rentPaymentAmount(yearly, HALF_YEAR)).toBe(yearly.price / 2);
+    expect(rentPaymentAmount(monthly, HALF_YEAR)).toBe(0);
+    expect(monthsCovered(yearly, HALF_YEAR)).toBe(6);
+    expect(periodCountText(yearly, HALF_YEAR)).toBe('half a year');
+  });
+  it('is accepted by rentChargeFor', () => {
+    const charge = rentChargeFor({
+      uid: 'stu',
+      lease: { tenantId: 'stu', landlordId: 'land', propertyId: 'p1', status: 'active', tenantSigned: true },
+      property: { ...yearly, landlordId: 'land' },
+      periods: HALF_YEAR,
+    });
+    expect(charge).toMatchObject({ ok: true, amount: yearly.price / 2, months: 6, type: 'Rent' });
   });
 });

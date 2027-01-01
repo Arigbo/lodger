@@ -30,6 +30,10 @@ export type Property = {
     currentTenantId?: string | null;
     leaseStartDate?: string | null; // YYYY-MM-DD
     leaseTemplate?: string;
+    /** Set only by a Lodger admin after an in-person check of the home and landlord. */
+    checkedAt?: string | null;
+    checkedBy?: string | null;
+    checkNote?: string | null;
     /** How rent is paid. Older listings have none and mean monthly. */
     rentPeriod?: 'month' | 'year';
     /** Refundable caution fee (security deposit), in the listing's currency. */

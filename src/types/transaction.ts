@@ -10,6 +10,12 @@ export type Transaction = {
     status: 'Completed' | 'Pending' | 'Failed' | 'Pending Verification';
     paymentMethod?: string;
     paymentIntentId?: string;
+    /** Paystack payment reference. */
+    paymentReference?: string;
+    leaseId?: string;
+    /** Lodger's fee and the landlord's share of an online payment. */
+    platformFee?: number;
+    landlordShare?: number;
     months?: number;
     // Backward compatibility
     /** Legacy field name used by older offline-payment records. */

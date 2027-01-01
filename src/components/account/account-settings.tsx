@@ -9,6 +9,9 @@ import { useUser } from "@/firebase";
 import { DeleteAccount } from "./delete-account";
 import { PasswordForm } from "./password-form";
 import { PayoutsCard } from "./payouts-card";
+import { PayoutAccountCard } from "@/components/payments/payout-account-card";
+import { siteConfig } from "@/config/site";
+import { feeSummary } from "@/lib/platform-fee";
 import { ProfileCard } from "./profile-card";
 import { ProfileForm } from "./profile-form";
 import { SettingsSection } from "./settings-section";
@@ -63,7 +66,17 @@ export function AccountSettings() {
       )}
 
       {isLandlord && (
-        <SettingsSection id="payouts" title="Payouts" description="Get rent paid by card straight into your bank account, via Stripe.">
+        <SettingsSection
+          id="payouts"
+          title="Payouts"
+          description={`Students pay naira rent online by card, bank transfer or USSD through Paystack, straight into this bank account. ${feeSummary(siteConfig.platformCommissionRate)}`}
+        >
+          <PayoutAccountCard payoutAccount={profile.payoutAccount} />
+        </SettingsSection>
+      )}
+
+      {isLandlord && (
+        <SettingsSection id="card-payouts" title="International card payments" description="For rent in currencies other than naira: get card payments into your bank account, via Stripe.">
           <PayoutsCard profile={profile} />
         </SettingsSection>
       )}

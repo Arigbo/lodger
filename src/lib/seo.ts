@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { Property } from '@/types';
 import { absoluteUrl, siteConfig } from '@/config/site';
+import { rentPeriodOf } from '@/lib/rent';
 
 /** Trims text to a meta-description friendly length on a word boundary. */
 export function truncate(text: string, max = 160): string {
@@ -111,7 +112,7 @@ export function propertyJsonLd(property: Property) {
         '@type': 'UnitPriceSpecification',
         price: property.price,
         priceCurrency: property.currency || 'NGN',
-        unitText: 'MONTH',
+        unitText: rentPeriodOf(property) === 'year' ? 'YEAR' : 'MONTH',
       },
     },
   };

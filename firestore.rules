@@ -21,7 +21,7 @@ service cloud.firestore {
     function isAdmin() {
       return signedIn() && (
         // Only a verified email counts: anyone can create an unverified account with any address.
-        (request.auth.token.email == 'admin@lodger.com' && request.auth.token.email_verified == true) ||
+        (request.auth.token.get('email', '') == 'admin@lodger.com' && request.auth.token.get('email_verified', false) == true) ||
         exists(/databases/$(database)/documents/admin_users/$(request.auth.uid))
       );
     }
@@ -40,15 +40,16 @@ service cloud.firestore {
     // never be written to the public profile. Keep in sync with
     // src/lib/user-fields.ts.
     function ownerPrivateFields() {
-      return ['email', 'phone', 'legalName', 'bookmarkedPropertyIds'];
+      return ['email', 'phone', 'legalName', 'bookmarkedPropertyIds', 'referralSource', 'referralDetail'];
     }
     function serverPrivateFields() {
-      return ['banned', 'stripeAccountId', 'stripeDetailsSubmitted', 'upheldReports'];
+      // The Paystack payout account is set by the server after the bank confirms it.
+      return ['banned', 'stripeAccountId', 'stripeDetailsSubmitted', 'upheldReports', 'paystackSubaccountCode', 'payoutAccount'];
     }
     // Public profile fields only admins / the server may set. `verifiedLandlord`
     // is the Verified landlord badge (set in lodger-admin after a document check).
     function serverPublicFields() {
-      return ['role', 'acceptsCardPayments', 'deleted', 'deletedAt', 'verifiedLandlord'];
+      return ['role', 'acceptsCardPayments', 'acceptsPaystack', 'deleted', 'deletedAt', 'verifiedLandlord'];
     }
 
     // Admins can read and write everything.
@@ -68,7 +69,7 @@ service cloud.firestore {
       allow create: if isSelf(userId)
         && request.resource.data.role in ['student', 'landlord']
         && !request.resource.data.keys().hasAny(
-             ownerPrivateFields().concat(serverPrivateFields()).concat(['acceptsCardPayments', 'deleted', 'deletedAt', 'verifiedLandlord']));
+             ownerPrivateFields().concat(serverPrivateFields()).concat(['acceptsCardPayments', 'acceptsPaystack', 'deleted', 'deletedAt', 'verifiedLandlord']));
       // Role, moderation and payment flags can only be changed by admins / the
       // server. Owners may remove private fields left here by older versions
       // of the app, but never add or change them.
@@ -111,7 +112,8 @@ service cloud.firestore {
     // moderation fields. Keep these lists in sync with LISTING_SERVER_FIELDS
     // and LISTING_GATED_FIELDS in src/lib/listing-moderation.ts.
     function listingServerFields() {
-      return ['moderationStatus', 'verification', 'landlordVerifiedAt'];
+      // checkedAt/checkedBy/checkNote: the "Visited by Lodger" mark, set by an admin.
+      return ['moderationStatus', 'verification', 'landlordVerifiedAt', 'checkedAt', 'checkedBy', 'checkNote'];
     }
     // Changing these re-runs the checks, so only the server may write them.
     function listingGatedFields() {
@@ -308,11 +310,15 @@ service cloud.firestore {
                resource.data.tenantId == request.auth.uid;
       }
       allow read: if signedIn() && isTransactionParty();
+      // Tenants can only report a payment for the landlord to confirm; completed
+      // online payments are written by the server after the processor confirms them.
       allow create: if signedIn() && (
         request.resource.data.landlordId == request.auth.uid ||
-        request.resource.data.tenantId == request.auth.uid
+        (request.resource.data.tenantId == request.auth.uid &&
+          request.resource.data.status in ['Pending', 'Pending Verification'])
       );
-      allow update: if signedIn() && isTransactionParty();
+      allow update: if signedIn() && resource.data.landlordId == request.auth.uid &&
+        request.resource.data.landlordId == request.auth.uid;
       allow delete: if false;
     }
 

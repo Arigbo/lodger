@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Building, CreditCard, Lock, CheckCircle } from 'lucide-react';
+import { Building, CreditCard, Landmark, Lock, CheckCircle } from 'lucide-react';
 import { cn, formatPrice } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore } from '@/firebase';
@@ -44,7 +44,7 @@ interface PaymentDialogProps {
   isOpen: boolean;
   onClose: () => void;
   /** `months` is how many months the payment covers (12 per year of yearly rent). */
-  onPaymentSuccess: (details: { months: number, method: 'Offline' | 'Stripe', amount: number, transactionId?: string }) => void;
+  onPaymentSuccess: (details: { months: number, method: 'Offline' | 'Stripe' | 'Paystack', amount: number, transactionId?: string }) => void;
   /** The listing's rent terms: the price is per month or per year (`rentPeriod`). */
   rent: Pick<Property, 'price'> & Partial<Pick<Property, 'rentPeriod' | 'leaseMonths'>>;
   /** The lease being paid for; card payments are priced from it on the server. */
@@ -58,6 +58,8 @@ interface PaymentDialogProps {
   currency?: string;
   /** Whether the landlord has a Stripe account, so card payment can be offered. */
   acceptsCardPayments?: boolean;
+  /** Whether the landlord has a Paystack payout account, so naira rent can be paid online. */
+  acceptsPaystack?: boolean;
   metadata?: Record<string, string | number | undefined>;
 }
 
@@ -74,12 +76,13 @@ export default function PaymentDialog({
   propertyId,
   currency = 'NGN',
   acceptsCardPayments = false,
+  acceptsPaystack = false,
   metadata = {},
 }: PaymentDialogProps) {
   const [step, setStep] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
   const [periods, setPeriods] = useState(1);
-  const [paymentMethod, setPaymentMethod] = useState<'Offline' | 'Stripe'>('Offline');
+  const [paymentMethod, setPaymentMethod] = useState<'Offline' | 'Stripe' | 'Paystack'>('Offline');
   const [createdTransactionId, setCreatedTransactionId] = useState<string | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const { toast } = useToast();
@@ -92,6 +95,27 @@ export default function PaymentDialog({
   const totalAmount = rentPaymentAmount(rent, periods);
   const months = monthsCovered(rent, periods);
   const cardTooLarge = exceedsCardLimit(totalAmount);
+  // Naira rent goes through Paystack (card, bank transfer, USSD); Stripe is for other currencies.
+  const canPayWithPaystack = acceptsPaystack && currency.toUpperCase() === 'NGN';
+  const showStripe = acceptsCardPayments && !canPayWithPaystack;
+
+  /** Sends the student to Paystack's checkout; they come back to /payments/paystack/callback. */
+  const startPaystackCheckout = async () => {
+    setPaymentMethod('Paystack');
+    setIsProcessing(true);
+    try {
+      // The server prices the payment from the stored lease and listing.
+      const { authorizationUrl } = await apiPost<{ authorizationUrl: string }>('/api/paystack/initialize', { leaseId, periods });
+      window.location.assign(authorizationUrl);
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Payment error',
+        description: getErrorMessage(error) || 'Could not start the payment. Please try again.',
+      });
+      setIsProcessing(false);
+    }
+  };
 
   const handleOfflinePayment = async () => {
     setIsProcessing(true);
@@ -243,7 +267,7 @@ export default function PaymentDialog({
                     </Label>
                     <Select
                       value={periods.toString()}
-                      onValueChange={(val) => setPeriods(parseInt(val, 10))}
+                      onValueChange={(val) => setPeriods(Number(val))}
                       disabled={periodOptions.length < 2}
                     >
                       <SelectTrigger id="rent-periods" className="h-11 rounded-2xl border-muted/20 bg-muted/5 font-bold text-xl px-6 focus:ring-primary/20">
@@ -264,7 +288,7 @@ export default function PaymentDialog({
                       {formatPrice(totalAmount, currency)}
                     </p>
                     <p className="text-xs font-bold text-muted-foreground/60">
-                      {periods} x {formatPrice(rent.price, currency)} a {unit}
+                      {periodCountText(rent, periods)} at {formatPrice(rent.price, currency)} a {unit}
                     </p>
                   </div>
                 </div>
@@ -284,12 +308,35 @@ export default function PaymentDialog({
                 </div>
 
                 <div className="grid grid-cols-1 gap-4">
-                  {acceptsCardPayments && cardTooLarge && (
+                  {canPayWithPaystack && (
+                    <button
+                      onClick={startPaystackCheckout}
+                      disabled={isProcessing}
+                      className="flex items-center justify-between p-6 rounded-2xl border border-primary/30 bg-primary/5 hover:border-primary transition-all text-left group disabled:opacity-50"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="h-12 w-12 rounded-2xl bg-primary text-white flex items-center justify-center">
+                          <Landmark className="h-6 w-6" />
+                        </div>
+                        <div>
+                          <p className="font-bold text-lg">Pay online</p>
+                          <p className="text-xs text-muted-foreground">Card, bank transfer or USSD, secured by Paystack. Recorded straight away.</p>
+                        </div>
+                      </div>
+                      {isProcessing && paymentMethod === 'Paystack' ? (
+                        <div className="h-5 w-5 border border-primary border-t-transparent animate-spin rounded-full" />
+                      ) : (
+                        <CheckCircle className="h-6 w-6 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+                      )}
+                    </button>
+                  )}
+
+                  {showStripe && cardTooLarge && (
                     <p className="rounded-2xl border border-muted/10 p-4 text-sm text-muted-foreground">
                       {formatPrice(totalAmount, currency)} is more than a single card payment allows. Pay by bank transfer instead.
                     </p>
                   )}
-                  {acceptsCardPayments && !cardTooLarge && (
+                  {showStripe && !cardTooLarge && (
                     <button
                       onClick={() => {
                         setPaymentMethod('Stripe');
@@ -328,7 +375,7 @@ export default function PaymentDialog({
                       </div>
                       <div>
                         <p className="font-bold text-lg">Direct / Offline Payment</p>
-                        <p className="text-xs text-muted-foreground">Pay directly to landlord (Bank transfer, etc.)</p>
+                        <p className="text-xs text-muted-foreground">Pay the landlord yourself. Lodger can&apos;t refund or recover offline payments.</p>
                       </div>
                     </div>
                     <CheckCircle className="h-6 w-6 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />

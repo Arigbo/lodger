@@ -17,6 +17,14 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const MAX_MONTHS_AT_ONCE = 12;
 /** Most years a student can pay ahead in one go when rent is yearly (never past the lease). */
 export const MAX_YEARS_AT_ONCE = 3;
+/**
+ * Yearly rent can also be paid half a year at a time: `periods` is then 0.5
+ * (six months at half the yearly price). Monthly rent is always whole months.
+ */
+export const HALF_YEAR = 0.5;
+
+/** Whether `periods` is the half-year choice on a yearly listing. */
+const isHalfYear = (p: Partial<RentTerms>, periods: unknown) => periods === HALF_YEAR && rentPeriodOf(p) === 'year';
 
 /**
  * Stripe takes at most eight digits in the smallest currency unit
@@ -50,18 +58,22 @@ export function maxRentPeriods(p: Partial<RentTerms>, leaseMonths = 12): number 
   return Math.min(MAX_YEARS_AT_ONCE, Math.max(1, Math.round(leaseMonths / 12)));
 }
 
-/** The choices for the "how much are you paying" picker: [1, 2, …, max]. */
-export const rentPeriodOptions = (p: Partial<RentTerms>, leaseMonths = 12) =>
-  Array.from({ length: maxRentPeriods(p, leaseMonths) }, (_, i) => i + 1);
+/** The choices for the "how much are you paying" picker: [1, 2, …, max], with half a year first for yearly rent. */
+export const rentPeriodOptions = (p: Partial<RentTerms>, leaseMonths = 12) => [
+  ...(rentPeriodOf(p) === 'year' ? [HALF_YEAR] : []),
+  ...Array.from({ length: maxRentPeriods(p, leaseMonths) }, (_, i) => i + 1),
+];
 
 export function isValidRentPeriods(p: Partial<RentTerms>, periods: unknown, leaseMonths = 12): periods is number {
+  if (isHalfYear(p, periods)) return true;
   return typeof periods === 'number' && Number.isInteger(periods) && periods >= 1 && periods <= maxRentPeriods(p, leaseMonths);
 }
 
-/** What the student pays for `periods` rent periods: the listed price × periods. 0 for bad input. */
+/** What the student pays for `periods` rent periods: the listed price × periods (half for half a year). 0 for bad input. */
 export function rentPaymentAmount(p: RentTerms, periods: number): number {
   const price = Number(p.price);
-  if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(periods) || periods < 1) return 0;
+  if (!Number.isFinite(price) || price <= 0) return 0;
+  if (!isHalfYear(p, periods) && (!Number.isInteger(periods) || periods < 1)) return 0;
   return Math.round(price * periods * 100) / 100;
 }
 
@@ -70,6 +82,7 @@ export const monthsCovered = (p: Partial<RentTerms>, periods: number) => periods
 
 /** "1 month", "3 months", "1 year", "2 years". */
 export function periodCountText(p: Partial<RentTerms>, periods: number): string {
+  if (isHalfYear(p, periods)) return 'half a year';
   const unit = rentPeriodOf(p);
   return `${periods} ${unit}${periods === 1 ? '' : 's'}`;
 }

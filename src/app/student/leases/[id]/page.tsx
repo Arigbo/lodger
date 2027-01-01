@@ -321,6 +321,7 @@ export default function StudentLeasePage() {
           propertyId={lease.propertyId}
           currency={property.currency}
           acceptsCardPayments={!!landlord?.acceptsCardPayments}
+          acceptsPaystack={!!landlord?.acceptsPaystack}
           metadata={{ type: 'Lease Activation', leaseId: lease.id }}
         />
       )}

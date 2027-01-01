@@ -19,7 +19,8 @@ export type NotificationType =
     | 'LEASE_EXPIRED'
     | 'LEASE_TERMS_CHANGED'
     | 'PROPERTY_OCCUPIED'
-    | 'TENANCY_TERMINATING';
+    | 'TENANCY_TERMINATING'
+    | 'PAYMENT_RECEIVED';
 
 export interface NotificationPayload {
     toUserId: string;
@@ -114,6 +115,12 @@ const TEMPLATES: Record<NotificationType, Template> = {
         message: ({ tenant, property }) => `${tenant} left a review for ${property}.`,
         level: 'info',
         defaultLink: '/landlord/properties',
+    },
+    PAYMENT_RECEIVED: {
+        title: 'Rent received',
+        message: ({ tenant, property }) => `${tenant} paid rent for ${property} through Lodger.`,
+        level: 'success',
+        defaultLink: '/landlord/transactions',
     },
     OFFLINE_PAYMENT_PENDING: {
         title: 'Offline payment submitted',

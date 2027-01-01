@@ -67,7 +67,7 @@ describe('lease names and signatures', () => {
         expect(text).not.toMatch(/Nill|\{\{/);
         expect(text).toContain('Landlord: Grace N. Okafor');
         expect(text).toContain('Tenant: Ngozi Eze');
-        expect(text).toContain('₦540,000 a year, paid in full before the Tenant moves in');
+        expect(text).toContain('₦540,000 a year, paid before the Tenant moves in and before the start of each further year of the tenancy, either in full or in two equal halves');
         expect(text).toContain('caution fee of ₦50,000');
         expect(text).toContain('- Quiet hours 10pm to 6am, weekdays');
     });

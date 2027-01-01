@@ -66,7 +66,7 @@ export function generateLeaseText(template: string, data: LeaseData): string {
         '{{RENT}}': rentText(property),
         '{{RENT_PERIOD}}': rentPeriodOf(property),
         '{{RENT_DUE}}': rentPeriodOf(property) === 'year'
-            ? 'paid in full before the Tenant moves in, and before the start of each further year of the tenancy'
+            ? 'paid before the Tenant moves in and before the start of each further year of the tenancy, either in full or in two equal halves, the second due six months after the first'
             : 'due on the 1st day of each month',
         '{{LEASE_LENGTH}}': leaseLengthText(property),
         '{{SECURITY_DEPOSIT}}': caution ?? 'None',

@@ -23,7 +23,7 @@ export const siteConfig = {
     'list property for students',
   ],
   blogUrl: 'https://lodger-blog.vercel.app/',
-  supportEmail: 'support@lodger.com',
+  supportEmail: 'jesse.arigbo.aedeveloper@gmail.com',
   supportWhatsApp: 'https://wa.me/2348109432202',
   supportPhone: '08109432202',
   /**
@@ -34,8 +34,8 @@ export const siteConfig = {
     entity: 'Lodger',
     address: 'Port Harcourt, Rivers State, Nigeria',
     /** Where privacy requests and complaints go. Must be an inbox the team reads. */
-    privacyEmail: 'support@lodger.com',
-    lastUpdated: 'December 31, 2026',
+    privacyEmail: 'jesse.arigbo.aedeveloper@gmail.com',
+    lastUpdated: 'January 1, 2027',
   },
   /**
    * Share of each card rent payment Lodger keeps (0.2 = 20%). 0 during launch:

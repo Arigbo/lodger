@@ -8,6 +8,7 @@ import { SafeImage } from "@/components/shared/safe-image";
 import { optimizedImageProps } from "@/config/images";
 import { listingCover } from "@/lib/listing-images";
 import { VerifiedLandlordBadge } from "@/components/properties/verified-landlord-badge";
+import { CheckedBadge } from "@/components/properties/checked-badge";
 import { setPropertyBookmarked, useFirestore, useUser } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { cn, formatPrice } from "@/lib/utils";
@@ -129,6 +130,7 @@ export default function PropertyCard({ property, as = "link", className, priorit
         </p>
         <p className="mt-0.5 text-sm text-muted-foreground">{facts.join(" · ")}</p>
         {property.landlordVerifiedAt && <VerifiedLandlordBadge checkedAt={property.landlordVerifiedAt} asLink={false} className="mt-1.5 self-start" />}
+        <CheckedBadge property={property} className="mt-1.5 self-start" />
         <p className="mt-auto pt-2">
           <span className="font-semibold">{formatPrice(property.price, property.currency)}</span>
           <span className="text-sm text-muted-foreground"> {perPeriod(property)}</span>

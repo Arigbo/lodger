@@ -21,6 +21,10 @@ export const PRIVATE_PROFILE_FIELDS = [
   'banned',
   'bookmarkedPropertyIds',
   'upheldReports',
+  'paystackSubaccountCode',
+  'payoutAccount',
+  'referralSource',
+  'referralDetail',
 ] as const satisfies readonly (keyof PrivateUserDetails)[];
 
 /** Private fields only admins and the server may write. */
@@ -29,12 +33,15 @@ export const SERVER_ONLY_PRIVATE_FIELDS = [
   'stripeAccountId',
   'stripeDetailsSubmitted',
   'upheldReports',
+  'paystackSubaccountCode',
+  'payoutAccount',
 ] as const satisfies readonly (keyof PrivateUserDetails)[];
 
 /** Public fields only admins and the server may write. */
 export const SERVER_ONLY_PUBLIC_FIELDS = [
   'role',
   'acceptsCardPayments',
+  'acceptsPaystack',
   'deleted',
   'deletedAt',
   'verifiedLandlord',

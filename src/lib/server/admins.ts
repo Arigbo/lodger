@@ -1,5 +1,7 @@
 import 'server-only';
+import type { DecodedIdToken } from 'firebase-admin/auth';
 import { getAdminDb } from '@/firebase/admin';
+import { ApiError, requireUser } from '@/lib/server/api';
 
 /**
  * Admin accounts by email, from ADMIN_EMAILS (comma-separated). An email only
@@ -21,4 +23,13 @@ export async function isAdmin(uid: string, email?: string, emailVerified?: boole
     db.collection('admin_users').doc(uid).get(),
   ]);
   return user.data()?.role === 'admin' || adminRecord.exists;
+}
+
+/** Verifies the caller is signed in and an admin. */
+export async function requireAdmin(request: Request): Promise<DecodedIdToken> {
+  const token = await requireUser(request);
+  if (!(await isAdmin(token.uid, token.email, token.email_verified))) {
+    throw new ApiError(403, 'Admins only.');
+  }
+  return token;
 }

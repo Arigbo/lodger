@@ -11,6 +11,7 @@ export function formatPrice(price: number, currency: string = "NGN") {
     return new Intl.NumberFormat("en-NG", {
         style: "currency",
         currency: currency,
+        // "₦450,000" rather than "NGN 450,000"; USD stays "$".
         currencyDisplay: "narrowSymbol",
         minimumFractionDigits: 0,
         maximumFractionDigits: 2,

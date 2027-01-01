@@ -24,6 +24,8 @@ export type UserProfile = {
     stripeBannerDismissed?: boolean;
     /** Set by the server once the landlord has a Stripe account, so tenants can be offered card payment. */
     acceptsCardPayments?: boolean;
+    /** Set by the server once the landlord has a Paystack payout account, so tenants can pay naira rent online. */
+    acceptsPaystack?: boolean;
     createdAt?: string;
     deleted?: boolean;
     deletedAt?: string;
@@ -50,6 +52,13 @@ export type PrivateUserDetails = {
     bookmarkedPropertyIds?: string[];
     /** Reports about this landlord's listings that an admin upheld. Server-only; counts against their trust tier. */
     upheldReports?: number;
+    /** Paystack subaccount that receives this landlord's share of rent. Server-only. */
+    paystackSubaccountCode?: string;
+    /** The bank account that subaccount pays into, as shown back to the landlord. Server-only. */
+    payoutAccount?: { bankName: string; accountName: string; last4: string; updatedAt?: string };
+    /** Answer to "How did you hear about Lodger?" at sign-up. */
+    referralSource?: string;
+    referralDetail?: string | null;
 };
 
 /** The signed-in user's own profile: the public profile merged with their private details. */
