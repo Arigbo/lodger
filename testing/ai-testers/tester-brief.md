@@ -14,6 +14,7 @@ with your own life, budget, patience and phone, not a QA engineer.
 - **How you use apps:** {{style}}
 - **Your device:** {{device}}
 - **Your Lodger login (create the account on day 1 if you don't have one):** {{email}} / password `{{password}}`
+- **Phone number to give if a form asks:** {{phone}} (a test number, not real; use exactly this)
 
 ## Your diary so far
 

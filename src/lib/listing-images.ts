@@ -2,8 +2,8 @@ import type { Property } from "@/types";
 
 /**
  * Listing photo rules, shared by the new-listing wizard, the listing editor
- * and the pages students see. firestore.rules enforces the same minimum when
- * a listing is created (keep MIN_LISTING_PHOTOS in sync with it).
+ * and the pages students see. The publish gate (POST /api/properties/publish)
+ * enforces the minimum on the server; browsers can't write photos directly.
  */
 export const MIN_LISTING_PHOTOS = 3;
 

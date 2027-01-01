@@ -2,7 +2,7 @@
 
 Lodger is a student-housing marketplace. Students find verified homes near campus, request to rent, sign leases and pay rent online. Landlords list properties, manage requests, tenants, maintenance and payouts from one dashboard.
 
-**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS + shadcn/ui · Firebase (Auth, Firestore, Storage) · Stripe Connect · Upstash Redis · Google Gemini.
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS + shadcn/ui · Firebase (Auth, Firestore, Storage) · Stripe Connect · Upstash Redis · Claude API (photo and video checks).
 
 ---
 
@@ -84,7 +84,7 @@ Lodger runs without Firebase's paid Blaze plan:
 | Photos and videos | **Cloudinary free plan.** This is the default (`NEXT_PUBLIC_MEDIA_PROVIDER=cloudinary`). New Firebase Storage buckets need Blaze. See [`docs/media-storage.md`](docs/media-storage.md). |
 | Hosting (pages and API routes) | **Vercel Hobby** (free). Import the repo, add the variables from `.env.example`, and deploy. Firebase App Hosting and Cloud Functions need Blaze. |
 | Rate limiting | Upstash Redis free tier (optional; without it, limits are kept in memory). |
-| Image moderation | Gemini API free tier via `GOOGLE_GENAI_API_KEY` (optional; uploads go through unchecked without it). |
+| Photo and video checks | Claude API via `ANTHROPIC_API_KEY` (paid per check; optional: without it listings publish marked "photos not checked"). See [`docs/listing-verification.md`](docs/listing-verification.md). |
 | Card payments | Stripe has no monthly fee; it takes a cut of each payment. Bank-transfer payments work without Stripe. |
 
 If you upgrade to Blaze later, `apphosting.yaml` already maps the secrets for Firebase App Hosting (`scripts/setup-firebase-secrets.ps1` creates them).

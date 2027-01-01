@@ -20,6 +20,7 @@ export const PRIVATE_PROFILE_FIELDS = [
   'stripeDetailsSubmitted',
   'banned',
   'bookmarkedPropertyIds',
+  'upheldReports',
 ] as const satisfies readonly (keyof PrivateUserDetails)[];
 
 /** Private fields only admins and the server may write. */
@@ -27,6 +28,7 @@ export const SERVER_ONLY_PRIVATE_FIELDS = [
   'banned',
   'stripeAccountId',
   'stripeDetailsSubmitted',
+  'upheldReports',
 ] as const satisfies readonly (keyof PrivateUserDetails)[];
 
 /** Public fields only admins and the server may write. */
@@ -35,6 +37,7 @@ export const SERVER_ONLY_PUBLIC_FIELDS = [
   'acceptsCardPayments',
   'deleted',
   'deletedAt',
+  'verifiedLandlord',
 ] as const satisfies readonly (keyof UserProfile)[];
 
 export type PrivateProfileField = (typeof PRIVATE_PROFILE_FIELDS)[number];

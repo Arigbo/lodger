@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { getAdminDb, isAdminConfigured } from '@/firebase/admin';
+import { isListingLive } from '@/lib/listing-moderation';
 import type { Property } from '@/types';
 
 /**
@@ -57,7 +58,9 @@ const cachedAvailableProperties = unstable_cache(
       .where('status', '==', 'available')
       .limit(limit)
       .get();
-    return snap.docs.map((doc) => toProperty(doc.id, doc.data()));
+    // Only listings that passed the publish gate (or predate it: no status means live).
+    // Filtered here rather than in the query because Firestore can't match a missing field.
+    return snap.docs.filter((doc) => isListingLive(doc.data())).map((doc) => toProperty(doc.id, doc.data()));
   },
   ['available-properties'],
   { revalidate: LISTINGS_TTL, tags: ['properties'] },
@@ -95,10 +98,11 @@ export function toListingSummary(p: Property): Property {
     amenities: p.amenities ?? [], images: cover ? [cover] : [], landlordId: p.landlordId,
     description: '', rules: [],
     rentPeriod: p.rentPeriod, cautionFee: p.cautionFee ?? null, leaseMonths: p.leaseMonths ?? null,
+    landlordVerifiedAt: p.landlordVerifiedAt ?? null,
   };
 }
 
-/** Every available listing for the browse page, as card-sized summaries. */
+/** Every available, live listing for the browse page, as card-sized summaries. */
 export async function getBrowseListings(): Promise<Property[]> {
   return (await getAvailableProperties(BROWSE_LIMIT)).map(toListingSummary);
 }
@@ -112,16 +116,16 @@ export async function getSimilarProperties(property: Property, count = 4): Promi
     .map(toListingSummary);
 }
 
-/** Lightweight listing of every available property for the sitemap. */
+/** Lightweight listing of every available, live property for the sitemap. */
 export async function getPropertySitemapEntries(): Promise<{ id: string; updatedAt?: string }[]> {
   if (!isAdminConfigured()) return [];
   try {
     const snap = await getAdminDb()
       .collection('properties')
       .where('status', '==', 'available')
-      .select('updatedAt', 'createdAt')
+      .select('updatedAt', 'createdAt', 'moderationStatus')
       .get();
-    return snap.docs.map((doc) => {
+    return snap.docs.filter((doc) => isListingLive(doc.data())).map((doc) => {
       const data = serialize(doc.data()) as { updatedAt?: string; createdAt?: string };
       return { id: doc.id, updatedAt: data.updatedAt || data.createdAt };
     });

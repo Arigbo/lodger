@@ -1,6 +1,6 @@
 "use client";
 
-import { perPeriod } from "@/lib/rent";
+import { perPeriod, rentPeriodOf } from "@/lib/rent";
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -73,7 +73,12 @@ export default function LandlordHomePage() {
   const occupied = props.filter((p) => p.status === "occupied");
   const occupancy = props.length ? Math.round((occupied.length / props.length) * 100) : 0;
   const currency = props[0]?.currency || profile?.currency || "NGN";
-  const rentRoll = occupied.filter((p) => p.currency === currency).reduce((sum, p) => sum + (p.price || 0), 0);
+  // Per year: most homes near campus are let yearly; monthly rents count 12 times.
+  const rentRoll = occupied
+    .filter((p) => p.currency === currency)
+    .reduce((sum, p) => sum + (p.price || 0) * (rentPeriodOf(p) === "year" ? 1 : 12), 0);
+  // "Welcome back" only once they've listed something or have activity.
+  const returning = !!(props.length || drafts?.length || requests?.length || leases?.length || repairs?.length);
   const payoutsReady = !!profile?.stripeAccountId && !!profile?.stripeDetailsSubmitted;
   const name = (id: string) => people?.get(id)?.name ?? "A student";
   const title = (id: string) => byId.get(id)?.title ?? "your property";
@@ -141,7 +146,7 @@ export default function LandlordHomePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`Welcome back${profile?.name ? `, ${profile.name.split(" ")[0]}` : ""}`}
+        title={`${returning ? "Welcome back" : "Welcome"}${profile?.name ? `, ${profile.name.split(" ")[0]}` : ""}`}
         description="Here's what needs your attention across your properties today."
         actions={
           <Button asChild className="rounded-xl sm:hidden">
@@ -164,7 +169,7 @@ export default function LandlordHomePage() {
             {occupied.length} of {props.length} homes let
           </p>
         </div>
-        <StatCard label="Monthly rent roll" value={formatPrice(rentRoll, currency)} icon={Wallet} tone="success" hint="From occupied homes" />
+        <StatCard label="Rent per year" value={formatPrice(rentRoll, currency)} icon={Wallet} tone="success" hint="From homes with a tenant" />
         <StatCard label="New requests" value={requests?.length ?? 0} icon={Inbox} tone="info" href="/landlord/requests" hint="Waiting for a reply" />
         <StatCard label="Open repairs" value={repairs?.length ?? 0} icon={Wrench} tone="warning" href="/landlord/maintenance" hint="Reported by tenants" />
       </StatGrid>
@@ -173,7 +178,11 @@ export default function LandlordHomePage() {
         <SectionCard
           className="lg:col-span-2"
           title="Action inbox"
-          description={inbox.length ? `${inbox.length} item${inbox.length === 1 ? "" : "s"} need you` : "Nothing waiting on you"}
+          description={
+            inbox.length
+              ? `${inbox.length} ${inbox.length === 1 ? "thing needs" : "things need"} your attention`
+              : "Nothing waiting on you"
+          }
         >
           {inbox.length ? (
             <ul className="divide-y">
@@ -243,6 +252,18 @@ export default function LandlordHomePage() {
                   </li>
                 ))}
               </ul>
+            ) : drafts?.length ? (
+              <EmptyState
+                className="m-5 border-none bg-transparent py-8"
+                icon={FilePen}
+                title="Nothing published yet"
+                description={`You have ${drafts.length} draft${drafts.length === 1 ? "" : "s"}. Students see a listing once you publish it.`}
+                action={
+                  <Button asChild size="sm" className="rounded-lg">
+                    <Link href={`/landlord/properties/new?draft=${drafts[0].id}`}>Finish your draft</Link>
+                  </Button>
+                }
+              />
             ) : (
               <EmptyState
                 className="m-5 border-none bg-transparent py-8"

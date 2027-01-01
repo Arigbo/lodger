@@ -1,33 +1,10 @@
 import type { Timestamp } from 'firebase/firestore';
 import type { FormValues } from '@/app/landlord/properties/new/schemas';
+import type { Property } from '@/types';
+import type { DraftMedia } from '@/lib/listing-photos';
 
-/** Photo/video slots in the listing wizard, keyed by form field. */
-export const MEDIA_SLOTS = [
-  { field: 'kitchenImage', key: 'kitchen' },
-  { field: 'livingRoomImage', key: 'livingRoom' },
-  { field: 'bedroomImage', key: 'bedroom' },
-  { field: 'bathroomImage', key: 'bathroom' },
-  { field: 'otherImage', key: 'other' },
-  { field: 'propertyVideo', key: 'video' },
-] as const;
-
-export type MediaSlotKey = (typeof MEDIA_SLOTS)[number]['key'];
-
-/**
- * How many photo slots (not the video) have a photo: either a file chosen in
- * this session or one already saved with the draft.
- */
-export function countListingPhotos(values: Partial<Record<string, unknown>>, saved: Partial<Record<string, string>>): number {
-  return MEDIA_SLOTS.filter(({ key }) => key !== 'video').filter(({ field, key }) => {
-    const chosen = values[field] as { length?: number } | null | undefined;
-    return (chosen?.length ?? 0) > 0 || !!saved[key];
-  }).length;
-}
-export type MediaFieldName = (typeof MEDIA_SLOTS)[number]['field'];
-export type SavedMedia = Partial<Record<MediaSlotKey, string>>;
-
-/** Form values without file inputs (those are stored as URLs in `media`). */
-export type DraftValues = Partial<Omit<FormValues, MediaFieldName>>;
+/** Form values as saved with a draft (photos and video live in `media`). */
+export type DraftValues = Partial<FormValues>;
 
 /**
  * An unpublished listing. Stored in its own owner-only `propertyDrafts`
@@ -40,20 +17,64 @@ export type PropertyDraft = {
   /** Wizard step to resume at (1-based). */
   step: number;
   values: DraftValues;
-  media: SavedMedia;
+  media: DraftMedia;
   createdAt: Timestamp | string;
   updatedAt: Timestamp | string;
 };
 
-const MEDIA_FIELDS = new Set<string>(MEDIA_SLOTS.map((s) => s.field));
+/** File inputs from older versions of the wizard; never saved. */
+const LEGACY_FILE_FIELDS = new Set(['kitchenImage', 'livingRoomImage', 'bedroomImage', 'bathroomImage', 'otherImage', 'propertyVideo']);
 
 /** Strips files and `undefined` (Firestore rejects both) from form values. */
-export function toDraftValues(values: Partial<FormValues>): DraftValues {
-  const entries = Object.entries(values).filter(([key, value]) => !MEDIA_FIELDS.has(key) && value !== undefined);
+export function toDraftValues(values: Partial<FormValues> & Record<string, unknown>): DraftValues {
+  const entries = Object.entries(values).filter(([key, value]) => !LEGACY_FILE_FIELDS.has(key) && value !== undefined);
   return JSON.parse(JSON.stringify(Object.fromEntries(entries))) as DraftValues;
 }
 
 /** How far through the wizard a draft is, as a 0–100 percentage. */
 export function draftProgress(draft: Pick<PropertyDraft, 'step'>, totalSteps: number): number {
   return Math.round((Math.max(0, Math.min(draft.step - 1, totalSteps)) / totalSteps) * 100);
+}
+
+/**
+ * Removes a trailing "(Room 3)"-style suffix (or " - Room 3") from a title,
+ * so a copied listing doesn't claim the original's room number.
+ */
+export function stripTitleSuffix(title: string): string {
+  const stripped = title
+    .replace(/\s*\([^()]*\)\s*$/, '')
+    .replace(/\s*[-–—,]\s*(room|flat|unit|apartment|apt|no\.?)\s*\w+\s*$/i, '')
+    .trim();
+  return stripped || title.trim();
+}
+
+/**
+ * Wizard values for a copy of an existing listing: everything except the
+ * photos, video and the title's room suffix (for landlords with several
+ * similar rooms in one building).
+ */
+export function draftValuesFromProperty(property: Property): DraftValues {
+  return toDraftValues({
+    title: stripTitleSuffix(property.title || ''),
+    description: property.description || '',
+    price: property.price || 0,
+    currency: property.currency || 'NGN',
+    rentPeriod: property.rentPeriod === 'year' ? 'year' : property.rentPeriod === 'month' ? 'month' : undefined,
+    cautionFee: property.cautionFee ?? '',
+    leaseMonths: property.leaseMonths ?? 12,
+    type: property.type as FormValues['type'],
+    address: property.location?.address || '',
+    country: property.location?.country || '',
+    city: property.location?.city || '',
+    state: property.location?.state || '',
+    zip: property.location?.zip || '',
+    school: property.location?.school || '',
+    lat: property.location?.lat ?? '',
+    lng: property.location?.lng ?? '',
+    bedrooms: property.bedrooms ?? 1,
+    bathrooms: property.bathrooms ?? 1,
+    amenities: property.amenities || [],
+    rules: (property.rules || []).join('\n'),
+    leaseTemplate: property.leaseTemplate || '',
+  });
 }

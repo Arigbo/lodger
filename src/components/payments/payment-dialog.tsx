@@ -25,6 +25,15 @@ import { Elements } from '@stripe/react-stripe-js';
 import StripeCheckoutForm from '@/components/payments/stripe-checkout-form';
 import { apiPost, authHeaders } from "@/lib/api-client";
 import { getErrorMessage } from "@/lib/errors";
+import { rentPeriodOf } from "@/lib/rent";
+import {
+  exceedsCardLimit,
+  monthsCovered,
+  periodCountText,
+  rentPaymentAmount,
+  rentPeriodOptions,
+} from "@/lib/rent-payments";
+import type { Property } from "@/types";
 
 // Loaded lazily, and only when card payments are configured.
 const STRIPE_KEY = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
@@ -34,8 +43,14 @@ const getStripe = () => (STRIPE_KEY ? (stripePromise ??= loadStripe(STRIPE_KEY))
 interface PaymentDialogProps {
   isOpen: boolean;
   onClose: () => void;
+  /** `months` is how many months the payment covers (12 per year of yearly rent). */
   onPaymentSuccess: (details: { months: number, method: 'Offline' | 'Stripe', amount: number, transactionId?: string }) => void;
-  amount: number;
+  /** The listing's rent terms: the price is per month or per year (`rentPeriod`). */
+  rent: Pick<Property, 'price'> & Partial<Pick<Property, 'rentPeriod' | 'leaseMonths'>>;
+  /** The lease being paid for; card payments are priced from it on the server. */
+  leaseId: string;
+  /** The lease length in months, which caps how many years of yearly rent can be paid at once. */
+  leaseMonths?: number;
   tenantName: string;
   tenantId: string;
   landlordId: string;
@@ -50,7 +65,9 @@ export default function PaymentDialog({
   isOpen,
   onClose,
   onPaymentSuccess,
-  amount,
+  rent,
+  leaseId,
+  leaseMonths = 12,
   tenantName,
   tenantId,
   landlordId,
@@ -61,14 +78,20 @@ export default function PaymentDialog({
 }: PaymentDialogProps) {
   const [step, setStep] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [months, setMonths] = useState(1);
+  const [periods, setPeriods] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState<'Offline' | 'Stripe'>('Offline');
   const [createdTransactionId, setCreatedTransactionId] = useState<string | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const { toast } = useToast();
   const firestore = useFirestore();
 
-  const totalAmount = amount * months;
+  // Rent is paid in whole rent periods: months for monthly rent, years for
+  // yearly rent. A yearly price is never multiplied by a number of months.
+  const unit = rentPeriodOf(rent);
+  const periodOptions = rentPeriodOptions(rent, leaseMonths);
+  const totalAmount = rentPaymentAmount(rent, periods);
+  const months = monthsCovered(rent, periods);
+  const cardTooLarge = exceedsCardLimit(totalAmount);
 
   const handleOfflinePayment = async () => {
     setIsProcessing(true);
@@ -82,6 +105,7 @@ export default function PaymentDialog({
         amount: totalAmount,
         currency,
         months,
+        leaseId,
         date: new Date().toISOString(),
         type: metadata.type || 'Rent',
         paymentMethod: 'Offline',
@@ -117,19 +141,8 @@ export default function PaymentDialog({
       const response = await fetch('/api/create-payment-intent', {
         method: 'POST',
         headers: await authHeaders(),
-        body: JSON.stringify({
-          amount: totalAmount,
-          currency,
-          landlordId,
-          metadata: {
-            tenantId,
-            propertyId,
-            tenantName,
-            months: months.toString(),
-            type: metadata.type || 'Rent',
-            ...metadata
-          }
-        }),
+        // The server prices the payment from the stored lease and listing.
+        body: JSON.stringify({ leaseId, periods, tenantName }),
       });
 
       const data = await response.json();
@@ -176,6 +189,7 @@ export default function PaymentDialog({
       description: `Your payment of ${formatPrice(totalAmount, currency)} has been submitted.`,
     });
     setStep(1);
+    setPeriods(1);
     setPaymentMethod('Offline');
     setClientSecret(null);
     onClose();
@@ -215,20 +229,30 @@ export default function PaymentDialog({
               <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <div className="space-y-2">
                   <h3 className="text-2xl font-bold tracking-tight">Select Duration</h3>
-                  <p className="text-sm font-medium text-muted-foreground">How many months of rent are you paying today?</p>
+                  <p className="text-sm font-medium text-muted-foreground">
+                    {periodOptions.length > 1
+                      ? `How many ${unit}s of rent are you paying today?`
+                      : `Your rent is paid by the ${unit}.`}
+                  </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-3">
-                    <Label htmlFor="months" className="text-xs font-semibold text-muted-foreground px-1">Months</Label>
-                    <Select value={months.toString()} onValueChange={(val) => setMonths(parseInt(val))}>
-                      <SelectTrigger id="months" className="h-11 rounded-2xl border-muted/20 bg-muted/5 font-bold text-xl px-6 focus:ring-primary/20">
-                        <SelectValue placeholder="Months" />
+                    <Label htmlFor="rent-periods" className="text-xs font-semibold text-muted-foreground px-1">
+                      {unit === 'year' ? 'Years' : 'Months'}
+                    </Label>
+                    <Select
+                      value={periods.toString()}
+                      onValueChange={(val) => setPeriods(parseInt(val, 10))}
+                      disabled={periodOptions.length < 2}
+                    >
+                      <SelectTrigger id="rent-periods" className="h-11 rounded-2xl border-muted/20 bg-muted/5 font-bold text-xl px-6 focus:ring-primary/20">
+                        <SelectValue placeholder={unit === 'year' ? 'Years' : 'Months'} />
                       </SelectTrigger>
                       <SelectContent className="rounded-2xl border-none shadow-sm">
-                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => (
-                          <SelectItem key={m} value={m.toString()} className="h-12 rounded-xl font-bold">
-                            {m} {m === 1 ? 'Month' : 'Months'}
+                        {periodOptions.map((n) => (
+                          <SelectItem key={n} value={n.toString()} className="h-12 rounded-xl font-bold">
+                            {periodCountText(rent, n)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -239,7 +263,9 @@ export default function PaymentDialog({
                     <p className="text-2xl font-bold tracking-tight text-primary">
                       {formatPrice(totalAmount, currency)}
                     </p>
-                    <p className="text-xs font-bold text-muted-foreground/60">{months} x {formatPrice(amount, currency)}</p>
+                    <p className="text-xs font-bold text-muted-foreground/60">
+                      {periods} x {formatPrice(rent.price, currency)} a {unit}
+                    </p>
                   </div>
                 </div>
 
@@ -258,7 +284,12 @@ export default function PaymentDialog({
                 </div>
 
                 <div className="grid grid-cols-1 gap-4">
-                  {acceptsCardPayments && (
+                  {acceptsCardPayments && cardTooLarge && (
+                    <p className="rounded-2xl border border-muted/10 p-4 text-sm text-muted-foreground">
+                      {formatPrice(totalAmount, currency)} is more than a single card payment allows. Pay by bank transfer instead.
+                    </p>
+                  )}
+                  {acceptsCardPayments && !cardTooLarge && (
                     <button
                       onClick={() => {
                         setPaymentMethod('Stripe');

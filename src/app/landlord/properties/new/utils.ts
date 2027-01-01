@@ -6,7 +6,7 @@ import { signatureLine } from '@/lib/lease';
  * is sent, so later changes to the rent or rules are picked up. Landlords can
  * edit the wording freely.
  */
-export function generateLeaseTextForTemplate(_propertyData?: unknown): string {
+export function generateLeaseTextForTemplate(): string {
     return `TENANCY AGREEMENT
 
 This agreement is made on {{DATE_TODAY}} between:

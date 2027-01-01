@@ -13,6 +13,7 @@ import { Combobox } from "@/components/ui/combobox";
 import { SchoolCombobox } from "@/components/shared/school-combobox";
 import { countries } from "@/data/countries";
 import dynamic from "next/dynamic";
+import { campusCentre } from "@/lib/campus-locations";
 
 const LocationPickerMap = dynamic(
   () => import("@/components/properties/location-picker-map"),
@@ -144,11 +145,11 @@ export const GeographySection: React.FC<GeographySectionProps> = ({ form }) => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  ZIP Code
+                  Postal code (optional)
                 </FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="90210"
+                    placeholder="Leave empty if you don't know it"
                     {...field}
                    
                   />
@@ -162,11 +163,13 @@ export const GeographySection: React.FC<GeographySectionProps> = ({ form }) => {
         <div className="space-y-6">
           <LocationPickerMap
             areaHint={[form.watch("city"), form.watch("state")].filter(Boolean).join(", ")}
+            near={campusCentre(form.watch("school"))}
             lat={Number(lat)}
             lng={Number(lng)}
             onChange={(newLat, newLng) => {
-              form.setValue("lat", newLat);
-              form.setValue("lng", newLng);
+              // Dirty, so "Save changes" turns on after moving the pin.
+              form.setValue("lat", newLat, { shouldDirty: true });
+              form.setValue("lng", newLng, { shouldDirty: true });
             }}
           />
         </div>

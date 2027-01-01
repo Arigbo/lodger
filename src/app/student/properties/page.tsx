@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import PropertyBrowser from "@/components/properties/property-browser";
+import PropertyBrowserWithUrlQuery from "@/components/properties/property-browser-url";
 import { canReadOnServer, getBrowseListings } from "@/lib/data/properties";
 
 // Built once and served from cache; refreshed every 5 minutes or when a landlord publishes.
@@ -13,5 +13,6 @@ export const metadata: Metadata = {
 export default async function StudentPropertiesPage() {
   // Shared, cached listings (see lib/data/properties.ts) instead of a per-visit query.
   const properties = canReadOnServer() ? await getBrowseListings() : undefined;
-  return <PropertyBrowser initialProperties={properties} />;
+  // Reads ?q= and the filters a home alert link carries (e.g. back from signing up).
+  return <PropertyBrowserWithUrlQuery initialProperties={properties} />;
 }

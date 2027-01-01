@@ -63,6 +63,12 @@ export default function LocationPickerMap({ lat, lng, onChange, near, areaHint, 
     setSynced({ lat, lng });
     setTarget((t) => ({ lat, lng, zoom: Math.max(t.zoom, 15) }));
   }
+  // Before a pin is set, move to the campus once it is chosen (it may be far from Lagos).
+  const [syncedNear, setSyncedNear] = useState(near);
+  if (near !== syncedNear) {
+    setSyncedNear(near);
+    if (near && !hasPin) setTarget({ lat: near.lat, lng: near.lng, zoom: 14 });
+  }
 
   const pick = (newLat: number, newLng: number, recenter = false) => {
     onChange(newLat, newLng);
@@ -78,6 +84,7 @@ export default function LocationPickerMap({ lat, lng, onChange, near, areaHint, 
   // The address last picked: putting it in the box must not start a new search
   // (that reopened the list over the map).
   const chosenRef = useRef<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
   const closeResults = () => {
     abortRef.current?.abort();
     setResults([]);
@@ -92,6 +99,9 @@ export default function LocationPickerMap({ lat, lng, onChange, near, areaHint, 
       const hint = areaHint?.trim();
       const q = hint && !query.toLowerCase().includes(hint.split(",")[0].trim().toLowerCase()) ? `${query}, ${hint}` : query;
       searchAddress(q, { near, signal: controller.signal })
+        // Areas such as Choba or Alakahia often aren't filed under the city
+        // typed in the form, so try the words on their own too.
+        .then((found) => (found.length || q === query ? found : searchAddress(query, { near, signal: controller.signal })))
         .then((found) => {
           setResults(found);
           setSearchFailed(false);
@@ -152,6 +162,7 @@ export default function LocationPickerMap({ lat, lng, onChange, near, areaHint, 
               value={query}
               onChange={(e) => {
                 chosenRef.current = null;
+                setChosen(null);
                 setQuery(e.target.value);
                 if (e.target.value.trim().length < 3) setResults([]);
               }}
@@ -176,6 +187,7 @@ export default function LocationPickerMap({ lat, lng, onChange, near, areaHint, 
                     onClick={() => {
                       const label = r.detail ? `${r.name}, ${r.detail}` : r.name;
                       chosenRef.current = label;
+                      setChosen(label);
                       pick(r.lat, r.lng, true);
                       setQuery(label);
                       closeResults();
@@ -193,10 +205,12 @@ export default function LocationPickerMap({ lat, lng, onChange, near, areaHint, 
           )}
           <p id="address-search-hint" className="mt-1.5 text-xs text-muted-foreground">
             {searchFailed
-              ? "Address search isn't working right now. Tap the map where the house is instead."
-              : query.trim().length >= 3 && !searching && results.length === 0
-                ? "No match. Try the street and area, or tap the map where the house is."
-                : "Pick a match to drop the pin, then drag it to the exact gate if needed."}
+              ? "Address search isn't working right now. Zoom the map to the area and tap where the house is instead."
+              : chosen && query === chosen
+                ? "Pin dropped there. Drag it to the exact gate if needed."
+                : query.trim().length >= 3 && !searching && results.length === 0
+                  ? "No match. That's fine: the address you typed is kept. Zoom the map to the area and tap where the house is."
+                  : "Search finds the area; you can also just zoom the map and tap where the house is."}
           </p>
         </div>
       )}

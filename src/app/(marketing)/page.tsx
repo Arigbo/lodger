@@ -63,7 +63,7 @@ export default async function HomePage() {
         id="how-it-works"
         eyebrow="How it works"
         title="From search to keys in four steps"
-        description="No agent to chase, nothing to print. You can do all of it from your phone, between lectures."
+        description="No agent to chase. You can do all of it from your phone, between lectures. (Renting with a friend? For now they sign a printed copy of the lease.)"
         set="students"
       />
 
@@ -97,7 +97,7 @@ export default async function HomePage() {
         eyebrow="Got a property near campus?"
         title="Students are looking for your rooms"
         body="List for free, choose your tenant, sign the lease online and collect rent, all from one dashboard."
-        points={["No listing fee", `A clear ${commissionPercent}% service fee on rent paid through Lodger`, "Leases signed online by both sides", "Requests, tenants and repairs in one place"]}
+        points={["No listing fee", commissionPercent > 0 ? `A clear ${commissionPercent}% service fee on rent paid through Lodger` : "No Lodger fee on rent during launch", "Leases signed online by both sides", "Requests, tenants and repairs in one place"]}
         primary={{ href: "/landlords", label: "How it works for landlords" }}
         secondary={{ href: "/auth/signup?type=landlord", label: "Start listing" }}
       />

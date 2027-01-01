@@ -86,8 +86,8 @@ export default function CookiePolicyPage() {
 
       <h2>Maps and images</h2>
       <p>
-        Maps are loaded from OpenStreetMap and some photos from image services, which receive your IP address to send
-        them. See our <Link href="/privacy">Privacy Policy</Link>.
+        Maps are loaded from Mapbox (or, where Mapbox isn&apos;t available, from OpenStreetMap) and some photos from
+        image services, which receive your IP address to send them. See our <Link href="/privacy">Privacy Policy</Link>.
       </p>
 
       <h2>Controlling cookies</h2>

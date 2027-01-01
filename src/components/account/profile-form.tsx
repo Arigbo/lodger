@@ -15,6 +15,7 @@ import { countries } from "@/data/countries";
 import { saveOwnProfile, useFirestore } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { getCurrencyByCountry } from "@/lib/currencies";
+import { isValidPhone, PHONE_ERROR, PHONE_EXAMPLE } from "@/lib/phone";
 import type { OwnUserProfile } from "@/types";
 
 const CURRENCIES = [
@@ -30,7 +31,7 @@ const CURRENCIES = [
 const schema = z.object({
   name: z.string().trim().min(2, "Enter at least 2 characters."),
   legalName: z.string().trim().max(120).optional(),
-  phone: z.string().trim().min(7, "Enter a valid phone number.").or(z.literal("")),
+  phone: z.string().trim().refine((v) => v === "" || isValidPhone(v), PHONE_ERROR),
   school: z.string().optional(),
   bio: z.string().max(300, "Keep it under 300 characters.").optional(),
   country: z.string().optional(),
@@ -68,7 +69,8 @@ export function ProfileForm({ profile }: { profile: OwnUserProfile }) {
         country: values.country,
         state: values.state,
         currency: values.currency || "NGN",
-        ...(isStudent ? { school: values.school } : { bio: values.bio }),
+        bio: values.bio?.trim() ?? "",
+        ...(isStudent ? { school: values.school } : {}),
       };
       // Phone and legal name go to the private details; the rest to the public profile.
       await saveOwnProfile(firestore, profile.id, update);
@@ -123,16 +125,21 @@ export function ProfileForm({ profile }: { profile: OwnUserProfile }) {
               <FormItem>
                 <FormLabel>Phone</FormLabel>
                 <FormControl>
-                  <Input type="tel" autoComplete="tel" placeholder="+234 800 000 0000" {...field} />
+                  <Input type="tel" inputMode="tel" autoComplete="tel" placeholder={PHONE_EXAMPLE} {...field} />
                 </FormControl>
-                <FormDescription>Shared only with people you rent with.</FormDescription>
+                {/* Keep in line with who sees contact details in /privacy (section 3) and src/lib/contacts.ts. */}
+                <FormDescription>
+                  {isStudent
+                    ? "Landlords you send a rental request to see it, with your email and legal name. Other users don't."
+                    : "Students see it, with your email and legal name, once you accept their request. Other users don't."}
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
         </div>
 
-        {isStudent ? (
+        {isStudent && (
           <FormField
             control={form.control}
             name="school"
@@ -140,28 +147,40 @@ export function ProfileForm({ profile }: { profile: OwnUserProfile }) {
               <FormItem className="flex flex-col">
                 <FormLabel>University</FormLabel>
                 <FormControl>
-                  <SchoolCombobox value={field.value} onChange={field.onChange} placeholder="Select your university" />
+                  <SchoolCombobox value={field.value} onChange={field.onChange} state={form.watch("state")} placeholder="Select your university" />
                 </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        ) : (
-          <FormField
-            control={form.control}
-            name="bio"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>About you</FormLabel>
-                <FormControl>
-                  <Textarea rows={3} placeholder="A line or two students will see on your listings." {...field} />
-                </FormControl>
-                <FormDescription>{(field.value ?? "").length}/300</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
         )}
+
+        <FormField
+          control={form.control}
+          name="bio"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>About you{isStudent ? " (optional)" : ""}</FormLabel>
+              <FormControl>
+                <Textarea
+                  rows={3}
+                  maxLength={300}
+                  placeholder={
+                    isStudent
+                      ? "A line or two for landlords: what you study, your level, when you want to move in."
+                      : "A line or two students will see on your listings."
+                  }
+                  {...field}
+                />
+              </FormControl>
+              <FormDescription>
+                {isStudent ? "Signed-in users can see it on your profile, including landlords you send a request to. " : ""}
+                {(field.value ?? "").length}/300
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
           <FormField

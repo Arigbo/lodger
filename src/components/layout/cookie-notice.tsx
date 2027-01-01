@@ -53,24 +53,26 @@ export function CookieNotice() {
     setDismissed(true);
   };
 
+  // Phones: a slim bar along the very bottom, so it doesn't sit over the homepage search.
   return (
     <div
       role="region"
       aria-label="Cookie notice"
-      className="fixed inset-x-3 bottom-24 z-[60] mx-auto max-w-2xl rounded-2xl border bg-background/95 p-4 shadow-2xl backdrop-blur sm:inset-x-6 sm:bottom-6 sm:p-5"
+      className="fixed inset-x-0 bottom-0 z-[60] border-t bg-background/95 px-4 py-3 shadow-2xl backdrop-blur sm:inset-x-6 sm:bottom-6 sm:mx-auto sm:max-w-2xl sm:rounded-2xl sm:border sm:p-5"
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="flex gap-3">
-          <Cookie aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-          <p className="text-sm leading-relaxed text-muted-foreground">
+      <div className="flex items-center gap-3 sm:gap-4">
+        <Cookie aria-hidden className="hidden h-5 w-5 shrink-0 text-primary sm:block" />
+        <p className="flex-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          <span className="sm:hidden">Lodger uses only essential cookies, no advertising or analytics. </span>
+          <span className="hidden sm:inline">
             Lodger uses only essential cookies and storage: to keep you signed in, keep payments secure and remember
             this notice. We don&apos;t use advertising or analytics cookies.{' '}
-            <Link href="/cookies" className="font-medium text-foreground underline underline-offset-4">
-              Cookie policy
-            </Link>
-          </p>
-        </div>
-        <Button onClick={dismiss} className="shrink-0 rounded-xl">
+          </span>
+          <Link href="/cookies" className="font-medium text-foreground underline underline-offset-4">
+            Cookie policy
+          </Link>
+        </p>
+        <Button onClick={dismiss} size="sm" className="shrink-0 rounded-xl sm:h-10 sm:px-4">
           Got it
         </Button>
       </div>

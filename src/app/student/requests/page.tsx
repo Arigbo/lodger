@@ -169,7 +169,11 @@ export default function StudentRequestsPage() {
             const cover = property ? listingCover(property) : null;
             const next =
               request.status === 'pending'
-                ? { text: `Waiting for ${landlord?.name ?? 'the landlord'} to reply.`, tone: 'text-amber-700' }
+                ? {
+                    // Requests have no expiry in the app: they stay pending until answered or withdrawn.
+                    text: `Waiting for ${landlord?.name ?? 'the landlord'} to reply. Requests don't expire: if there's no answer, message them, or withdraw and request another home.`,
+                    tone: 'text-amber-700',
+                  }
                 : request.status === 'approved'
                   ? { text: 'Accepted! Review and sign your lease to secure the home.', tone: 'text-emerald-700' }
                   : { text: 'This request was not accepted. Similar homes may still be available.', tone: 'text-muted-foreground' };

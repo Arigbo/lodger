@@ -7,7 +7,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Building2, ExternalLink, Loader2, Wand2 } from "lucide-react";
-import { doc, updateDoc } from "firebase/firestore";
+import { doc } from "firebase/firestore";
 import { SettingsSection } from "@/components/account/settings-section";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
@@ -18,19 +18,24 @@ import { useDoc, useFirestore, useMemoFirebase, useUser } from "@/firebase";
 import { moderateAndUpload } from "@/firebase/storage";
 import { useToast } from "@/hooks/use-toast";
 import { describeUploadError } from "@/lib/errors";
+import { describeSaveError } from "@/lib/save-errors";
 import { deleteMedia, uploadMedia } from "@/lib/media/upload-media";
 import { formatPrice } from "@/lib/utils";
 import type { Property } from "@/types";
 import { generateLeaseTextForTemplate } from "@/app/landlord/properties/new/utils";
 import { MIN_LISTING_PHOTOS } from "@/lib/listing-images";
+import { MAX_LISTING_VIDEOS } from "@/lib/listing-photos";
 import { DEFAULT_EDIT_VALUES } from "./edit-constants";
 import { editFormSchema, type EditFormValues } from "./edit-schemas";
-import { convertPrice, parseRules } from "./edit-utils";
+import { convertPrice } from "./edit-utils";
 import { AmenitiesSection } from "./sections/AmenitiesSection";
 import { GeographySection } from "./sections/GeographySection";
 import { IdentitySection } from "./sections/IdentitySection";
 import { MediaSection } from "./sections/MediaSection";
-import { refreshPublicListings } from "@/lib/api-client";
+import { isEmailNotVerifiedError, publishListing, type PublishResult } from "@/lib/listing-publish-client";
+import { moderationStatusOf } from "@/lib/listing-moderation";
+import { ModerationBanner } from "@/components/properties/moderation-banner";
+import { EmailVerificationNotice } from "@/components/account/email-verification-notice";
 import { RulesSection } from "./sections/RulesSection";
 import { SpecificationSection } from "./sections/SpecificationSection";
 
@@ -43,8 +48,6 @@ const SECTIONS = [
   { id: "rules", label: "Rules" },
   { id: "lease", label: "Lease" },
 ];
-
-const toNumberOrNull = (v: unknown) => (typeof v === "number" ? v : v ? parseFloat(String(v)) : null);
 
 function toFormValues(property: Property): EditFormValues {
   return {
@@ -85,6 +88,36 @@ export default function EditPropertyPage() {
 
   const [isUploading, setIsUploading] = useState(false);
   const [currencyChange, setCurrencyChange] = useState<{ from: string; to: string } | null>(null);
+  const [needsEmailVerification, setNeedsEmailVerification] = useState(false);
+
+  /** Tells the landlord what the publish gate decided about a saved change. */
+  const reportResult = (result: PublishResult, savedTitle: string) => {
+    if (!result.checked || result.moderationStatus === "live") {
+      toast({ title: savedTitle, description: result.moderationStatus === "live" ? "Students now see your changes." : "Saved." });
+    } else if (result.moderationStatus === "in_review") {
+      toast({ title: "Saved and sent for review", description: "A person checks the changes, usually within 24 hours. Students can't see the listing until then." });
+    } else {
+      toast({ variant: "destructive", title: "Saved, but the listing was rejected", description: result.reasons[0] ?? "It did not pass our listing checks." });
+    }
+  };
+
+  /** Saves through the publish gate (price, address, photos and text are checked again). */
+  const saveThroughGate = async (changes: Record<string, unknown>, savedTitle: string, what: string): Promise<PublishResult | null> => {
+    if (!property) return null;
+    try {
+      const result = await publishListing({ propertyId: property.id, changes, resubmit: moderationStatusOf(property) === "rejected" });
+      reportResult(result, savedTitle);
+      return result;
+    } catch (error) {
+      if (isEmailNotVerifiedError(error)) {
+        setNeedsEmailVerification(true);
+        toast({ variant: "destructive", title: "Verify your email first", description: (error as Error).message });
+      } else {
+        toast({ variant: "destructive", ...describeSaveError(error, what) });
+      }
+      return null;
+    }
+  };
 
   const form = useForm<EditFormValues>({ resolver: zodResolver(editFormSchema), defaultValues: DEFAULT_EDIT_VALUES });
   const { isDirty, isSubmitting } = form.formState;
@@ -132,8 +165,7 @@ export default function EditPropertyPage() {
       }
     }
     if (added.length) {
-      await updateDoc(propertyRef, { images: [...(property.images || []), ...added] });
-      toast({ title: `${added.length} photo${added.length === 1 ? "" : "s"} added` });
+      await saveThroughGate({ images: [...(property.images || []), ...added] }, `${added.length} photo${added.length === 1 ? "" : "s"} added`, "add the photos");
     }
     setIsUploading(false);
   }
@@ -149,18 +181,29 @@ export default function EditPropertyPage() {
       return;
     }
     if (!window.confirm("Remove this photo from the listing?")) return;
-    await updateDoc(propertyRef, { images: property.images.filter((u) => u !== url) });
-    void deleteMedia(url);
-    toast({ title: "Photo removed" });
+    const result = await saveThroughGate({ images: property.images.filter((u) => u !== url) }, "Photo removed", "remove the photo");
+    if (result) void deleteMedia(url);
   }
 
+  async function handleMakeCover(url: string) {
+    if (!property || !propertyRef) return;
+    const images = [url, ...(property.images || []).filter((u) => u !== url)];
+    await saveThroughGate({ images }, "Cover photo changed", "change the cover photo");
+  }
+
+  // Videos go through the publish gate too: a new video is checked (a few frames of it) before students see it.
   async function handleVideoUpload(files: FileList | null) {
     if (!files?.[0] || !property || !propertyRef) return;
+    if ((property.videos?.length ?? 0) >= MAX_LISTING_VIDEOS) {
+      toast({ variant: "destructive", title: `Up to ${MAX_LISTING_VIDEOS} videos`, description: "Remove a video first, then add the new one." });
+      return;
+    }
     setIsUploading(true);
     try {
       const url = await uploadMedia(files[0], `properties/${property.landlordId}/${property.id}/video-${Date.now()}`, { raw: true });
-      await updateDoc(propertyRef, { videos: [...(property.videos || []), url] });
-      toast({ title: "Video added" });
+      const result = await saveThroughGate({ videos: [...(property.videos || []), url] }, "Video added", "add the video");
+      // Not saved (e.g. email not verified): don't leave the upload orphaned.
+      if (!result) void deleteMedia(url);
     } catch (error) {
       toast({ variant: "destructive", ...describeUploadError(error) });
     } finally {
@@ -170,55 +213,25 @@ export default function EditPropertyPage() {
 
   async function handleRemoveVideo(url: string) {
     if (!property || !propertyRef || !window.confirm("Remove this video from the listing?")) return;
-    await updateDoc(propertyRef, { videos: (property.videos || []).filter((u) => u !== url) });
-    void deleteMedia(url);
-    toast({ title: "Video removed" });
+    const result = await saveThroughGate({ videos: (property.videos || []).filter((u) => u !== url) }, "Video removed", "remove the video");
+    if (result) void deleteMedia(url);
   }
 
   const generateLease = () => {
     const values = form.getValues();
     if (values.leaseTemplate?.trim() && !window.confirm("Replace your current lease template with a generated one?")) return;
-    form.setValue("leaseTemplate", generateLeaseTextForTemplate(values as never), { shouldDirty: true });
+    form.setValue("leaseTemplate", generateLeaseTextForTemplate(), { shouldDirty: true });
   };
 
   async function onSubmit(values: EditFormValues) {
     if (!propertyRef) return;
-    try {
-      await updateDoc(propertyRef, {
-        title: values.title,
-        description: values.description,
-        price: values.price,
-        currency: values.currency,
-        rentPeriod: values.rentPeriod,
-        cautionFee: Number(values.cautionFee) || null,
-        leaseMonths: values.leaseMonths || 12,
-        type: values.type,
-        location: {
-          address: values.address,
-          country: values.country,
-          city: values.city,
-          state: values.state,
-          zip: values.zip ?? "",
-          school: values.school || null,
-          lat: toNumberOrNull(values.lat),
-          lng: toNumberOrNull(values.lng),
-        },
-        bedrooms: values.bedrooms,
-        bathrooms: values.bathrooms,
-        area: values.area,
-        amenities: values.amenities,
-        rules: parseRules(values.rules || ""),
-        leaseTemplate: values.leaseTemplate ?? "",
-      });
-      refreshPublicListings(id);
-      // Existing leases keep the terms they were sent with; changes apply to new ones.
-      form.reset(values);
-      toast({ title: "Listing updated", description: "Students now see your changes." });
-      router.push(`/landlord/properties/${id}`);
-    } catch (error) {
-      console.error("Saving listing failed:", error);
-      toast({ variant: "destructive", title: "Could not save your changes", description: "Please try again." });
-    }
+    // Everything goes through the publish gate: it saves the details that
+    // don't need checking straight away, and re-checks price, address and text.
+    const result = await saveThroughGate({ ...values }, "Listing updated", "save your changes");
+    if (!result) return;
+    // Existing leases keep the terms they were sent with; changes apply to new ones.
+    form.reset(values);
+    router.push(`/landlord/properties/${id}`);
   }
 
   const onInvalid = (errors: Partial<Record<keyof EditFormValues, { message?: string }>>) => {
@@ -259,7 +272,7 @@ export default function EditPropertyPage() {
       <PageHeader
         back={{ href: `/landlord/properties/${id}`, label: property.title }}
         title="Edit listing"
-        description="Changes go live as soon as you save."
+        description="Changes to the rent, address, photos, videos or description are checked again before students see them."
         actions={
           <Button asChild variant="outline" className="rounded-xl">
             <Link href={`/properties/${id}`}>
@@ -281,6 +294,9 @@ export default function EditPropertyPage() {
         ))}
       </nav>
 
+      <ModerationBanner property={property} />
+      {needsEmailVerification && <EmailVerificationNotice action="save changes to this listing" />}
+
       {property.status === "occupied" && (
         <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-amber-900">
           <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
@@ -293,7 +309,7 @@ export default function EditPropertyPage() {
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-10">
-          <SettingsSection id="basics" title="Basics" description="The title, description, type and monthly rent students see first.">
+          <SettingsSection id="basics" title="Basics" description="The title, description, type and rent students see first.">
             <IdentitySection form={form} handleCurrencyChange={handleCurrencyChange} />
           </SettingsSection>
 
@@ -322,6 +338,7 @@ export default function EditPropertyPage() {
               isUploading={isUploading}
               handleImageUpload={handleImageUpload}
               handleRemoveImage={handleRemoveImage}
+              handleMakeCover={handleMakeCover}
               handleVideoUpload={handleVideoUpload}
               handleRemoveVideo={handleRemoveVideo}
             />

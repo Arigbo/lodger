@@ -1,59 +1,59 @@
+/** Property types landlords can choose, most common near Nigerian campuses first. */
 export const PROPERTY_TYPES = [
     {
         value: "Self Contain",
-        label: "Self Contain",
-        description: "A single room serving as bedroom and living area, with an ensuite kitchen and bathroom."
+        label: "Self-contain",
+        description: "One room that is bedroom and living area, with its own toilet, bathroom and cooking space."
+    },
+    {
+        value: "Hostel",
+        label: "Hostel room",
+        description: "A room in a building of student rooms, often with shared toilets, bathrooms or kitchen."
     },
     {
         value: "Flat",
-        label: "Flat / Apartment",
-        description: "A standard residential unit within a building, featuring separate bedrooms and living spaces."
-    },
-    {
-        value: "BHK",
-        label: "BHK",
-        description: "Bedroom, Hall, Kitchen. A standard apartment configuration (e.g., 2BHK is 2 beds, hall, kitchen)."
+        label: "Flat / apartment",
+        description: "A unit in a building with separate bedroom(s), a sitting room, kitchen and bathroom."
     },
     {
         value: "Studio",
         label: "Studio",
-        description: "An open-plan unit combining living, sleeping, and kitchen areas, typically with a separate bathroom."
+        description: "One open room for sleeping, living and cooking, with a separate bathroom."
     },
     {
         value: "Duplex",
         label: "Duplex",
-        description: "A residential unit spread over two floors connected by an indoor staircase."
+        description: "A home over two floors connected by an indoor staircase."
     },
     {
         value: "Bungalow",
         label: "Bungalow",
-        description: "A detached, single-story house, often with a veranda."
+        description: "A single-storey house."
     },
     {
         value: "Terrace",
         label: "Terrace",
-        description: "A row of identical houses sharing side walls with neighbors."
+        description: "A house in a row that shares side walls with its neighbours."
     },
     {
         value: "Townhouse",
         label: "Townhouse",
-        description: "A tall, narrow, multi-story house, usually part of a row or complex."
-    },
-    {
-        value: "Penthouse",
-        label: "Penthouse",
-        description: "A luxurious apartment located on the top floor of a building, often with exclusive features."
-    },
-    {
-        value: "Mansion",
-        label: "Mansion",
-        description: "A large, impressive, and luxurious standalone house."
+        description: "A narrow house over several floors, usually in a row or estate."
     },
     {
         value: "House",
         label: "House",
-        description: "A generic term for a standalone residential building."
+        description: "A standalone house."
     }
 ] as const;
 
-export type PropertyType = typeof PROPERTY_TYPES[number]['value'];
+/** The values above, for form validation. */
+export const PROPERTY_TYPE_VALUES = PROPERTY_TYPES.map((t) => t.value) as unknown as readonly [
+    (typeof PROPERTY_TYPES)[number]['value'],
+    ...(typeof PROPERTY_TYPES)[number]['value'][],
+];
+
+/** Types no longer offered (they don't fit student homes) that older listings may still have. */
+type LegacyPropertyType = "BHK" | "Penthouse" | "Mansion";
+
+export type PropertyType = (typeof PROPERTY_TYPES)[number]['value'] | LegacyPropertyType;

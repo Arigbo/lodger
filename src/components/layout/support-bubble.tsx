@@ -19,6 +19,12 @@ export function SupportBubble() {
     if (pathname.startsWith("/student") || pathname.startsWith("/landlord")) return null;
     // Listing pages have a bar of action buttons along the bottom on phones; don't cover it.
     const hasBottomBar = /^\/properties\/[^/]+$/.test(pathname);
+    // Sign-in and sign-up forms fill a phone's screen; in the bottom corner the button covered
+    // the show-password eye and the Terms link, so there it sits in the empty top corner instead.
+    const onAuthPage = pathname.startsWith("/auth");
+    const position = onAuthPage
+        ? "top-3 right-3 h-10 w-10 lg:top-auto lg:bottom-6 lg:right-6 lg:h-12 lg:w-12"
+        : "bottom-4 right-4 h-12 w-12 sm:bottom-6 sm:right-6";
 
     return (
         <Dialog>
@@ -26,7 +32,7 @@ export function SupportBubble() {
                 <Button
                     size="icon"
                     // Below sheets and dialogs (z-50), so it never sits on their buttons.
-                    className={`fixed bottom-4 right-4 z-40 h-12 w-12 rounded-full shadow-lg transition-transform duration-200 hover:scale-105 active:scale-95 sm:bottom-6 sm:right-6 ${hasBottomBar ? "hidden lg:inline-flex" : ""}`}
+                    className={`fixed z-40 rounded-full shadow-lg transition-transform duration-200 hover:scale-105 active:scale-95 ${position} ${hasBottomBar ? "hidden lg:inline-flex" : ""}`}
                     aria-label="Contact Support"
                 >
                     <HelpCircle className="h-6 w-6" />

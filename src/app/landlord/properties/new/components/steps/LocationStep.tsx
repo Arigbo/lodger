@@ -22,6 +22,7 @@ import { motion } from "framer-motion";
 import { MapPin } from "lucide-react";
 import dynamic from "next/dynamic";
 import type { PropertyForm } from "../../types";
+import { campusCentre } from "@/lib/campus-locations";
 
 const LocationPickerMap = dynamic(
   () => import("@/components/properties/location-picker-map"),
@@ -66,15 +67,17 @@ export const LocationStep = ({ form, showPinError }: LocationStepProps) => {
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                Street Address
+                Address
               </FormLabel>
               <FormControl>
                 <Input
-                  placeholder="Enter full physical address"
+                  placeholder="e.g. 12 Pedro Road, Akoka"
                   {...field}
-                  
                 />
               </FormControl>
+              <FormDescription>
+                Type it the way you would give directions. Include the area (Akoka, Choba, Alakahia…).
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -87,7 +90,7 @@ export const LocationStep = ({ form, showPinError }: LocationStepProps) => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  Nation
+                  Country
                 </FormLabel>
                 <Select onValueChange={(v) => v && field.onChange(v)} /* Radix sends "" when the form resets */ value={field.value}>
                   <FormControl>
@@ -117,7 +120,7 @@ export const LocationStep = ({ form, showPinError }: LocationStepProps) => {
                 </FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="Region name"
+                    placeholder="e.g. Lagos or Rivers"
                     {...field}
                    
                   />
@@ -139,7 +142,7 @@ export const LocationStep = ({ form, showPinError }: LocationStepProps) => {
                 </FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="City name"
+                    placeholder="e.g. Lagos or Port Harcourt"
                     {...field}
                    
                   />
@@ -154,11 +157,11 @@ export const LocationStep = ({ form, showPinError }: LocationStepProps) => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  Postal code
+                  Postal code (optional)
                 </FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="ZIP code"
+                    placeholder="Leave empty if you don't know it"
                     {...field}
                    
                   />
@@ -203,6 +206,7 @@ export const LocationStep = ({ form, showPinError }: LocationStepProps) => {
           lat={Number(lat) || 0}
           lng={Number(lng) || 0}
           showError={showPinError}
+          near={campusCentre(form.watch("school"))}
           areaHint={[form.watch("city"), form.watch("state")].filter(Boolean).join(", ")}
           onChange={(newLat, newLng) => {
             form.setValue("lat", newLat, { shouldDirty: true });

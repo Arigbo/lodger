@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { PROPERTY_TYPE_VALUES } from '@/types/property-types';
 
 export const editFormSchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters.'),
@@ -8,7 +9,8 @@ export const editFormSchema = z.object({
   rentPeriod: z.enum(['month', 'year']).default('year'),
   cautionFee: z.coerce.number().min(0, "The caution fee can't be negative.").optional().or(z.literal('')),
   leaseMonths: z.coerce.number().int().min(1).max(60).default(12),
-  type: z.enum(['Self Contain', 'Flat', 'BHK', 'Studio', 'Duplex', 'Bungalow', 'Terrace', 'Townhouse', 'Penthouse', 'Mansion', 'House'], {
+  // Older listings may have a type no longer offered (BHK, Mansion…): the landlord picks a current one.
+  type: z.enum(PROPERTY_TYPE_VALUES, {
     errorMap: () => ({ message: 'Choose the property type.' }),
   }),
   address: z.string().min(5, 'Address is required.'),

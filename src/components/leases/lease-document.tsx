@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import { CheckCircle2, Circle } from "lucide-react";
 import { JourneyStepper } from "@/components/dashboard";
+import { rentLabel } from "@/lib/rent";
 import { cn, formatPrice } from "@/lib/utils";
 import type { LeaseAgreement, Property, UserContactDetails, UserProfile } from "@/types";
 
@@ -48,7 +49,7 @@ export function LeaseDocument({ lease, property, landlord, tenant }: LeaseDocume
           {[
             ["Starts", fmt(lease.startDate)],
             ["Ends", fmt(lease.endDate)],
-            ["Monthly rent", property ? formatPrice(property.price, property.currency) : "—"],
+            [property ? rentLabel(property) : "Rent", property ? formatPrice(property.price, property.currency) : "—"],
             ["Reference", lease.id.slice(0, 8).toUpperCase()],
           ].map(([label, value]) => (
             <div key={label}>

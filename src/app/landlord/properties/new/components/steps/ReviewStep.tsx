@@ -1,198 +1,186 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { Separator } from '@/components/ui/separator';
-import { cn, formatPrice } from '@/lib/utils';
-import { 
-    Check, 
-    MapPin, 
-    Sparkles, 
-    FileText, 
-    ImageIcon, 
-    ShieldCheck,
-    AlertCircle
-} from 'lucide-react';
-import type { PropertyForm, ImageAnalysisMap } from "../../types";
-import { MEDIA_SLOTS, countListingPhotos, type SavedMedia } from "@/lib/property-drafts";
+import { AlertCircle, CheckCircle2, Star } from 'lucide-react';
+import { siteConfig } from '@/config/site';
+import { landlordPayout } from '@/lib/money';
+import { feePercent } from '@/lib/platform-fee';
+import { leaseLengthText } from '@/lib/rent';
+import { photoLabelText, type ListingPhoto } from '@/lib/listing-photos';
+import { MIN_LISTING_PHOTOS } from '@/lib/listing-images';
+import { formatPrice } from '@/lib/utils';
+import { parseRules } from '@/app/landlord/properties/[id]/edit/edit-utils';
+import { PROPERTY_TYPES } from '@/types/property-types';
+import type { PropertyForm } from '../../types';
+
+const commissionPercent = feePercent(siteConfig.platformCommissionRate);
 
 interface ReviewStepProps {
     form: PropertyForm;
-    /** Jumps back to the media step so flagged photos can be replaced. */
-    onEditMedia?: () => void;
-    imageAnalysis: ImageAnalysisMap;
-    /** Photos already uploaded with the draft. */
-    savedMedia?: SavedMedia;
+    photos: ListingPhoto[];
+    video?: string | null;
+    /** Photos the automatic check flagged, by URL. */
+    flagged: Record<string, string>;
+    /** Jumps back to a wizard step (1-based) to change something. */
+    onEditStep: (step: number) => void;
 }
 
-export const ReviewStep = ({ form, imageAnalysis, onEditMedia, savedMedia = {} }: ReviewStepProps) => {
-    const values = form.getValues();
-    const photoCount = countListingPhotos(values, savedMedia);
-    const hasVideo = !!values.propertyVideo?.length || !!savedMedia.video;
-    
-    // Check if there are any pending issues with images
-    const hasImageIssues = Object.values(imageAnalysis).some((analysis) => 
-        analysis && (analysis.safety === 'UNSAFE' || analysis.context === 'IRRELEVANT')
+function Row({ label, children, onEdit }: { label: string; children: ReactNode; onEdit?: () => void }) {
+    return (
+        <div className="grid grid-cols-1 gap-1 border-b py-4 last:border-b-0 sm:grid-cols-[10rem_1fr_auto] sm:gap-4">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="min-w-0 text-sm">{children}</dd>
+            {onEdit && (
+                <button type="button" onClick={onEdit} className="justify-self-start text-xs font-semibold text-primary hover:underline sm:justify-self-end">
+                    Change
+                </button>
+            )}
+        </div>
     );
+}
+
+export const ReviewStep = ({ form, photos, video, flagged, onEditStep }: ReviewStepProps) => {
+    const values = form.getValues();
+    const currency = values.currency || 'NGN';
+    const price = Number(values.price) || 0;
+    const period = values.rentPeriod;
+    const payout = landlordPayout(price, siteConfig.platformCommissionRate);
+    const caution = Number(values.cautionFee) || 0;
+    const typeLabel = PROPERTY_TYPES.find((t) => t.value === values.type)?.label ?? values.type ?? 'Not chosen';
+    const address = [values.address, values.city, values.state, values.zip].filter((v) => v && String(v).trim()).join(', ');
+    const rules = parseRules(values.rules || '');
+    const flaggedCount = photos.filter((p) => flagged[p.url]).length;
+    const ready = photos.length >= MIN_LISTING_PHOTOS && !!period;
 
     return (
-        <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="space-y-8"
-        >
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
             <div className="space-y-2">
-                <h2 className="font-headline text-xl font-bold tracking-tight sm:text-2xl">
-                    Review & publish
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                    Check everything looks right before your listing goes live.
-                </p>
+                <h2 className="font-headline text-xl font-bold tracking-tight sm:text-2xl">Review & publish</h2>
+                <p className="text-sm text-muted-foreground">This is what students will see. Check it, then press Publish listing.</p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-8 items-start">
-                {/* Summary Card */}
-                <div className="lg:col-span-2 space-y-8">
-                    <div className="p-5 rounded-xl bg-card border border-foreground/5 shadow-sm relative overflow-hidden">
-                        {/* Receipt Aesthetic */}
-                        <div className="absolute top-0 left-0 w-full h-2 bg-primary/20" />
-                        
-                        <div className="space-y-6">
-                            {/* Brand & Price Header */}
-                            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                                <div className="space-y-2">
-                                    <p className="text-xs font-medium text-primary">Your listing</p>
-                                    <h3 className="text-xl sm:text-2xl font-bold tracking-tight leading-none">{values.title || 'Untitled Listing'}</h3>
-                                    <div className="flex items-center gap-3">
-                                        <span className="text-xs font-semibold bg-muted px-3 py-1 rounded-full">{values.type}</span>
-                                        <div className="h-1.5 w-1.5 rounded-full bg-muted" />
-                                        <p className="text-xs font-bold text-muted-foreground/60">{values.bedrooms} Bed • {values.bathrooms} Bath</p>
-                                    </div>
-                                </div>
-                                <div className="text-right">
-                                    <p className="text-xs font-semibold text-muted-foreground mb-1">{values.rentPeriod === "month" ? "Rent per month" : "Rent per year"}</p>
-                                    <p className="text-2xl sm:text-xl font-bold tracking-tight text-primary">
-                                        {formatPrice(values.price, values.currency)}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <Separator className="opacity-50" />
-
-                            {/* Detail Grid */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="space-y-6">
-                                    <div className="flex items-start gap-4">
-                                        <div className="h-10 w-10 rounded-xl bg-foreground/5 flex items-center justify-center shrink-0">
-                                            <MapPin className="h-5 w-5 opacity-40" />
-                                        </div>
-                                        <div className="space-y-1">
-                                            <p className="text-xs text-muted-foreground">Location Hub</p>
-                                            <p className="text-sm font-bold leading-relaxed">{values.address}, {values.city}, {values.state} {values.zip}</p>
-                                            {values.school && (
-                                                <p className="text-xs font-semibold text-primary tracking-tight">Proxied: {values.school}</p>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div className="flex items-start gap-4">
-                                        <div className="h-10 w-10 rounded-xl bg-foreground/5 flex items-center justify-center shrink-0">
-                                            <Sparkles className="h-5 w-5 opacity-40" />
-                                        </div>
-                                        <div className="space-y-1">
-                                            <p className="text-xs text-muted-foreground">Facilities</p>
-                                            <div className="flex flex-wrap gap-1.5 pt-1">
-                                                {values.amenities?.map((a: string) => (
-                                                    <span key={a} className="text-xs font-semibold tracking-tight border border-foreground/5 px-2 py-0.5 rounded-md">{a}</span>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-6">
-                                    <div className="flex items-start gap-4">
-                                        <div className="h-10 w-10 rounded-xl bg-foreground/5 flex items-center justify-center shrink-0">
-                                            <FileText className="h-5 w-5 opacity-40" />
-                                        </div>
-                                        <div className="space-y-1">
-                                            <p className="text-xs text-muted-foreground">Lease</p>
-                                            <p className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full inline-block">Lease template ready</p>
-                                            <p className="text-xs text-muted-foreground leading-tight pt-1">
-                                                Names, rent and dates are filled in when you accept a student.
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-start gap-4">
-                                        <div className="h-10 w-10 rounded-xl bg-foreground/5 flex items-center justify-center shrink-0">
-                                            <ImageIcon className="h-5 w-5 opacity-40" />
-                                        </div>
-                                        <div className="space-y-1">
-                                            <p className="text-xs text-muted-foreground">Photos & videos</p>
-                                            <div className="flex items-center gap-1.5 pt-1">
-                                                {MEDIA_SLOTS.filter(({ key }) => key !== 'video').slice(0, photoCount).map(({ key }) => (
-                                                    <div key={key} className="h-6 w-8 bg-muted rounded border border-foreground/5" />
-                                                ))}
-                                                {hasVideo && <div className="h-6 w-8 bg-primary/20 rounded border border-primary/20" />}
-                                                <span className="text-xs font-semibold text-muted-foreground ml-2">
-                                                    {photoCount} photo{photoCount === 1 ? '' : 's'}{hasVideo ? ' and a video' : ''}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+            {flaggedCount > 0 && (
+                <div className="flex items-start gap-3 rounded-xl border border-orange-200 bg-orange-50/70 p-4 text-sm text-orange-900">
+                    <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+                    <div className="flex-1">
+                        {flaggedCount === 1 ? 'One photo' : `${flaggedCount} photos`} may not show the home. You can still publish, or replace{' '}
+                        {flaggedCount === 1 ? 'it' : 'them'}.
+                        <button type="button" onClick={() => onEditStep(5)} className="ml-1 font-semibold underline">
+                            Check photos
+                        </button>
                     </div>
                 </div>
+            )}
 
-                {/* Status & Action Card */}
-                <div className="space-y-6">
-                    <div className={cn(
-                        "p-5 rounded-xl border transition-all duration-500",
-                        hasImageIssues 
-                            ? "bg-orange-500/5 border-orange-500/20 shadow-[0_20px_40px_-15px_rgba(249,115,22,0.1)]" 
-                            : "bg-emerald-500/5 border-emerald-500/20 shadow-[0_20px_40px_-15px_rgba(16,185,129,0.1)]"
-                    )}>
-                        <div className="flex flex-col items-center text-center gap-6">
-                            <div className={cn(
-                                "h-16 w-16 rounded-xl flex items-center justify-center shadow-lg transition-transform hover:scale-110 duration-500",
-                                hasImageIssues ? "bg-orange-500 text-white" : "bg-emerald-500 text-white"
-                            )}>
-                                {hasImageIssues ? <AlertCircle className="h-8 w-8" /> : <ShieldCheck className="h-8 w-8" />}
-                            </div>
-                            
-                            <div className="space-y-2">
-                                <h4 className="text-sm font-bold">
-                                    {hasImageIssues ? "Action Required" : "Audit Passed"}
-                                </h4>
-                                <p className="text-xs font-bold text-muted-foreground/60 leading-relaxed">
-                                    {hasImageIssues 
-                                        ? "One or more photos were flagged by our automatic check. Please review them." 
-                                        : "Your photos passed our automatic check. Your listing is ready to publish."}
-                                </p>
-                            </div>
-
-                            {hasImageIssues && (
-                                <button 
-                                    type="button"
-                                    onClick={onEditMedia}
-                                    className="text-xs font-semibold text-orange-600 underline hover:text-orange-700 transition-colors"
-                                >
-                                    Review flagged photos
-                                </button>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="p-5 rounded-xl border bg-muted/40 space-y-4">
-                        <div className="flex items-center gap-3">
-                            <Check className="h-5 w-5 text-primary" strokeWidth={4} />
-                            <p className="text-xs font-semibold opacity-60">Ready to publish</p>
-                        </div>
-                        <p className="text-xs font-bold leading-relaxed opacity-80 tracking-tight">
-                            By publishing, you agree to our Terms of Service and confirm the details are accurate.
+            <div className="rounded-xl border bg-card px-5">
+                <dl>
+                    <Row label="Title" onEdit={() => onEditStep(1)}>
+                        <p className="font-semibold">{values.title || 'No title yet'}</p>
+                        <p className="text-muted-foreground">
+                            {typeLabel} · {values.bedrooms} bedroom{values.bedrooms === 1 ? '' : 's'} · {values.bathrooms} bathroom{values.bathrooms === 1 ? '' : 's'}
                         </p>
-                    </div>
-                </div>
+                    </Row>
+                    <Row label="Rent" onEdit={() => onEditStep(1)}>
+                        <p className="text-base font-bold text-primary">
+                            {formatPrice(price, currency)}{' '}
+                            <span className="text-sm font-normal text-muted-foreground">{period ? `per ${period}` : ''}</span>
+                        </p>
+                        {!period && <p className="text-destructive">Choose whether the rent is per month or per year.</p>}
+                        {commissionPercent > 0 ? (
+                            <p className="text-muted-foreground">
+                                If paid through Lodger you receive <strong className="text-foreground">{formatPrice(payout.receives, currency)}</strong>
+                                {period ? ` per ${period}` : ''} after Lodger&apos;s {commissionPercent}% fee ({formatPrice(payout.fee, currency)}). Rent paid
+                                to you directly has no fee.
+                            </p>
+                        ) : (
+                            <p className="text-muted-foreground">
+                                No Lodger fee during launch. You receive the full rent
+                                {price > 0 ? <> of <strong className="text-foreground">{formatPrice(payout.receives, currency)}</strong></> : null}
+                                {period ? ` per ${period}` : ''}, whether it&apos;s paid through Lodger or to you directly.
+                            </p>
+                        )}
+                    </Row>
+                    <Row label="Caution fee" onEdit={() => onEditStep(1)}>
+                        {caution > 0 ? `${formatPrice(caution, currency)} (refundable)` : 'None'}
+                    </Row>
+                    <Row label="Lease length" onEdit={() => onEditStep(1)}>
+                        {leaseLengthText({ leaseMonths: Number(values.leaseMonths) || 12 })}
+                    </Row>
+                    <Row label="Address" onEdit={() => onEditStep(2)}>
+                        <p>{address || 'No address yet'}</p>
+                        {values.school && <p className="text-muted-foreground">Nearest campus: {values.school}</p>}
+                        <p className="text-muted-foreground">{values.lat && values.lng ? 'Map pin set' : 'No map pin yet'}</p>
+                    </Row>
+                    <Row label="What's included" onEdit={() => onEditStep(3)}>
+                        {values.amenities?.length ? (
+                            <ul className="flex flex-wrap gap-1.5">
+                                {values.amenities.map((a) => (
+                                    <li key={a} className="rounded-full border px-2.5 py-0.5 text-xs">
+                                        {a}
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            'Nothing ticked'
+                        )}
+                    </Row>
+                    <Row label="House rules" onEdit={() => onEditStep(3)}>
+                        {rules.length ? (
+                            <ul className="list-disc space-y-0.5 pl-4">
+                                {rules.map((r) => (
+                                    <li key={r}>{r}</li>
+                                ))}
+                            </ul>
+                        ) : (
+                            'None'
+                        )}
+                    </Row>
+                    <Row label="Lease" onEdit={() => onEditStep(4)}>
+                        {values.leaseTemplate?.trim() ? 'Ready. Names and dates are filled in when you accept a student.' : 'No lease yet'}
+                    </Row>
+                    <Row label="Photos" onEdit={() => onEditStep(5)}>
+                        <p className="mb-2">
+                            {photos.length} photo{photos.length === 1 ? '' : 's'}
+                            {video ? ' and a video' : ''}
+                            {photos.length < MIN_LISTING_PHOTOS && <span className="text-destructive"> (at least {MIN_LISTING_PHOTOS} needed)</span>}
+                        </p>
+                        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                            {photos.map((photo, index) => (
+                                <li key={photo.url} className="space-y-1">
+                                    <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted">
+                                        <img src={photo.url} alt={photoLabelText(photo.label)} className="h-full w-full object-cover" loading="lazy" />
+                                        {index === 0 && (
+                                            <span className="absolute left-1 top-1 flex items-center gap-0.5 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">
+                                                <Star aria-hidden className="h-2.5 w-2.5 fill-current" /> Cover
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="truncate text-xs text-muted-foreground">{photoLabelText(photo.label)}</p>
+                                </li>
+                            ))}
+                        </ul>
+                    </Row>
+                    <Row label="Description" onEdit={() => onEditStep(6)}>
+                        {values.description?.trim() ? (
+                            <p className="whitespace-pre-line leading-relaxed">{values.description}</p>
+                        ) : (
+                            <p className="text-muted-foreground">No description yet. Students ask fewer questions when you describe the home.</p>
+                        )}
+                    </Row>
+                </dl>
+            </div>
+
+            <div className="flex items-start gap-3 rounded-xl border bg-muted/40 p-4 text-sm">
+                {ready ? (
+                    <CheckCircle2 aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                ) : (
+                    <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                )}
+                <p>
+                    {ready ? 'Ready to publish. ' : 'A few things are still missing (see above). '}
+                    By publishing you confirm these details are true and agree to Lodger&apos;s Terms of Service.
+                </p>
             </div>
         </motion.div>
     );

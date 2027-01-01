@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { FALLBACK_LISTING_IMAGES, MIN_LISTING_PHOTOS, fallbackListingImage, listingCover } from "./listing-images";
-import { countListingPhotos } from "./property-drafts";
 
 describe("listingCover", () => {
   it("uses the listing's first photo when it has one", () => {
@@ -18,19 +17,8 @@ describe("listingCover", () => {
   });
 });
 
-describe("countListingPhotos", () => {
-  const file = { length: 1 };
-
-  it("counts chosen files and photos saved with a draft, but not the video", () => {
-    const values = { kitchenImage: file, bedroomImage: null, propertyVideo: file };
-    expect(countListingPhotos(values, { bathroom: "https://x/b.jpg", video: "https://x/v.mp4" })).toBe(2);
-  });
-
-  it("doesn't count a slot twice when it has both a new file and a saved photo", () => {
-    expect(countListingPhotos({ kitchenImage: file }, { kitchen: "https://x/k.jpg" })).toBe(1);
-  });
-
-  it("requires at least three photos", () => {
+describe("MIN_LISTING_PHOTOS", () => {
+  it("requires at least three photos (firestore.rules checks the same number)", () => {
     expect(MIN_LISTING_PHOTOS).toBe(3);
   });
 });

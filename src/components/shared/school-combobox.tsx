@@ -33,6 +33,7 @@ import { NIGERIAN_UNIVERSITIES, schoolMatches } from '@/data/nigerian-universiti
 import { useToast } from "@/hooks/use-toast";
 import { Combobox as BaseCombobox } from "@/components/ui/combobox";
 import { countries } from '@/data/countries';
+import { schoolsInStateFirst } from '@/lib/schools';
 
 const getStates = (countryName: string) => {
     return countries.find(c => c.name === countryName)?.states || [];
@@ -59,6 +60,8 @@ interface SchoolComboboxProps {
     emptyText?: string;
     className?: string;
     disabled?: boolean;
+    /** The state the student chose: its schools are listed first. */
+    state?: string;
 }
 
 export function SchoolCombobox({
@@ -68,6 +71,7 @@ export function SchoolCombobox({
     emptyText = 'School not found.',
     className,
     disabled = false,
+    state,
 }: SchoolComboboxProps) {
     const [open, setOpen] = React.useState(false);
     const [addedSchools, setAddedSchools] = React.useState<School[]>([]);
@@ -106,8 +110,9 @@ export function SchoolCombobox({
         const key = (name: string) => name.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
         const known = new Set(BUILT_IN.flatMap((s) => [key(s.value), (s.short ?? '').toLowerCase()]));
         const all = [...BUILT_IN, ...addedSchools.filter((s) => !known.has(key(s.value)) && !known.has(s.value.toLowerCase()))];
-        return all.filter((s) => schoolMatches({ name: s.value, short: s.short, city: s.city, state: s.state }, searchValue)).slice(0, MAX_RESULTS);
-    }, [addedSchools, searchValue]);
+        const matching = all.filter((s) => schoolMatches({ name: s.value, short: s.short, city: s.city, state: s.state }, searchValue));
+        return schoolsInStateFirst(matching, state).slice(0, MAX_RESULTS);
+    }, [addedSchools, searchValue, state]);
 
     const choose = (name: string) => {
         onChange(name);
@@ -186,6 +191,7 @@ export function SchoolCombobox({
                                     className="w-full text-xs h-7"
                                     onClick={() => {
                                         setNewSchoolName(searchValue);
+                                        setNewSchoolState(state ?? '');
                                         setOpen(false);
                                         setIsAddDialogOpen(true);
                                     }}
@@ -221,6 +227,7 @@ export function SchoolCombobox({
                                         className="w-full justify-start text-xs h-8 text-muted-foreground"
                                         onClick={() => {
                                             setNewSchoolName(searchValue);
+                                            setNewSchoolState(state ?? '');
                                             setOpen(false);
                                             setIsAddDialogOpen(true);
                                         }}

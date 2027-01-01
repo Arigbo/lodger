@@ -25,6 +25,7 @@ import { useUserContact } from '@/hooks/use-user-contacts';
 import { useToast } from '@/hooks/use-toast';
 import { sendNotification } from '@/lib/notifications';
 import { formatPrice } from '@/lib/utils';
+import { monthsText } from '@/lib/rent-payments';
 import type { Property, Transaction, UserProfile } from '@/types';
 
 export default function TransactionDetailPage() {
@@ -89,7 +90,7 @@ export default function TransactionDetailPage() {
   const rows: [string, React.ReactNode][] = [
     ['Date', tx.date ? format(new Date(tx.date), 'd MMMM yyyy, HH:mm') : '—'],
     ['Type', tx.type === 'Lease Activation' ? 'First payment' : tx.type],
-    ['Covers', `${months} month${months === 1 ? '' : 's'}`],
+    ['Covers', monthsText(months)],
     ['Method', method],
     ['Reference', <span key="ref" className="break-all font-mono text-xs">{tx.paymentIntentId || tx.id}</span>],
   ];

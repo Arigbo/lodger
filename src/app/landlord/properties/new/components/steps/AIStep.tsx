@@ -32,7 +32,7 @@ export const AIStep = ({ form, isGeneratingDescription, generateAIDescription }:
                     Description
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                    Describe what makes your home great. We can draft a starting point from the details you entered.
+                    Tell students what the home is really like, in your own words. “Draft for me” writes a plain starting point from the details you entered; change anything that isn't right.
                 </p>
             </div>
 
@@ -42,7 +42,7 @@ export const AIStep = ({ form, isGeneratingDescription, generateAIDescription }:
                 render={({ field }) => (
                     <FormItem className="space-y-6">
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <FormLabel>Property Description</FormLabel>
+                            <FormLabel>Description</FormLabel>
                             <Button 
                                 type="button" 
                                 size="sm" 
@@ -60,7 +60,7 @@ export const AIStep = ({ form, isGeneratingDescription, generateAIDescription }:
                                             className="flex items-center gap-2"
                                         >
                                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                            Synthesizing...
+                                            Drafting…
                                         </motion.div>
                                     ) : (
                                         <motion.div 
@@ -106,7 +106,7 @@ export const AIStep = ({ form, isGeneratingDescription, generateAIDescription }:
                             </div>
                         </FormControl>
                         <FormDescription className="text-xs text-muted-foreground">
-                            Tip: mention distance to campus, power and water supply, and what is included in the rent.
+                            Tip: say how far it is to campus, how power and water work, what the rent includes, and anything you ask of tenants. Your description saves to the draft as you type.
                         </FormDescription>
                         <FormMessage />
                     </FormItem>

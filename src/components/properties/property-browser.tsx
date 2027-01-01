@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Home as HomeIcon, Search, SlidersHorizontal, X } from "lucide-react";
 import { collection, getDocs, limit, query, where } from "firebase/firestore";
 import { EmptyState, PageHeader } from "@/components/dashboard";
+import { HomeAlertCard, HomeAlertLink, useHomeAlert } from "@/components/properties/home-alert-offer";
 import PropertyCard from "@/components/properties/property-card";
 import SearchFilters, { type FilterState } from "@/components/properties/search-filters";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useFirestore, useUser } from "@/firebase";
 import { NIGERIAN_UNIVERSITIES, schoolMatches } from "@/data/nigerian-universities";
 import { convertCurrency, getCurrencyByCountry } from "@/lib/currencies";
+import { browseSearchHref, browseSearchQuery, searchKeyOf, type BrowseSort } from "@/lib/browse-search";
+import { criteriaFromSearch } from "@/lib/home-alerts";
+import { monthlyRent } from "@/lib/rent";
 import { cn, formatPrice, haversineDistance } from "@/lib/utils";
+import { isListingLive } from "@/lib/listing-moderation";
 import type { Property } from "@/types";
 
 const SORTS = [
@@ -51,12 +56,34 @@ type PropertyBrowserProps = {
   initialProperties?: Property[];
   /** Pre-fills the search box (e.g. from `?q=`). */
   initialQuery?: string;
+  /** Pre-sets filters (e.g. from a link back after signing up). */
+  initialFilters?: FilterState;
+  /** Turn on a home alert for this search as soon as a student is signed in (`?notify=1`). */
+  autoNotify?: boolean;
+  /** Pre-sets the sort (from `?sort=`). */
+  initialSort?: BrowseSort;
+  /**
+   * Called with the query string just before the browser writes the student's search into the
+   * address, so the page can tell its own writes from a new search arriving by link.
+   */
+  onSearchWritten?: (search: string) => void;
 };
 
-export default function PropertyBrowser({ initialProperties, initialQuery = "" }: PropertyBrowserProps) {
+/** How long typing pauses before the search is written into the address. */
+const URL_WRITE_DELAY_MS = 400;
+
+export default function PropertyBrowser({
+  initialProperties,
+  initialQuery = "",
+  initialFilters,
+  autoNotify = false,
+  initialSort = "newest",
+  onSearchWritten,
+}: PropertyBrowserProps) {
   const { profile, isUserLoading } = useUser();
   const firestore = useFirestore();
-  const inDashboard = usePathname().startsWith("/student");
+  const pathname = usePathname();
+  const inDashboard = pathname.startsWith("/student");
 
   // Fallback only when the server couldn't read (no admin credentials): one capped fetch, no live listener.
   const [fetchedProperties, setFetchedProperties] = useState<Property[] | null>(null);
@@ -65,7 +92,7 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
     if (!needsFetch) return;
     let cancelled = false;
     getDocs(query(collection(firestore, "properties"), where("status", "==", "available"), limit(500)))
-      .then((snap) => !cancelled && setFetchedProperties(snap.docs.map((d) => ({ ...(d.data() as Property), id: d.id }))))
+      .then((snap) => !cancelled && setFetchedProperties(snap.docs.map((d) => ({ ...(d.data() as Property), id: d.id })).filter(isListingLive)))
       .catch((error) => {
         console.error("Loading listings failed:", error);
         if (!cancelled) setFetchedProperties([]);
@@ -77,11 +104,11 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
   const arePropertiesLoading = needsFetch && fetchedProperties === null;
   const allProperties = initialProperties ?? fetchedProperties;
 
-  const [filters, setFilters] = useState<FilterState>({ useCurrentLocation: false });
+  const [filters, setFilters] = useState<FilterState>(initialFilters ?? { useCurrentLocation: false });
   const [currentLocation, setCurrentLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [schoolsInArea, setSchoolsInArea] = useState<string[] | null>(null);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [sortBy, setSortBy] = useState("newest");
+  const [sortBy, setSortBy] = useState<string>(initialSort);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Lodger lists homes in naira; other currencies only if the student set one.
@@ -112,7 +139,9 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
       );
     }
 
-    if (filters.price) list = list.filter((p) => convertCurrency(p.price, p.currency, userCurrency) <= filters.price!);
+    // The budget is per month; yearly rent counts as a twelfth a month, so a ₦650,000/year home fits ₦70,000/month.
+    const monthly = (p: Property) => convertCurrency(monthlyRent(p), p.currency, userCurrency);
+    if (filters.price) list = list.filter((p) => monthly(p) <= filters.price!);
     if (filters.propertyType && filters.propertyType !== "any") list = list.filter((p) => p.type === filters.propertyType);
     const beds = roomMatcher(filters.bedrooms);
     if (beds) list = list.filter((p) => beds(p.bedrooms));
@@ -131,13 +160,12 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
       );
     }
 
-    const price = (p: Property) => convertCurrency(p.price, p.currency, userCurrency);
     return [...list].sort((a, b) => {
       switch (sortBy) {
         case "price-asc":
-          return price(a) - price(b);
+          return monthly(a) - monthly(b);
         case "price-desc":
-          return price(b) - price(a);
+          return monthly(b) - monthly(a);
         case "bedrooms-desc":
           return b.bedrooms - a.bedrooms;
         case "area-desc":
@@ -156,13 +184,60 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
     ...(filters.city ? [{ key: "city" as const, label: filters.city }] : []),
     ...(filters.state ? [{ key: "state" as const, label: filters.state }] : []),
     ...(filters.propertyType && filters.propertyType !== "any" ? [{ key: "propertyType" as const, label: filters.propertyType }] : []),
-    ...(filters.price ? [{ key: "price" as const, label: `Up to ${formatPrice(filters.price, userCurrency)}` }] : []),
+    ...(filters.price ? [{ key: "price" as const, label: `Up to ${formatPrice(filters.price, userCurrency)}/month` }] : []),
     ...(filters.bedrooms && filters.bedrooms !== "any" ? [{ key: "bedrooms" as const, label: `${filters.bedrooms.replace(/^4$/, "4+")} bed` }] : []),
     ...(filters.bathrooms && filters.bathrooms !== "any" ? [{ key: "bathrooms" as const, label: `${filters.bathrooms} bath` }] : []),
     ...(filters.amenities ?? []).map((a) => ({ key: "amenities" as const, label: a })),
   ];
   const userFilterCount = chips.length;
   const isSearching = userFilterCount > 0 || sortBy !== "newest";
+
+  // "Notify me when a home is listed" for this search (needs a school or area in it).
+  const alertCriteria = useMemo(
+    () =>
+      criteriaFromSearch({
+        school: filters.school,
+        city: filters.city,
+        state: filters.state,
+        query: searchQuery,
+        maxPrice: filters.price,
+        currency: userCurrency,
+        propertyType: filters.propertyType,
+      }),
+    [filters.school, filters.city, filters.state, filters.price, filters.propertyType, searchQuery, userCurrency],
+  );
+  const homeAlert = useHomeAlert(alertCriteria);
+  const alertReturnTo = browseSearchHref(searchQuery, filters, { notify: "1" });
+
+  // Back from signing up or in with ?notify=1: finish what they asked for, once.
+  const autoNotifyDone = useRef(false);
+  const saveAlertNow = useEffectEvent(() => void homeAlert.save());
+  useEffect(() => {
+    if (!autoNotify || autoNotifyDone.current || !homeAlert.ready) return;
+    autoNotifyDone.current = true;
+    if (homeAlert.audience === "student" && alertCriteria) saveAlertNow();
+    // Drop ?notify=1 so a refresh or a shared link doesn't repeat it.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("notify");
+    window.history.replaceState(window.history.state, "", url);
+  }, [autoNotify, homeAlert.ready, homeAlert.audience, alertCriteria]);
+  // Keep the search box, the main filters and the sort in the address, so going back to the results
+  // or reloading shows the same search instead of an empty box. `notify` is left for the effect above.
+  const writeSearch = useEffectEvent((search: string) => {
+    const current = new URLSearchParams(window.location.search);
+    if (searchKeyOf(current.toString()) === search) return;
+    const next = new URLSearchParams(search);
+    if (current.get("notify")) next.set("notify", current.get("notify")!);
+    onSearchWritten?.(search);
+    const qs = next.toString();
+    window.history.replaceState(window.history.state, "", `${pathname}${qs ? `?${qs}` : ""}`);
+  });
+  const searchInAddress = browseSearchQuery(searchQuery, filters, sortBy !== "newest" ? { sort: sortBy } : {});
+  useEffect(() => {
+    const timer = setTimeout(() => writeSearch(searchInAddress), URL_WRITE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [searchInAddress]);
+  const canOfferAlert = !!alertCriteria && !!homeAlert.audience;
 
   const removeChip = (chip: (typeof chips)[number]) => {
     if (chip.key === "q") return setSearchQuery("");
@@ -217,7 +292,8 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
     const all = allProperties ?? [];
     if (all.length < MIN_FOR_SECTIONS) return [];
     const schoolKey = school?.toLowerCase();
-    const prices = all.map((p) => convertCurrency(p.price, p.currency, userCurrency)).sort((a, b) => a - b);
+    const monthly = (p: Property) => convertCurrency(monthlyRent(p), p.currency, userCurrency);
+    const prices = all.map(monthly).sort((a, b) => a - b);
     const median = prices[Math.floor(prices.length / 2)];
     const candidates = [
       { id: "near-school", title: school ? `Near ${school}` : "", items: schoolKey ? all.filter((p) => p.location.school?.toLowerCase() === schoolKey) : [] },
@@ -225,7 +301,7 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
       {
         id: "budget",
         title: "Good value",
-        items: all.filter((p) => convertCurrency(p.price, p.currency, userCurrency) <= median).sort((a, b) => a.price - b.price),
+        items: all.filter((p) => monthly(p) <= median).sort((a, b) => monthly(a) - monthly(b)),
       },
       { id: "well-equipped", title: "Well equipped", items: all.filter((p) => (p.amenities?.length ?? 0) >= 5) },
     ];
@@ -368,7 +444,11 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
       </div>
 
       {total === 0 ? (
-        <EmptyState icon={HomeIcon} title="No homes listed yet" description="New homes are added every week. Check back soon." />
+        canOfferAlert ? (
+          <HomeAlertCard criteria={alertCriteria!} alert={homeAlert} returnTo={alertReturnTo} />
+        ) : (
+          <EmptyState icon={HomeIcon} title="No homes listed yet" description="New homes are added every week. Check back soon." />
+        )
       ) : isSearching ? (
         <section aria-live="polite" className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -393,7 +473,21 @@ export default function PropertyBrowser({ initialProperties, initialQuery = "" }
             )}
           </div>
           {results.length ? (
-            <ResultsGrid key={resultsKey} properties={results} />
+            <>
+              {canOfferAlert && <HomeAlertLink criteria={alertCriteria!} alert={homeAlert} returnTo={alertReturnTo} />}
+              <ResultsGrid key={resultsKey} properties={results} />
+            </>
+          ) : canOfferAlert ? (
+            <HomeAlertCard
+              criteria={alertCriteria!}
+              alert={homeAlert}
+              returnTo={alertReturnTo}
+              secondaryAction={
+                <Button variant="ghost" className="rounded-xl" onClick={resetFilters}>
+                  Clear all filters
+                </Button>
+              }
+            />
           ) : (
             <EmptyState
               icon={Search}

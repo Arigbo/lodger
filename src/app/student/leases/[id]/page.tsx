@@ -30,6 +30,8 @@ import { useUserContact } from '@/hooks/use-user-contacts';
 import { useToast } from '@/hooks/use-toast';
 import { authHeaders } from '@/lib/api-client';
 import { sendNotification } from '@/lib/notifications';
+import { rentPeriodOf } from '@/lib/rent';
+import { leaseLengthMonths } from '@/lib/rent-payments';
 import { formatPrice } from '@/lib/utils';
 import type { LeaseAgreement, Property, UserProfile } from '@/types';
 
@@ -284,7 +286,7 @@ export default function StudentLeasePage() {
           <div className="flex items-start gap-3 rounded-xl border bg-muted/40 p-4">
             <Checkbox id="agree-lease" checked={agreed} onCheckedChange={(v) => setAgreed(v === true)} className="mt-0.5" />
             <Label htmlFor="agree-lease" className="text-sm font-normal leading-snug">
-              I have read the whole agreement and agree to its terms, including rent of {rent ?? 'the stated amount'} per month.
+              I have read the whole agreement and agree to its terms, including rent of {rent ?? 'the stated amount'} per {property ? rentPeriodOf(property) : 'month'}.
             </Label>
           </div>
           <AlertDialogFooter>
@@ -310,7 +312,9 @@ export default function StudentLeasePage() {
           isOpen={isPaymentOpen}
           onClose={() => setIsPaymentOpen(false)}
           onPaymentSuccess={handlePaymentSuccess}
-          amount={property.price}
+          rent={property}
+          leaseId={lease.id}
+          leaseMonths={leaseLengthMonths(lease, property)}
           tenantName={tenant?.name || currentUser.displayName || currentUser.email || ''}
           tenantId={currentUser.uid}
           landlordId={lease.landlordId}

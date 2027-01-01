@@ -10,7 +10,9 @@ import {
   Bath,
   BedDouble,
   Building2,
+  CalendarDays,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Eye,
   Flag,
@@ -26,6 +28,8 @@ import {
 } from "lucide-react";
 import { collection, doc, query, where } from "firebase/firestore";
 import { EmptyState, PageHeader, PageSkeleton, SectionCard, StatCard, StatGrid, StatusBadge } from "@/components/dashboard";
+import { ModerationBanner, ModerationPill } from "@/components/properties/moderation-banner";
+import { isListingLive } from "@/lib/listing-moderation";
 import { PropertyGallery } from "@/components/properties/property-gallery";
 import { SharePropertyModal } from "@/components/properties/share-property-modal";
 import { ReportUserDialog } from "@/components/shared/report-user-dialog";
@@ -38,7 +42,8 @@ import { AMENITY_ICONS, DEFAULT_ICON } from "@/lib/amenity-icons";
 import { fetchDocsByIds } from "@/lib/firestore-batch";
 import { MIN_LISTING_PHOTOS } from "@/lib/listing-images";
 import { cn, formatPrice } from "@/lib/utils";
-import { perPeriod } from "@/lib/rent";
+import { leaseLengthText, perPeriod } from "@/lib/rent";
+import { PROPERTY_TYPES } from "@/types/property-types";
 import { STATS_COLLECTION } from "@/lib/property-views";
 import type { Property, PropertyReview, RentalApplication, UserProfile } from "@/types";
 
@@ -51,11 +56,10 @@ const PropertyMap = dynamic(() => import("@/components/properties/property-map")
 function listingChecklist(property: Property) {
   return [
     {
-      label: `At least ${Math.max(5, MIN_LISTING_PHOTOS)} photos`,
-      done: (property.images?.length ?? 0) >= Math.max(5, MIN_LISTING_PHOTOS),
-      hint: (property.images?.length ?? 0) < MIN_LISTING_PHOTOS
-        ? `Required: add at least ${MIN_LISTING_PHOTOS} (kitchen, bathroom, bedroom).`
-        : "Listings with more photos get more requests.",
+      // The same minimum as the listing form and firestore.rules.
+      label: `At least ${MIN_LISTING_PHOTOS} photos`,
+      done: (property.images?.length ?? 0) >= MIN_LISTING_PHOTOS,
+      hint: `Add at least ${MIN_LISTING_PHOTOS}: the room, the bathroom and toilet, and the kitchen or building.`,
     },
     { label: "Lease template", done: !!property.leaseTemplate?.trim(), hint: "Needed before you can accept a request." },
     { label: "Detailed description", done: (property.description?.length ?? 0) >= 120, hint: "Describe the rooms, area and transport." },
@@ -71,6 +75,8 @@ export default function LandlordPropertyDetailPage() {
   const searchParams = useSearchParams();
   // Freshly created listings land here with ?new=true to prompt sharing.
   const [showShare, setShowShare] = useState(() => searchParams.get("new") === "true");
+  // Remembered, because the ?new=true below is removed from the address straight away.
+  const [justPublished] = useState(() => searchParams.get("new") === "true");
   const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
@@ -151,6 +157,7 @@ export default function LandlordPropertyDetailPage() {
         }
         actions={
           <>
+            <ModerationPill property={property} />
             <StatusBadge status={property.status} className="text-sm" />
             <Button variant="outline" className="rounded-xl" onClick={() => setShowShare(true)}>
               <Share2 className="mr-1.5 h-4 w-4" /> Share
@@ -158,6 +165,11 @@ export default function LandlordPropertyDetailPage() {
             <Button asChild variant="outline" className="rounded-xl">
               <Link href={`/properties/${property.id}`}>
                 <ExternalLink className="mr-1.5 h-4 w-4" /> Public page
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="rounded-xl">
+              <Link href={`/landlord/properties/new?from=${property.id}`} title="Start a new listing with these details (not the photos)">
+                <Copy className="mr-1.5 h-4 w-4" /> Duplicate
               </Link>
             </Button>
             <Button asChild className="rounded-xl">
@@ -169,8 +181,15 @@ export default function LandlordPropertyDetailPage() {
         }
       />
 
+      <ModerationBanner property={property} />
+
       <StatGrid className="sm:grid-cols-3 lg:grid-cols-5">
-        <StatCard label="Rent" value={formatPrice(property.price, property.currency)} icon={Wallet} hint={perPeriod(property).replace(/^\//, "per ")} />
+        <StatCard
+          label="Rent"
+          value={formatPrice(property.price, property.currency)}
+          icon={Wallet}
+          hint={`${perPeriod(property).replace(/^\//, "per ")} · ${property.cautionFee ? `caution fee ${formatPrice(property.cautionFee, property.currency)}` : "no caution fee"}`}
+        />
         <StatCard
           label="Views"
           value={(stats?.views ?? 0).toLocaleString("en-NG")}
@@ -271,7 +290,9 @@ export default function LandlordPropertyDetailPage() {
                 { icon: BedDouble, label: "Bedrooms", value: property.bedrooms },
                 { icon: Bath, label: "Bathrooms", value: property.bathrooms },
                 { icon: Ruler, label: "Area", value: property.area ? `${property.area} sq ft` : "—" },
-                { icon: Building2, label: "Type", value: property.type },
+                { icon: Building2, label: "Type", value: PROPERTY_TYPES.find((t) => t.value === property.type)?.label ?? property.type },
+                { icon: Wallet, label: "Caution fee", value: property.cautionFee ? formatPrice(property.cautionFee, property.currency) : "None" },
+                { icon: CalendarDays, label: "Lease length", value: leaseLengthText(property) },
               ].map(({ icon: Icon, label, value }) => (
                 <div key={label} className="rounded-xl bg-muted/50 p-3">
                   <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -455,7 +476,8 @@ export default function LandlordPropertyDetailPage() {
       {tenant && (
         <ReportUserDialog isOpen={reportOpen} onClose={() => setReportOpen(false)} reportedUserId={tenant.id} reportedUserName={tenant.name} />
       )}
-      <SharePropertyModal isOpen={showShare} onClose={() => setShowShare(false)} propertyId={property.id} propertyTitle={property.title} justPublished={searchParams.get("new") === "true"} />
+      {/* Nothing to share until students can see it. */}
+      <SharePropertyModal isOpen={showShare && isListingLive(property)} onClose={() => setShowShare(false)} propertyId={property.id} propertyTitle={property.title} justPublished={justPublished} />
     </div>
   );
 }

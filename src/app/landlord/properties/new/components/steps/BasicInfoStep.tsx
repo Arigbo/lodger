@@ -28,14 +28,23 @@ import { currencySymbols } from '@/lib/currencies';
 import { motion } from "framer-motion";
 import type { PropertyForm } from "../../types";
 import { siteConfig } from "@/config/site";
+import { MoneyInput } from "@/components/properties/money-input";
+import { landlordPayout } from "@/lib/money";
+import { feePercent } from "@/lib/platform-fee";
+import { formatPrice } from "@/lib/utils";
 
-const commissionPercent = Math.round(siteConfig.platformCommissionRate * 100);
+const commissionPercent = feePercent(siteConfig.platformCommissionRate);
 
 interface BasicInfoStepProps {
   form: PropertyForm;
 }
 
 export const BasicInfoStep = ({ form }: BasicInfoStepProps) => {
+  const currency = form.watch("currency") || "NGN";
+  const symbol = currencySymbols[currency] ?? currency;
+  const rentPeriod = form.watch("rentPeriod");
+  const price = Number(form.watch("price")) || 0;
+  const payout = landlordPayout(price, siteConfig.platformCommissionRate);
   return (
     <motion.div
       initial={{ opacity: 0, x: 20 }}
@@ -81,7 +90,7 @@ export const BasicInfoStep = ({ form }: BasicInfoStepProps) => {
               <FormLabel>
                 Property type
               </FormLabel>
-              <Select onValueChange={(v) => v && field.onChange(v)} /* Radix sends "" when the form resets */ defaultValue={field.value}>
+              <Select onValueChange={(v) => v && field.onChange(v)} /* Radix sends "" when the form resets */ value={field.value ?? ""}>
                 <FormControl>
                   <SelectTrigger className="h-11">
                     <SelectValue placeholder="Select property type" />
@@ -128,19 +137,41 @@ export const BasicInfoStep = ({ form }: BasicInfoStepProps) => {
             <FormItem>
               <FormLabel>Rent</FormLabel>
               <FormControl>
-                <div className="relative">
-                  <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                    {currencySymbols[form.watch("currency")] ?? form.watch("currency")}
-                  </span>
-                  <Input type="number" inputMode="decimal" min={0} placeholder="0" {...field} className="h-11 bg-background pl-10 text-base font-semibold" />
-                </div>
+                <MoneyInput
+                  name={field.name}
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  value={field.value || ""}
+                  onChange={field.onChange}
+                  symbol={symbol}
+                  suffix={rentPeriod ? `per ${rentPeriod}` : undefined}
+                  placeholder="0"
+                  className="h-11 bg-background text-base font-semibold"
+                />
               </FormControl>
               <FormMessage />
               <FormDescription className="flex items-start gap-2 text-xs text-muted-foreground">
                 <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" aria-hidden />
                 <span>
-                  When a student pays through Lodger, Lodger keeps {commissionPercent}% of that payment and you receive{" "}
-                  {100 - commissionPercent}%. Rent paid to you directly has no fee.
+                  {commissionPercent === 0 ? (
+                    <>
+                      No Lodger fee during launch. You receive the full rent
+                      {price > 0 ? <> of <strong className="text-foreground">{formatPrice(payout.receives, currency)}</strong></> : null}
+                      {rentPeriod ? ` per ${rentPeriod}` : ""}, whether it&apos;s paid through Lodger or to you directly.
+                    </>
+                  ) : price > 0 ? (
+                    <>
+                      When a student pays through Lodger you receive{" "}
+                      <strong className="text-foreground">{formatPrice(payout.receives, currency)}</strong>
+                      {rentPeriod ? ` per ${rentPeriod}` : ""} (Lodger keeps {formatPrice(payout.fee, currency)}, {commissionPercent}%).
+                      Rent paid to you directly has no fee.
+                    </>
+                  ) : (
+                    <>
+                      When a student pays through Lodger, Lodger keeps {commissionPercent}% of that payment and you receive{" "}
+                      {100 - commissionPercent}%. Rent paid to you directly has no fee.
+                    </>
+                  )}
                 </span>
               </FormDescription>
             </FormItem>
@@ -175,7 +206,7 @@ export const BasicInfoStep = ({ form }: BasicInfoStepProps) => {
       </div>
 
       <div className="rounded-xl border bg-muted/30 p-4">
-        <RentTermsFields control={form.control} currencySymbol={currencySymbols[form.watch("currency")] ?? form.watch("currency")} />
+        <RentTermsFields control={form.control} currencySymbol={symbol} />
       </div>
 
       <div className="grid grid-cols-2 gap-5">

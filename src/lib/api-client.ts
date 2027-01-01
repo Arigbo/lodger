@@ -3,7 +3,7 @@
 import { getAuth } from 'firebase/auth';
 
 export class ApiRequestError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(public readonly status: number, message: string, public readonly code?: string) {
     super(message);
     this.name = 'ApiRequestError';
   }
@@ -36,7 +36,7 @@ export async function apiPost<T = unknown>(path: string, body?: unknown): Promis
       (data as { error?: string; message?: string }).message ||
       (data as { error?: string }).error ||
       `Request failed (${response.status})`;
-    throw new ApiRequestError(response.status, message);
+    throw new ApiRequestError(response.status, message, (data as { code?: string }).code);
   }
   return data as T;
 }
@@ -44,7 +44,10 @@ export async function apiPost<T = unknown>(path: string, body?: unknown): Promis
 /**
  * Asks the server to show the latest listings on public pages now. Fire and
  * forget: if it fails, the shared cache refreshes on its own within minutes.
+ * Pass `published: true` only when a listing has just been published: the
+ * server then notifies students whose home alerts match it (once per listing).
  */
-export function refreshPublicListings(propertyId?: string): void {
-  void apiPost('/api/properties/refresh', propertyId ? { propertyId } : undefined).catch(() => {});
+export function refreshPublicListings(propertyId?: string, { published = false }: { published?: boolean } = {}): void {
+  const body = propertyId ? { propertyId, ...(published ? { published: true } : {}) } : undefined;
+  void apiPost('/api/properties/refresh', body).catch(() => {});
 }

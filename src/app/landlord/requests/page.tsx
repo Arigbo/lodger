@@ -30,6 +30,7 @@ import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { PageSkeleton } from "@/components/dashboard/skeletons";
 import { sendNotification } from '@/lib/notifications';
 import { formatPrice } from '@/lib/utils';
+import { monthsText } from '@/lib/rent-payments';
 import { useToast } from '@/hooks/use-toast';
 import { EmptyState, PageHeader, SectionCard, StatusBadge } from "@/components/dashboard";
 import { useAsyncResult } from "@/hooks/use-async-result";
@@ -304,7 +305,7 @@ export default function RentalRequestsPage() {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{tenant.name}</p>
                       <p className="truncate text-xs text-muted-foreground">
-                        {property.title} · {lease.offlinePaymentMonths || 1} month{(lease.offlinePaymentMonths || 1) === 1 ? '' : 's'}
+                        {property.title} · {monthsText(lease.offlinePaymentMonths || 1)}
                       </p>
                     </div>
                   </div>

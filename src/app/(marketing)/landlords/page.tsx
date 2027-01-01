@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { JsonLd } from "@/components/shared/json-ld";
 import { Button } from "@/components/ui/button";
-import { commissionPercent, faqs } from "@/components/marketing/content";
+import { commissionPercent, faqs, feeShortLabel } from "@/components/marketing/content";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { FaqList } from "@/components/marketing/faq-list";
 import { FeatureGrid } from "@/components/marketing/feature-grid";
@@ -23,7 +23,7 @@ const costs = [
   { item: "Creating and publishing listings", price: "Free" },
   { item: "Receiving and answering rental requests", price: "Free" },
   { item: "Digital leases and signatures", price: "Free" },
-  { item: "Rent paid through Lodger by card", price: `${commissionPercent}% service fee` },
+  { item: "Rent paid through Lodger by card", price: feeShortLabel },
   { item: "Rent paid to you directly (recorded as offline)", price: "No fee" },
 ];
 
@@ -70,12 +70,21 @@ export default function LandlordsPage() {
           <Reveal>
             <p className="text-sm font-semibold text-primary">What it costs</p>
             <h2 id="pricing" className="mt-2 font-headline text-3xl font-bold tracking-tight sm:text-5xl">
-              Free to list. One clear fee.
+              {commissionPercent > 0 ? "Free to list. One clear fee." : "Free to list. No fee during launch."}
             </h2>
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
-              Lodger doesn&apos;t charge you to list, find a tenant or sign a lease. When rent is paid through Lodger, we keep{" "}
-              {commissionPercent}% as our service fee and you receive the rest. You see it when you set your price, and students pay nothing
-              extra on top.
+              Lodger doesn&apos;t charge you to list, find a tenant or sign a lease.{" "}
+              {commissionPercent > 0 ? (
+                <>
+                  When rent is paid through Lodger, we keep {commissionPercent}% as our service fee and you receive the rest. You see it when
+                  you set your price, and students pay nothing extra on top.
+                </>
+              ) : (
+                <>
+                  There&apos;s no Lodger fee during launch either: when rent is paid through Lodger, you receive the full rent, and students
+                  pay nothing extra on top.
+                </>
+              )}
             </p>
           </Reveal>
           <Reveal>

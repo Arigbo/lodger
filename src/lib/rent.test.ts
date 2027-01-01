@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leaseLengthText, moveInCost, perPeriod, rentText } from './rent';
+import { leaseLengthText, monthlyEquivalentText, monthlyRent, moveInCost, perPeriod, rentLabel, rentText } from './rent';
 
 describe('rent terms', () => {
   it('treats listings without a period as monthly', () => {
@@ -17,5 +17,19 @@ describe('rent terms', () => {
     expect(leaseLengthText({})).toBe('1 year');
     expect(leaseLengthText({ leaseMonths: 6 })).toBe('6 months');
     expect(leaseLengthText({ leaseMonths: 24 })).toBe('2 years');
+  });
+  it('compares yearly and monthly rent per month', () => {
+    expect(monthlyRent({ price: 650000, rentPeriod: 'year' })).toBeCloseTo(54166.67, 1);
+    expect(monthlyRent({ price: 50000, rentPeriod: 'month' })).toBe(50000);
+    expect(monthlyRent({ price: 45000 })).toBe(45000);
+    // A ₦650,000/year home fits a ₦70,000/month budget; a ₦900,000/year one doesn't.
+    expect(monthlyRent({ price: 650000, rentPeriod: 'year' }) <= 70000).toBe(true);
+    expect(monthlyRent({ price: 900000, rentPeriod: 'year' }) <= 70000).toBe(false);
+  });
+  it('gives yearly rent a monthly hint and a matching label', () => {
+    expect(monthlyEquivalentText({ price: 650000, currency: 'NGN', rentPeriod: 'year' })).toBe('about ₦54,167 a month');
+    expect(monthlyEquivalentText({ price: 50000, currency: 'NGN' })).toBeNull();
+    expect(rentLabel({ rentPeriod: 'year' })).toBe('Yearly rent');
+    expect(rentLabel({})).toBe('Monthly rent');
   });
 });

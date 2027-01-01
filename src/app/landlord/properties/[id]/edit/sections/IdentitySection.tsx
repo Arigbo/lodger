@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { AlertCircle, Info } from "lucide-react";
 import { RentTermsFields } from "@/components/properties/rent-terms-fields";
+import { MoneyInput } from "@/components/properties/money-input";
 import { currencySymbols } from "@/lib/currencies";
 import { UseFormReturn } from "react-hook-form";
 import { EditFormValues } from "@/app/landlord/properties/[id]/edit/edit-schemas";
@@ -47,11 +48,11 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                Property Name
+                Listing title
               </FormLabel>
               <FormControl>
                 <Input
-                  placeholder="e.g., NICE 2-BEDROOM APARTMENT"
+                  placeholder="e.g. Self-contain near UNILAG gate, Akoka"
                   {...field}
                   
                 />
@@ -88,11 +89,15 @@ export const IdentitySection: React.FC<IdentitySectionProps> = ({
               <FormItem>
                 <FormLabel>Rent</FormLabel>
                 <FormControl>
-                  <Input
-                    type="number"
-                    placeholder="1200"
-                    {...field}
-                    
+                  <MoneyInput
+                    name={field.name}
+                    ref={field.ref}
+                    onBlur={field.onBlur}
+                    value={field.value || ""}
+                    onChange={field.onChange}
+                    symbol={currencySymbols[form.watch("currency")] ?? form.watch("currency")}
+                    suffix={form.watch("rentPeriod") ? `per ${form.watch("rentPeriod")}` : undefined}
+                    placeholder="0"
                   />
                 </FormControl>
                 <div className="mt-2 flex items-start gap-2 text-amber-600 bg-amber-500/10 p-4 rounded-xl border border-amber-500/10">

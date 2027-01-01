@@ -59,7 +59,7 @@ export function generateLeaseText(template: string, data: LeaseData): string {
         '{{PROPERTY_CITY}}': property.location.city || '[City]',
         '{{PROPERTY_STATE}}': property.location.state || '[State]',
         '{{PROPERTY_COUNTRY}}': property.location.country || '[Country]',
-        '{{PROPERTY_ZIP}}': property.location.zip || '[ZIP]',
+        '{{PROPERTY_ZIP}}': property.location.zip || '',
         '{{LEASE_START_DATE}}': format(leaseStartDate, 'MMMM do, yyyy'),
         '{{LEASE_END_DATE}}': format(leaseEndDate, 'MMMM do, yyyy'),
         '{{MONTHLY_RENT}}': formatPrice(property.price, property.currency),
@@ -84,6 +84,10 @@ export function generateLeaseText(template: string, data: LeaseData): string {
         const regex = new RegExp(placeholder, 'g');
         result = result.replace(regex, value);
     });
+
+    // Anything still in {{BRACES}} has no data behind it: leave it out
+    // rather than show students a placeholder.
+    result = result.replace(/\{\{[A-Z0-9_]+\}\}/g, '').replace(/, (?=[,.\n])/g, '').replace(/[ \t]+\n/g, '\n');
 
     if (coName) {
         const line = signatureLine('Tenant');
