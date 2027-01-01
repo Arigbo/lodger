@@ -43,11 +43,12 @@ service cloud.firestore {
       return ['email', 'phone', 'legalName', 'bookmarkedPropertyIds'];
     }
     function serverPrivateFields() {
-      return ['banned', 'stripeAccountId', 'stripeDetailsSubmitted'];
+      return ['banned', 'stripeAccountId', 'stripeDetailsSubmitted', 'upheldReports'];
     }
-    // Public profile fields only admins / the server may set.
+    // Public profile fields only admins / the server may set. `verifiedLandlord`
+    // is the Verified landlord badge (set in lodger-admin after a document check).
     function serverPublicFields() {
-      return ['role', 'acceptsCardPayments', 'deleted', 'deletedAt'];
+      return ['role', 'acceptsCardPayments', 'deleted', 'deletedAt', 'verifiedLandlord'];
     }
 
     // Admins can read and write everything.
@@ -67,7 +68,7 @@ service cloud.firestore {
       allow create: if isSelf(userId)
         && request.resource.data.role in ['student', 'landlord']
         && !request.resource.data.keys().hasAny(
-             ownerPrivateFields().concat(serverPrivateFields()).concat(['acceptsCardPayments', 'deleted', 'deletedAt']));
+             ownerPrivateFields().concat(serverPrivateFields()).concat(['acceptsCardPayments', 'deleted', 'deletedAt', 'verifiedLandlord']));
       // Role, moderation and payment flags can only be changed by admins / the
       // server. Owners may remove private fields left here by older versions
       // of the app, but never add or change them.
@@ -104,26 +105,66 @@ service cloud.firestore {
         && request.resource.data.views == resource.data.views + 1;
     }
 
+    // Listings. Publishing goes through the server's publish gate
+    // (POST /api/properties/publish, docs/listing-verification.md): it checks
+    // the listing and writes it with the Admin SDK, setting the server-only
+    // moderation fields. Keep these lists in sync with LISTING_SERVER_FIELDS
+    // and LISTING_GATED_FIELDS in src/lib/listing-moderation.ts.
+    function listingServerFields() {
+      return ['moderationStatus', 'verification', 'landlordVerifiedAt'];
+    }
+    // Changing these re-runs the checks, so only the server may write them.
+    function listingGatedFields() {
+      return ['price', 'currency', 'rentPeriod', 'location', 'images', 'title', 'description', 'rules', 'landlordId', 'createdAt'];
+    }
+
     match /properties/{propertyId} {
-      // Listings are public (public pages and real-time listeners).
+      // Readable by anyone (public pages, real-time listeners). Listings held
+      // for review or rejected (moderationStatus in_review / rejected) are
+      // filtered out of every public page, search, sitemap and alert in code:
+      // Firestore can't query "missing or live", and listings from before the
+      // gate have no moderationStatus (they count as live).
       allow read: if true;
-      // A new listing needs at least 3 photos (MIN_LISTING_PHOTOS in src/lib/listing-images.ts).
-      allow create: if signedIn() && request.resource.data.landlordId == request.auth.uid
-        && request.resource.data.images is list && request.resource.data.images.size() >= 3;
-      // Landlord can edit (without dropping below 3 photos, though older
-      // listings with fewer may still add to theirs); the current tenant may
-      // only release the property.
-      allow update: if signedIn() && (
-        (resource.data.landlordId == request.auth.uid && request.resource.data.landlordId == request.auth.uid &&
-          (request.resource.data.get('images', []).size() >= 3 ||
-           request.resource.data.get('images', []).size() >= resource.data.get('images', []).size())) ||
+      // Only the publish gate (Admin SDK) creates listings.
+      allow create: if false;
+      // The landlord can edit everything the checks don't look at (type,
+      // rooms, amenities, lease, videos, availability, tenant); the current
+      // tenant may only release the property. Neither can touch the moderation
+      // fields or move a listing to live.
+      allow update: if signedIn() && !changes(listingServerFields().concat(listingGatedFields())) && (
+        (resource.data.landlordId == request.auth.uid) ||
         (resource.data.currentTenantId == request.auth.uid &&
           request.resource.data.status == 'available' &&
           request.resource.data.currentTenantId == null &&
-          request.resource.data.leaseStartDate == null &&
-          !changes(['landlordId', 'price', 'currency', 'title']))
+          request.resource.data.leaseStartDate == null)
       );
       allow delete: if signedIn() && resource.data.landlordId == request.auth.uid;
+    }
+
+    // Publish gate records (which checks ran, the results, who approved) and
+    // its duplicate-photo and duplicate-text indexes: server and admins only
+    // (the admin rule at the top), never clients.
+    match /listingChecks/{propertyId} {
+      allow read, write: if false;
+      match /runs/{runId} {
+        allow read, write: if false;
+      }
+    }
+
+    // "Report this listing": created by signed-in users through POST
+    // /api/reports (rate limited, Admin SDK); read and handled by admins only.
+    match /reports/{reportId} {
+      allow read, write: if false;
+    }
+
+    // Landlord verification (the Verified landlord badge). Landlords submit
+    // through POST /api/verification/submit, which checks their documents are
+    // in their own private Cloudinary folder; they can read their own
+    // requests to see the outcome. Admins review them in lodger-admin.
+    match /verificationRequests/{requestId} {
+      allow get: if signedIn() && (resource == null || resource.data.userId == request.auth.uid);
+      allow list: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create, update, delete: if false;
     }
 
     // Unpublished listings: private to the landlord who is writing them.
