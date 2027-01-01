@@ -28,6 +28,8 @@ import {
 } from "lucide-react";
 import { collection, doc, query, where } from "firebase/firestore";
 import { EmptyState, PageHeader, PageSkeleton, SectionCard, StatCard, StatGrid, StatusBadge } from "@/components/dashboard";
+import { ModerationBanner, ModerationPill } from "@/components/properties/moderation-banner";
+import { isListingLive } from "@/lib/listing-moderation";
 import { PropertyGallery } from "@/components/properties/property-gallery";
 import { SharePropertyModal } from "@/components/properties/share-property-modal";
 import { ReportUserDialog } from "@/components/shared/report-user-dialog";
@@ -155,6 +157,7 @@ export default function LandlordPropertyDetailPage() {
         }
         actions={
           <>
+            <ModerationPill property={property} />
             <StatusBadge status={property.status} className="text-sm" />
             <Button variant="outline" className="rounded-xl" onClick={() => setShowShare(true)}>
               <Share2 className="mr-1.5 h-4 w-4" /> Share
@@ -177,6 +180,8 @@ export default function LandlordPropertyDetailPage() {
           </>
         }
       />
+
+      <ModerationBanner property={property} />
 
       <StatGrid className="sm:grid-cols-3 lg:grid-cols-5">
         <StatCard
@@ -471,7 +476,8 @@ export default function LandlordPropertyDetailPage() {
       {tenant && (
         <ReportUserDialog isOpen={reportOpen} onClose={() => setReportOpen(false)} reportedUserId={tenant.id} reportedUserName={tenant.name} />
       )}
-      <SharePropertyModal isOpen={showShare} onClose={() => setShowShare(false)} propertyId={property.id} propertyTitle={property.title} justPublished={justPublished} />
+      {/* Nothing to share until students can see it. */}
+      <SharePropertyModal isOpen={showShare && isListingLive(property)} onClose={() => setShowShare(false)} propertyId={property.id} propertyTitle={property.title} justPublished={justPublished} />
     </div>
   );
 }

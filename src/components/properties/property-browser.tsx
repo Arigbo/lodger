@@ -20,6 +20,7 @@ import { browseSearchHref, browseSearchQuery, searchKeyOf, type BrowseSort } fro
 import { criteriaFromSearch } from "@/lib/home-alerts";
 import { monthlyRent } from "@/lib/rent";
 import { cn, formatPrice, haversineDistance } from "@/lib/utils";
+import { isListingLive } from "@/lib/listing-moderation";
 import type { Property } from "@/types";
 
 const SORTS = [
@@ -91,7 +92,7 @@ export default function PropertyBrowser({
     if (!needsFetch) return;
     let cancelled = false;
     getDocs(query(collection(firestore, "properties"), where("status", "==", "available"), limit(500)))
-      .then((snap) => !cancelled && setFetchedProperties(snap.docs.map((d) => ({ ...(d.data() as Property), id: d.id }))))
+      .then((snap) => !cancelled && setFetchedProperties(snap.docs.map((d) => ({ ...(d.data() as Property), id: d.id })).filter(isListingLive)))
       .catch((error) => {
         console.error("Loading listings failed:", error);
         if (!cancelled) setFetchedProperties([]);

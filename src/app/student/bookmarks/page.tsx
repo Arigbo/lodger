@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { useFirestore, useUser } from '@/firebase';
 import { useAsyncResult } from '@/hooks/use-async-result';
 import { fetchDocsByIds } from '@/lib/firestore-batch';
+import { isListingLive } from '@/lib/listing-moderation';
 import type { Property } from '@/types';
 
 export default function SavedHomesPage() {
@@ -32,7 +33,8 @@ export default function SavedHomesPage() {
   // Preserve the order homes were saved in, newest first.
   const saved = [...savedIds].reverse().flatMap((id) => {
     const property = byId?.get(id);
-    return property ? [property] : [];
+    // Listings held for review or rejected drop out until they're live again.
+    return property && isListingLive(property) ? [property] : [];
   });
   const term = search.trim().toLowerCase();
   const visible = saved.filter(

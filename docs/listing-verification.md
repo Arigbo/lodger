@@ -1,6 +1,9 @@
-# Listing and landlord verification (proposal)
+# Listing and landlord verification
 
-Status: **agreed**, phases 1 and 2 to build next. Not built yet.
+Status: **phases 1 and 2 built** (branch `claude/listing-verification` in
+this repo and in lodger-admin), not yet deployed. See [As built](#as-built)
+for what exists and the owner's to-dos before it works live. Phase 3
+(landlord API keys) comes after launch; phase 4 when there is budget.
 
 ## The problem
 
@@ -143,3 +146,163 @@ throwaway account can't flood the site no matter how human its browser looks.
 So the build is phases 1 and 2: the publish gate, automated checks, rules
 lockdown, review queue, landlord verification with the badge, and
 "Report this listing".
+
+## As built
+
+### How a listing is published
+
+1. The wizard saves its draft, then calls `POST /api/properties/publish`
+   with `{ draftId }`. The editor calls the same route with
+   `{ propertyId, changes }`. Browsers can no longer write listings
+   directly (`firestore.rules`).
+2. The route (`src/app/api/properties/publish/route.ts`) checks the
+   caller is a signed-in landlord with a **verified email** (403
+   `auth/email-not-verified`, shown with a "Resend verification email"
+   button), not banned, and within their **publish limit**.
+3. It validates the listing with the wizard's schemas (at least 3 photos,
+   all from the landlord's own upload folder), runs the checks
+   (`src/lib/server/listing-gate.ts`) and writes `properties/{id}` with
+   the Admin SDK:
+   - `moderationStatus`: `live`, `in_review` or `rejected`
+   - `verification`: `{ checkedAt, decidedBy: 'checks' | 'admin', decidedAt, reasons[], photoCheck: 'run' | 'not_run' }`
+   - `landlordVerifiedAt`: copied from the landlord's badge, for cards
+4. The wizard shows "Your listing is live", "In review, usually within 24
+   hours" or "Your listing needs changes" with the reasons. Landlords see
+   the same on their listings page, the listing's page and the editor.
+
+Edits to rooms, amenities, lease, videos or availability save directly
+(allowed by the rules) and don't re-run the checks. Edits to rent,
+currency, rent period, address or pin, photos, title, description or rules
+go through the route and are checked again. A listing an admin held or
+rejected goes back to the review queue when it is saved again, never
+straight to live.
+
+### The checks
+
+Pure functions in `src/lib/listing-checks/` (tested in `checks.test.ts`
+and `decision.test.ts`). Each returns pass, review, fail or not run with a
+reason the landlord can read.
+
+| Check | File | What it does |
+|---|---|---|
+| Photos | `photos.ts`, `src/lib/server/image-moderation.ts` | Gemini looks at all the photos in one request (resized, EXIF removed). Unsafe: fail. Not a home: review. No key or an error: **not run**, recorded and shown in the queue, never blocks. Results are cached per photo URL. |
+| Duplicate photos | `photos.ts` | 64-bit dHash per photo, indexed in `listingPhotoIndex` (4 bands). A photo within 5 bits of another landlord's photo: review. |
+| Duplicate text | `text.ts` | Fingerprint of the normalised description (80+ characters) in `listingTextIndex`. Same text as another landlord's listing: review. |
+| Price | `price.ts`, `src/config/listing-price-ranges.ts` | NGN ranges per school, then city/state, then national. Zero or negative: fail. Outside the range: review. Other currencies: not run. |
+| Location | `location.ts` | No map pin: review. Pin more than 25 km from the named campus: review. Unknown campus: the pin must be in Nigeria. |
+| Contact details | `text.ts` | Phone numbers, WhatsApp, Telegram, emails or "call me on" in the text: review (keep contact in Lodger). |
+| Scam wording | `text.ts` | "Pay before viewing", "send the deposit to secure it", and similar: review. |
+| Burst | `trust.ts` | More than 2 new listings in 10 minutes: review. |
+| Trust | `trust.ts` | Landlords with 2+ upheld reports: review. |
+
+**Decision** (`decision.ts`): any fail → rejected; else any review →
+in_review; else live. A listing that an admin held or rejected stays in
+review after an edit.
+
+**Limits** (Upstash Redis, `src/lib/server/rate-limit.ts`): new listings
+per 24 hours are 3 for accounts under 14 days old, 10 for established
+accounts, 30 for Verified landlords and 2 for landlords with 2+ upheld
+reports. Checked edits: 20 per hour. Without Redis the limits and the
+burst check are skipped (as for the site's other limits).
+
+### Collections and fields
+
+| Where | Who can read / write | What |
+|---|---|---|
+| `properties/{id}` | Anyone reads. Landlord updates non-checked fields only. Only the server creates. | `moderationStatus`, `verification`, `landlordVerifiedAt` are server-only. A listing with no `moderationStatus` (from before the gate) counts as live. |
+| `listingChecks/{id}` (+ `runs/{runId}`) | Server and admins only | Latest result of every check (with details for the reviewer), trust tier, photo cache, who reviewed it. One `runs` doc per publish or checked edit. |
+| `listingPhotoIndex/{band}_{hex}`, `listingTextIndex/{fp}` | Server and admins only | Duplicate indexes. |
+| `reports/{propertyId}_{uid}` | Server and admins only | Report this listing: `reason` (fake, already_let, money_before_viewing, wrong_photos, other), `note`, `source` (listing or chat), `status` (pending, dismissed, upheld). |
+| `verificationRequests/{id}` | Owner reads their own. Server and admins write. | `documentType`, `document` and `propertyPhoto` as `{ publicId, resourceType, format }` of **private** Cloudinary files (never a URL), `status`, `reason`. |
+| `users/{uid}.verifiedLandlord` | Public, server-only | `{ checkedAt }`: the Verified landlord badge. |
+| `users/{uid}/private/details.upheldReports` | Owner reads, server-only | Count of upheld reports. |
+
+Public listing reads are still open in the rules: Firestore can't query
+"moderationStatus missing or live". Every public page, search, similar
+homes, bookmarks, the sitemap and home alerts filter with
+`isListingLive()`, and the listing page hides held listings from everyone
+but their landlord. Once every listing has a `moderationStatus` (a one-off
+backfill setting `live`), the read rule can be tightened to
+`resource.data.moderationStatus == 'live' || owner || admin`.
+
+### Routes
+
+| Route | App | What |
+|---|---|---|
+| `POST /api/properties/publish` | main | The publish gate. |
+| `POST /api/reports` | main | Report this listing (signed in, 5 per hour). |
+| `POST /api/verification/sign` | main | Signs a private Cloudinary upload into `lodger/verification/{uid}`. |
+| `POST /api/verification/submit` | main | Creates a verification request after checking the files exist in the landlord's folder. |
+| `POST /api/properties/moderation-refresh` | main | Refreshes public listing pages (and sends home alerts when a listing goes live). Needs header `x-lodger-admin-secret: $LISTING_REFRESH_SECRET`. |
+| `/review` | admin | Review queue: held listings with check results and photos, and open reports. |
+| `/verification` | admin | Verification requests with 10-minute signed links to the files. |
+| `POST /api/listings/decide` | admin | Approve (live) or reject with a reason. |
+| `POST /api/reports/decide` | admin | Dismiss, or uphold and hold / take down the listing, optionally removing the badge. |
+| `POST /api/verification/files` | admin | Short-lived signed links to a request's private files. |
+| `POST /api/verification/decide` | admin | Approve (sets the badge) or reject; deletes the files from Cloudinary. |
+
+All admin routes check the caller with `requireAdmin` (admin@lodger.com
+with a verified email, or a doc in `admin_users`).
+
+### How to review (the owner, within 24 hours)
+
+1. Sign in to lodger-admin and open **Review queue**.
+2. For each held listing, read the amber and red checks, look at the
+   photos and open the listing. **Approve** puts it live and notifies the
+   landlord (and matching students' home alerts). **Reject** needs a
+   reason the landlord can act on; they see it on the listing and get a
+   notification, and when they fix and save it, it comes back here.
+3. For each report, **Dismiss**, **Uphold: hold for review**, **Uphold:
+   take down** (with a reason), or **Take down + remove badge**. Upheld
+   reports count against the landlord. The reporter is told the outcome.
+4. Open **Verification**. Click **View files** (links last 10 minutes).
+   Check the document shows the landlord owns or may rent the home, the
+   name matches (or the letter names them as caretaker), and the photo
+   was taken at the property and matches their listings. Approve or
+   reject with what to send instead. The files are deleted either way.
+
+The badge reads "Verified landlord · checked <Month YYYY>" and links to
+`/verified-landlords`, which says exactly what was and wasn't checked.
+
+### Owner to-dos before it works live
+
+1. **Deploy the Firestore rules** from the main repo: `npm run deploy:rules`.
+   Do this at the same time as the main-site deploy: the new rules block
+   the old browser publishing, and the new site needs the new routes.
+2. **Vercel, main site**: set `GOOGLE_GENAI_API_KEY` (or `GEMINI_API_KEY`)
+   so photos are checked (without it listings publish with "photos not
+   checked"); `LISTING_REFRESH_SECRET` (32+ random characters); check
+   `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` and the
+   `CLOUDINARY_*` keys are set.
+3. **Vercel, lodger-admin**: `MAIN_SITE_URL` (the main site, no trailing
+   slash), the same `LISTING_REFRESH_SECRET`, `NEXT_PUBLIC_MAIN_SITE_URL`
+   and the main site's `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
+   `CLOUDINARY_API_SECRET` (see lodger-admin's `.env.example`).
+4. **Cloudinary**: no change needed for private uploads (they are signed
+   by the server). Check Settings > Security: leave "Strict transformations"
+   as it is, and make sure PDF delivery is allowed ("Allow delivery of PDF
+   and ZIP files") if you want to open PDF documents in the queue. Files
+   live in `lodger/verification/<uid>` and are deleted after each decision;
+   if the queue says a delete failed, remove them there by hand.
+5. **Admin login**: sign in to lodger-admin as admin@lodger.com with its
+   email verified, or add your uid to `admin_users`.
+6. Optional: run the one-off backfill (`moderationStatus: 'live'` on every
+   existing listing) and tighten the properties read rule, as described
+   above.
+
+### Tests
+
+- `npx vitest run`: the checks and the decision (`src/lib/listing-checks/*.test.ts`).
+- `npm run test:rules`: `tests/rules/listing-verification.test.ts` against
+  the Firestore emulator (needs Java): listings can't be created or
+  moved to live by browsers, checked fields are server-only, landlords can
+  still edit the rest, tenants can still release a home, the new
+  collections are closed, and users can't give themselves the badge.
+
+### Known gaps
+
+- Videos are not checked (they save directly, as before).
+- The photo check is skipped without a Gemini key, and the limits and
+  burst check without Redis; both are recorded, neither blocks.
+- Verification files are checked by a person only (no automatic document
+  reading). Decision 2 keeps it that way for now.

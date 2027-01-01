@@ -27,6 +27,12 @@ export type UserProfile = {
     createdAt?: string;
     deleted?: boolean;
     deletedAt?: string;
+    /**
+     * Set by an admin after checking an ownership or authority document and a
+     * photo at the property (docs/listing-verification.md §4). Server-only.
+     * The "Verified landlord" badge shows only when this exists.
+     */
+    verifiedLandlord?: { checkedAt: string } | null;
 };
 
 /**
@@ -42,6 +48,8 @@ export type PrivateUserDetails = {
     stripeDetailsSubmitted?: boolean;
     banned?: boolean;
     bookmarkedPropertyIds?: string[];
+    /** Reports about this landlord's listings that an admin upheld. Server-only; counts against their trust tier. */
+    upheldReports?: number;
 };
 
 /** The signed-in user's own profile: the public profile merged with their private details. */
