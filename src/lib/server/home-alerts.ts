@@ -1,6 +1,7 @@
 import 'server-only';
 import { getAdminDb } from '@/firebase/admin';
 import { areaKeysForListing, MAX_ALERT_NOTIFICATIONS, selectAlertRecipients, type HomeAlert } from '@/lib/home-alerts';
+import { isListingLive } from '@/lib/listing-moderation';
 import type { Property } from '@/types';
 
 /** Server-only record that a listing's alerts went out (no client rules: nobody else can read or write it). */
@@ -10,7 +11,7 @@ const QUERY_LIMIT = 500;
 
 export type HomeAlertSendResult =
   | { sent: number }
-  | { skipped: 'missing' | 'not-owner' | 'not-available' | 'already-sent' };
+  | { skipped: 'missing' | 'not-owner' | 'not-available' | 'not-live' | 'already-sent' };
 
 function isAlreadyExists(error: unknown) {
   const code = (error as { code?: unknown })?.code;
@@ -23,19 +24,24 @@ function isAlreadyExists(error: unknown) {
  * marker in `homeAlertSends` is created first (atomically), so publishing
  * again, editing, or two calls at once never notify anyone twice. The marker
  * isn't kept on the listing itself because its landlord can rewrite that
- * document (publishing replaces it whole).
+ * document.
+ *
+ * Only live listings alert anyone: a listing held for review sends its
+ * alerts when a reviewer approves it. `callerUid` is the landlord when they
+ * trigger it, or null when the server or a reviewer does.
  */
-export async function sendHomeAlertsForListing(propertyId: string, callerUid: string): Promise<HomeAlertSendResult> {
+export async function sendHomeAlertsForListing(propertyId: string, callerUid: string | null): Promise<HomeAlertSendResult> {
   const db = getAdminDb();
   const snap = await db.collection('properties').doc(propertyId).get();
   if (!snap.exists) return { skipped: 'missing' };
   const property = { ...(snap.data() as Property), id: snap.id };
-  if (property.landlordId !== callerUid) return { skipped: 'not-owner' };
+  if (callerUid !== null && property.landlordId !== callerUid) return { skipped: 'not-owner' };
   if (property.status !== 'available') return { skipped: 'not-available' };
+  if (!isListingLive(property)) return { skipped: 'not-live' };
 
   const marker = db.collection(SENT_COLLECTION).doc(propertyId);
   try {
-    await marker.create({ propertyId, landlordId: callerUid, startedAt: new Date().toISOString() });
+    await marker.create({ propertyId, landlordId: property.landlordId, startedAt: new Date().toISOString() });
   } catch (error) {
     if (isAlreadyExists(error)) return { skipped: 'already-sent' };
     throw error;

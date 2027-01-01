@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath, revalidateTag } from 'next/cache';
 import { getAdminDb } from '@/firebase/admin';
 import { ApiError, requireUser, withApiHandler } from '@/lib/server/api';
 import { sendHomeAlertsForListing } from '@/lib/server/home-alerts';
+import { isDocId, revalidateListingPages } from '@/lib/server/listing-cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,26 +11,20 @@ export const dynamic = 'force-dynamic';
  * new or edited listing shows on the public pages straight away instead of at
  * the next scheduled refresh. Only landlords may call it.
  *
- * Body: `{ propertyId?, published? }`. When the listing wizard publishes it
- * sends `published: true`, and students whose home alert matches the new
- * listing get an in-app notification (once per listing; see
- * src/lib/server/home-alerts.ts). Edits send no flag and notify nobody.
+ * Body: `{ propertyId?, published? }`. With `published: true`, students whose
+ * home alert matches the listing get an in-app notification (once per listing,
+ * and only once it is live; see src/lib/server/home-alerts.ts). Publishing
+ * itself now goes through POST /api/properties/publish, which refreshes and
+ * sends alerts on its own; this route remains for edits that skip the checks
+ * (videos, amenities, availability).
  */
 export const POST = withApiHandler(async (request: Request) => {
   const { uid } = await requireUser(request);
   const profile = await getAdminDb().collection('users').doc(uid).get();
   if (profile.get('role') !== 'landlord') throw new ApiError(403, 'Only landlords can refresh listings.');
-  revalidateTag('properties', { expire: 0 });
-  // The browse and listing pages are pre-built: drop those copies too, so the
-  // very next visitor gets a fresh page rather than the old one while it rebuilds
-  // (testers saw a new listing missing from search, and old photos, for a while).
   const body = (await request.json().catch(() => ({}))) as { propertyId?: unknown; published?: unknown };
-  const id = typeof body.propertyId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(body.propertyId) ? body.propertyId : null;
-  for (const path of ['/', '/properties', '/student/properties']) revalidatePath(path);
-  if (id) {
-    revalidatePath(`/properties/${id}`);
-    revalidatePath(`/student/properties/${id}`);
-  }
+  const id = isDocId(body.propertyId) ? body.propertyId : null;
+  revalidateListingPages(id);
   if (id && body.published === true) {
     // Alerts are extra: a failure here must not fail the cache refresh.
     try {

@@ -1,4 +1,5 @@
 import { PropertyType } from '@/types/property-types';
+import type { ListingVerification, ModerationStatus } from '@/lib/listing-moderation';
 
 export type Property = {
     id: string;
@@ -35,6 +36,17 @@ export type Property = {
     cautionFee?: number | null;
     /** Length of the tenancy in months (12 when not set). */
     leaseMonths?: number | null;
+    createdAt?: string;
+    updatedAt?: string;
+    /**
+     * Set only by the publish gate and reviewers (server-only in
+     * firestore.rules). Missing on listings from before the gate: they count
+     * as live (see isListingLive in src/lib/listing-moderation.ts).
+     */
+    moderationStatus?: ModerationStatus;
+    verification?: ListingVerification;
+    /** When the landlord's ownership or authority was checked (the Verified landlord badge). Server-only. */
+    landlordVerifiedAt?: string | null;
 };
 
 export type PropertyReview = {

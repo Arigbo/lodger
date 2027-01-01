@@ -15,6 +15,7 @@ import { draftMediaUrls } from '@/lib/listing-photos';
 import { collection, deleteDoc, doc, getDocs, query, where } from 'firebase/firestore';
 import { refreshPublicListings } from '@/lib/api-client';
 import { EmptyState, PageHeader, PageSkeleton, SectionCard, StatusBadge } from '@/components/dashboard';
+import { ModerationPill } from '@/components/properties/moderation-banner';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -286,6 +287,7 @@ export default function LandlordPropertiesPage() {
                         <Building2 aria-hidden className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 text-muted-foreground" />
                       )}
                       <StatusBadge status={property.status} className="absolute left-3 top-3 bg-background/90 backdrop-blur" />
+                      <ModerationPill property={property} className="absolute right-3 top-3" />
                     </Link>
                     <div className="flex flex-1 flex-col gap-3 p-4">
                       <div className="flex items-start justify-between gap-2">

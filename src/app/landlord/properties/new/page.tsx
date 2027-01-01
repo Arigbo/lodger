@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, type FieldErrors } from 'react-hook-form';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence } from 'framer-motion';
-import { collection, deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, setDoc } from 'firebase/firestore';
 
 // UI Components
 import { Button } from '@/components/ui/button';
@@ -18,9 +18,11 @@ import {
     Copy,
     Loader2,
     CheckCircle2,
+    Clock,
     FileQuestion,
     PartyPopper,
     Save,
+    ShieldAlert,
 } from 'lucide-react';
 import { EmptyState, PageHeader, PageSkeleton } from '@/components/dashboard';
 import { Progress } from '@/components/ui/progress';
@@ -29,7 +31,7 @@ import { compressImage } from '@/lib/media/compress-image';
 import { deleteMedia, uploadMedia } from '@/lib/media/upload-media';
 import { toDraftValues, draftValuesFromProperty, type DraftValues, type PropertyDraft } from '@/lib/property-drafts';
 import { MIN_LISTING_PHOTOS } from '@/lib/listing-images';
-import { addPhotos, draftPhotos, makeCover, MAX_LISTING_PHOTOS, photoUrls, suggestedLabel, type ListingPhoto, type PhotoLabel } from '@/lib/listing-photos';
+import { addPhotos, draftPhotos, makeCover, MAX_LISTING_PHOTOS, suggestedLabel, type ListingPhoto, type PhotoLabel } from '@/lib/listing-photos';
 import { describeSaveError } from '@/lib/save-errors';
 
 // Hooks & Firebase
@@ -46,7 +48,6 @@ import { StepNavigation } from '@/app/landlord/properties/new/components/step-na
 import { BasicInfoStep } from '@/app/landlord/properties/new/components/steps/BasicInfoStep';
 import { LocationStep } from '@/app/landlord/properties/new/components/steps/LocationStep';
 import { AmenitiesStep } from '@/app/landlord/properties/new/components/steps/AmenitiesStep';
-import { parseRules } from '@/app/landlord/properties/[id]/edit/edit-utils';
 import { LeaseTemplateStep } from '@/app/landlord/properties/new/components/steps/LeaseTemplateStep';
 import { MediaUploadStep, type PendingUpload } from '@/app/landlord/properties/new/components/steps/MediaUploadStep';
 import { AIStep } from '@/app/landlord/properties/new/components/steps/AIStep';
@@ -54,7 +55,10 @@ import { ReviewStep } from '@/app/landlord/properties/new/components/steps/Revie
 
 // Types
 import type { Property, UserProfile } from '@/types';
-import { authHeaders, refreshPublicListings } from "@/lib/api-client";
+import { authHeaders } from "@/lib/api-client";
+import { isEmailNotVerifiedError, publishListing } from '@/lib/listing-publish-client';
+import type { ModerationStatus } from '@/lib/listing-moderation';
+import { EmailVerificationNotice } from '@/components/account/email-verification-notice';
 
 /** How the wizard starts: a saved draft, a copy of a published listing, or blank. */
 type WizardStart = {
@@ -119,7 +123,9 @@ function PropertyWizard({ draft, copyOf }: WizardStart) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     /** Guards against a double-click creating two listings. */
     const publishingRef = useRef(false);
-    const [published, setPublished] = useState<{ id: string; title: string } | null>(null);
+    const [published, setPublished] = useState<{ id: string; title: string; status: ModerationStatus; reasons: string[] } | null>(null);
+    /** Set when the server refused to publish because the email isn't verified. */
+    const [needsEmailVerification, setNeedsEmailVerification] = useState(false);
     const [isGeneratingDescription, setIsGeneratingDescription] = useState(false);
     const [hasPrefilled, setHasPrefilled] = useState(!!draft || !!copyOf);
 
@@ -555,56 +561,32 @@ function PropertyWizard({ draft, copyOf }: WizardStart) {
         let ok = false;
 
         try {
-            const propertyRef = doc(firestore, 'properties', draftIdRef.current ?? doc(collection(firestore, 'properties')).id);
-            const propertyData: Property = {
-                id: propertyRef.id,
-                landlordId: user.uid,
-                title: values.title,
-                description: values.description || '',
-                price: values.price,
-                currency: values.currency,
-                type: values.type,
-                bedrooms: values.bedrooms,
-                bathrooms: values.bathrooms,
-                amenities: values.amenities,
-                rules: parseRules(values.rules || ''),
-                leaseTemplate: values.leaseTemplate,
-                rentPeriod: values.rentPeriod,
-                cautionFee: Number(values.cautionFee) || null,
-                leaseMonths: values.leaseMonths || 12,
-                location: {
-                    address: values.address,
-                    city: values.city,
-                    state: values.state,
-                    country: values.country,
-                    zip: values.zip ?? "",
-                    school: values.school,
-                    // Firestore rejects undefined, which made publishing fail without a pin.
-                    lat: Number(values.lat) || null,
-                    lng: Number(values.lng) || null,
-                },
-                // Cover first, in the order the landlord chose.
-                images: photoUrls(photosRef.current),
-                videos: videoRef.current ? [videoRef.current] : [],
-                status: 'available',
-                area: 0,
-            };
-
-            await setDoc(propertyRef, propertyData);
+            // The server publishes from the saved draft (the publish gate in
+            // /api/properties/publish), so save the latest details first.
+            const saved = await saveDraft({ silent: true });
+            if (!saved || !draftIdRef.current) return;
+            const result = await publishListing({ draftId: draftIdRef.current });
             ok = true;
-            refreshPublicListings(propertyRef.id, { published: true }); // also tells students with a matching home alert
-            // Nothing listens to the draft, so deleting it can't trip an error page.
-            if (persistedRef.current && draftIdRef.current) {
-                await deleteDoc(doc(firestore, 'propertyDrafts', draftIdRef.current)).catch(() => undefined);
-            }
             form.reset(form.getValues()); // clean, so the leave-page warning doesn't fire
 
-            setPublished({ id: propertyRef.id, title: values.title });
-            toast({ title: "Your listing is live", description: `“${values.title}” is now on Lodger. Students can find and request it.` });
-            router.push(`/landlord/properties/${propertyRef.id}?new=true`);
+            setPublished({ id: result.id, title: values.title, status: result.moderationStatus, reasons: result.reasons });
+            if (result.moderationStatus === 'live') {
+                toast({ title: "Your listing is live", description: `“${values.title}” is now on Lodger. Students can find and request it.` });
+            } else if (result.moderationStatus === 'in_review') {
+                toast({ title: 'Sent for review', description: 'A person checks it, usually within 24 hours. We’ll notify you.' });
+            } else {
+                toast({ variant: 'destructive', title: 'Your listing needs changes', description: result.reasons[0] ?? 'It did not pass our listing checks.' });
+            }
+            router.push(`/landlord/properties/${result.id}?new=true`);
         } catch (error) {
             console.error('Publish failed:', error);
-            toast({ variant: 'destructive', ...describeSaveError(error, 'publish your listing') });
+            if (isEmailNotVerifiedError(error)) {
+                setNeedsEmailVerification(true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                toast({ variant: 'destructive', title: 'Verify your email first', description: (error as Error).message });
+            } else {
+                toast({ variant: 'destructive', ...describeSaveError(error, 'publish your listing') });
+            }
         } finally {
             if (!ok) {
                 publishingRef.current = false;
@@ -614,16 +596,26 @@ function PropertyWizard({ draft, copyOf }: WizardStart) {
     };
 
     if (published) {
+        const live = published.status === 'live';
+        const rejected = published.status === 'rejected';
         return (
             <EmptyState
                 className="mx-auto mt-10 max-w-xl"
-                icon={PartyPopper}
-                title="Your listing is live"
-                description={`“${published.title}” is published. Students can now find it and send you requests. Opening your listing…`}
+                icon={live ? PartyPopper : rejected ? ShieldAlert : Clock}
+                title={live ? 'Your listing is live' : rejected ? 'Your listing needs changes' : 'In review, usually within 24 hours'}
+                description={
+                    live
+                        ? `“${published.title}” is published. Students can now find it and send you requests. Opening your listing…`
+                        : rejected
+                            ? `“${published.title}” wasn't published: ${published.reasons.join(' ') || 'it did not pass our listing checks.'} Fix it and save to resubmit.`
+                            : `A person checks “${published.title}” before students see it${published.reasons.length ? `: ${published.reasons.join(' ')}` : '.'} We'll notify you when it's done.`
+                }
                 action={
                     <div className="flex flex-wrap justify-center gap-2">
                         <Button asChild className="rounded-xl">
-                            <Link href={`/landlord/properties/${published.id}?new=true`}>Open my listing</Link>
+                            <Link href={rejected ? `/landlord/properties/${published.id}/edit` : `/landlord/properties/${published.id}?new=true`}>
+                                {rejected ? 'Fix my listing' : 'Open my listing'}
+                            </Link>
                         </Button>
                         <Button asChild variant="outline" className="rounded-xl">
                             <Link href={`/landlord/properties/new?from=${published.id}`}>
@@ -663,6 +655,8 @@ function PropertyWizard({ draft, copyOf }: WizardStart) {
                 }
             />
             <Progress value={(currentStep / totalSteps) * 100} className="h-1.5" aria-label={`Step ${currentStep} of ${totalSteps}`} />
+
+            {(needsEmailVerification || currentStep === totalSteps) && <EmailVerificationNotice action="publish this listing" />}
 
             {copyOf && !draftId && (
                 <p className="flex items-start gap-2 rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-sm text-sky-900">

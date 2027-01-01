@@ -3,7 +3,7 @@
 import { getAuth } from 'firebase/auth';
 
 export class ApiRequestError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(public readonly status: number, message: string, public readonly code?: string) {
     super(message);
     this.name = 'ApiRequestError';
   }
@@ -36,7 +36,7 @@ export async function apiPost<T = unknown>(path: string, body?: unknown): Promis
       (data as { error?: string; message?: string }).message ||
       (data as { error?: string }).error ||
       `Request failed (${response.status})`;
-    throw new ApiRequestError(response.status, message);
+    throw new ApiRequestError(response.status, message, (data as { code?: string }).code);
   }
   return data as T;
 }
