@@ -14,21 +14,28 @@ export const dynamic = 'force-dynamic';
 
 type Body = {
   leaseId?: unknown;
-  /** How many rent periods (months for monthly rent, years for yearly rent) to pay. */
+  /** How many periods (months or years, see payBy) to pay. */
   periods?: unknown;
+  /**
+   * 'month' or 'year'. Missing means the listing's own rent period; 'month' on
+   * a yearly listing is allowed only when its landlord accepts monthly
+   * instalments.
+   */
+  payBy?: unknown;
   tenantName?: unknown;
 };
 
 /**
  * Creates a PaymentIntent for rent on a lease. The tenant is always the
  * signed-in user, and the amount, currency and landlord come from the stored
- * lease and listing: the browser only says which lease and how many rent
- * periods. Funds go to the landlord's connected Stripe account, less
+ * lease and listing: the browser only says which lease, how many periods and
+ * (where the landlord accepts monthly instalments) whether they are months or
+ * years. Funds go to the landlord's connected Stripe account, less
  * Lodger's fee (siteConfig.platformCommissionRate, 0 during launch).
  */
 export const POST = withApiHandler(async (request: Request) => {
   const { uid } = await requireUser(request);
-  const { leaseId, periods, tenantName } = await readJson<Body>(request);
+  const { leaseId, periods, payBy, tenantName } = await readJson<Body>(request);
   if (typeof leaseId !== 'string' || !leaseId || leaseId.includes('/')) throw new ApiError(400, 'Lease ID is required.');
 
   const db = getAdminDb();
@@ -39,7 +46,7 @@ export const POST = withApiHandler(async (request: Request) => {
   const property = propertySnap.data() as Property | undefined;
   if (!property) throw new ApiError(404, 'Property not found.');
 
-  const charge = rentChargeFor({ uid, lease, property, periods });
+  const charge = rentChargeFor({ uid, lease, property, periods, payBy });
   if (!charge.ok) throw new ApiError(charge.status, charge.message);
 
   const amountMinor = Math.round(charge.amount * 100);
@@ -66,6 +73,7 @@ export const POST = withApiHandler(async (request: Request) => {
     type: charge.type,
     months: String(charge.months),
     periods: String(charge.periods),
+    payBy: charge.payBy,
     rentPeriod: property.rentPeriod === 'year' ? 'year' : 'month',
     currency: charge.currency,
     ...(typeof tenantName === 'string' && tenantName ? { tenantName: tenantName.slice(0, 200) } : {}),
