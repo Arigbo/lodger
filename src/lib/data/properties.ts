@@ -98,6 +98,7 @@ export function toListingSummary(p: Property): Property {
     amenities: p.amenities ?? [], images: cover ? [cover] : [], landlordId: p.landlordId,
     description: '', rules: [],
     rentPeriod: p.rentPeriod, cautionFee: p.cautionFee ?? null, leaseMonths: p.leaseMonths ?? null,
+    ...(p.monthlyInstalments === true ? { monthlyInstalments: true } : {}),
     landlordVerifiedAt: p.landlordVerifiedAt ?? null,
   };
 }

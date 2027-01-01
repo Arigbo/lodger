@@ -39,7 +39,7 @@ import { useUserContact } from '@/hooks/use-user-contacts';
 
 import { useToast } from '@/hooks/use-toast';
 import { sendNotification } from '@/lib/notifications';
-import { rentLabel } from '@/lib/rent';
+import { monthlyInstalment, rentLabel } from '@/lib/rent';
 import { leaseLengthMonths, monthsText } from '@/lib/rent-payments';
 import { formatPrice } from '@/lib/utils';
 import type { LeaseAgreement, MaintenanceRequest, Property, Transaction, UserProfile } from '@/types';
@@ -288,7 +288,12 @@ export default function TenancyDetailPage() {
                   : `In ${daysToDue} day${daysToDue === 1 ? '' : 's'}`
           }
         />
-        <StatCard label={rentLabel(property)} value={formatPrice(property.price, property.currency)} icon={Wallet} />
+        <StatCard
+          label={rentLabel(property)}
+          value={formatPrice(property.price, property.currency)}
+          icon={Wallet}
+          hint={monthlyInstalment(property) !== null ? `or ${formatPrice(monthlyInstalment(property)!, property.currency)} a month in instalments` : undefined}
+        />
         <StatCard label="Lease ends" value={format(end, 'd MMM yyyy')} icon={Home} hint={isCurrent ? `${daysLeft} days left` : undefined} />
         <StatCard label="Paid so far" value={formatPrice(totalPaid, property.currency)} icon={Receipt} tone="success" hint={`${monthsText(monthsPaid)} of rent`} />
       </StatGrid>

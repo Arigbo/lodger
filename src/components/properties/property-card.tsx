@@ -1,6 +1,6 @@
 "use client";
 
-import { monthlyEquivalentText, perPeriod } from "@/lib/rent";
+import { monthlyEquivalentText, monthlyInstalmentsText, perPeriod } from "@/lib/rent";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Building2, GraduationCap, Heart, MapPin } from "lucide-react";
@@ -132,7 +132,11 @@ export default function PropertyCard({ property, as = "link", className, priorit
         <p className="mt-auto pt-2">
           <span className="font-semibold">{formatPrice(property.price, property.currency)}</span>
           <span className="text-sm text-muted-foreground"> {perPeriod(property)}</span>
-          {monthlyEquivalentText(property) && <span className="block text-xs text-muted-foreground">{monthlyEquivalentText(property)}</span>}
+          {monthlyInstalmentsText(property) ? (
+            <span className="block text-xs font-medium text-emerald-700 first-letter:uppercase">{monthlyInstalmentsText(property)}</span>
+          ) : (
+            monthlyEquivalentText(property) && <span className="block text-xs text-muted-foreground">{monthlyEquivalentText(property)}</span>
+          )}
         </p>
       </div>
     </article>

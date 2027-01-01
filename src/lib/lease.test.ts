@@ -72,6 +72,17 @@ describe('lease names and signatures', () => {
         expect(text).toContain('- Quiet hours 10pm to 6am, weekdays');
     });
 
+    it('offers monthly instalments in the lease when the landlord accepts them', () => {
+        const withInstalments = { ...property, price: 960000, monthlyInstalments: true } as Property;
+        const text = generateLeaseText('The rent is {{RENT}}, {{RENT_DUE}}.', { landlord, tenant, property: withInstalments });
+        expect(text).toContain('₦960,000 a year, paid in full before the Tenant moves in');
+        expect(text).toContain('in monthly instalments of ₦80,000 (one twelfth of the yearly rent), each paid before the month it covers.');
+        const uneven = generateLeaseText('{{RENT_DUE}}', { landlord, tenant, property: { ...withInstalments, price: 650000 } as Property });
+        expect(uneven).toContain('monthly instalments of ₦54,166.67 (one twelfth of the yearly rent, rounded up)');
+        // Off by default: yearly rent stays paid in full.
+        expect(generateLeaseText('{{RENT_DUE}}', { landlord, tenant, property })).not.toContain('instalments');
+    });
+
     it('upgrades old "Nill" templates', () => {
         const old = 'Landlord: Nill\nTenant: Nill\n\nLandlord: Nill\nDate: Nill\n\nTenant: Nill\nDate: Nill';
         const text = generateLeaseText(old, { landlord, tenant, property });
