@@ -34,6 +34,11 @@ import { createRequire } from 'node:module';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STATE = process.env.AI_TESTERS_STATE || path.join(HERE, 'state');
 const ASSETS = path.join(HERE, 'assets');
+/** A tester's photo: from their own gallery (assets/<id>/) if they have one, else the shared one. */
+function galleryFile(id, name) {
+  const own = path.join(ASSETS, id, path.basename(name));
+  return fs.existsSync(own) ? own : path.join(ASSETS, path.basename(name));
+}
 const PORT = Number(process.env.AI_TESTERS_DRIVER_PORT || 4555);
 const BASE = process.env.AI_TESTERS_APP_URL || 'http://localhost:3000';
 const dayNumber = () => {
@@ -275,7 +280,7 @@ async function serve() {
         else { await target.click(); await page.getByRole('option', { name: label, exact: false }).first().click({ timeout: 8000 }); }
         break;
       }
-      case 'upload': await el(args[0]).setInputFiles(args.slice(1).map((f) => path.join(ASSETS, path.basename(f)))); break;
+      case 'upload': await el(args[0]).setInputFiles(args.slice(1).map((f) => galleryFile(id, f))); break;
       case 'press': await page.keyboard.press(args[0] || 'Enter'); break;
       case 'scroll': await page.mouse.wheel(0, args[0] === 'up' ? -600 : 600); break;
       case 'back': await page.goBack({ timeout: 15000 }); break;

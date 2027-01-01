@@ -54,8 +54,13 @@ if (!creds[id]) {
 
 const journalFile = path.join(STATE, 'personas', id, 'journal.md');
 const journal = fs.existsSync(journalFile) ? fs.readFileSync(journalFile, 'utf8').trim() : 'This is your first day. You have never used Lodger before.';
+// Landlords with their own photos (assets/<id>/) see only those, so no two
+// landlords upload the same picture; everyone else sees the shared gallery.
+const ownGallery = path.join(HERE, 'assets', id);
+const galleryDir = fs.existsSync(ownGallery) ? ownGallery : path.join(HERE, 'assets');
+const gallery = fs.readdirSync(galleryDir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort().join(', ');
 const values = {
-  ...persona, password: creds[id], day, state: STATE, device: DEVICE[persona.device] + (persona.slowNetwork ? ', on slow mobile data' : ''),
+  ...persona, gallery, password: creds[id], day, state: STATE, device: DEVICE[persona.device] + (persona.slowNetwork ? ', on slow mobile data' : ''),
   role: persona.role === 'student' ? 'student' : 'landlord', focus: FOCUS[persona.role][day - 1], journal,
 };
 const brief = fs.readFileSync(path.join(HERE, 'tester-brief.md'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => String(values[k] ?? ''));

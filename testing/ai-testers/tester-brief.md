@@ -44,7 +44,7 @@ node testing/ai-testers/browser.mjs {{id}} <command> [args]
 | `click <n>` | Tap element `[n]` from the latest description |
 | `type <n> <text>` | Clear field `[n]` and type into it |
 | `select <n> <option>` | Choose an option in dropdown `[n]` |
-| `upload <n> <file> [file...]` | Attach photos to file input `[n]`. Your phone's gallery has: room-1.jpg, room-2.jpg, room-3.jpg, room-4.jpg, apartment-building.jpg, apartment-block.jpg, study-desk.jpg |
+| `upload <n> <file> [file...]` | Attach photos to file input `[n]`. Your phone's gallery has: {{gallery}} |
 | `press <key>` | Press a key, e.g. `Enter`, `Escape` |
 | `scroll down` / `scroll up` | Scroll |
 | `back` | Go back |
