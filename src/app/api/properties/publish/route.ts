@@ -8,6 +8,7 @@ import { MIN_LISTING_PHOTOS } from '@/lib/listing-images';
 import { draftPhotos, MAX_LISTING_PHOTOS, MAX_LISTING_VIDEOS, photoUrls, type DraftMedia } from '@/lib/listing-photos';
 import { trustTier, type TrustTier } from '@/lib/listing-checks/trust';
 import { moderationStatusOf, type ModerationStatus } from '@/lib/listing-moderation';
+import { acceptsMonthlyInstalments } from '@/lib/rent';
 import { ApiError, readJson, requireProfile, requireUser, withApiHandler } from '@/lib/server/api';
 import { sendHomeAlertsForListing } from '@/lib/server/home-alerts';
 import { ALLOWED_IMAGE_HOSTS } from '@/lib/server/image-moderation';
@@ -29,7 +30,8 @@ export const maxDuration = 60;
  * - `{ draftId }`: publish a saved draft (the listing wizard saves first);
  * - `{ propertyId, changes, resubmit? }`: save edits to a listing. Changes to
  *   the price, address, photos, videos, title, description or rules re-run the checks;
- *   other fields are saved straight away. `resubmit: true` re-checks a
+ *   other fields (including whether yearly rent may be paid in monthly
+ *   instalments) are saved straight away. `resubmit: true` re-checks a
  *   rejected listing even without such changes.
  *
  * Response: `{ id, moderationStatus, reasons, checks, checked, alreadyPublished? }`.
@@ -144,6 +146,7 @@ async function publishDraft(caller: Caller, draftId: unknown) {
     rules: parseRules(values.rules || ''),
     leaseTemplate: values.leaseTemplate,
     rentPeriod: values.rentPeriod,
+    monthlyInstalments: acceptsMonthlyInstalments(values),
     cautionFee: Number(values.cautionFee) || null,
     leaseMonths: values.leaseMonths || 12,
     location: {
@@ -207,6 +210,14 @@ function applyChanges(current: Property, changes: EditChanges): Partial<Property
   set('price', changes.price);
   set('currency', changes.currency);
   set('rentPeriod', changes.rentPeriod);
+  // Monthly instalments only mean something on yearly rent: switching the
+  // rent to monthly turns them off.
+  const rentPeriod = changes.rentPeriod ?? current.rentPeriod;
+  if (changes.monthlyInstalments !== undefined) {
+    next.monthlyInstalments = acceptsMonthlyInstalments({ rentPeriod, monthlyInstalments: changes.monthlyInstalments });
+  } else if (current.monthlyInstalments && !acceptsMonthlyInstalments({ ...current, rentPeriod })) {
+    next.monthlyInstalments = false;
+  }
   if (changes.cautionFee !== undefined) next.cautionFee = Number(changes.cautionFee) || null;
   if (changes.leaseMonths !== undefined) next.leaseMonths = changes.leaseMonths || 12;
   set('type', changes.type);

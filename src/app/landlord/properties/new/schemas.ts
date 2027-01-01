@@ -15,6 +15,8 @@ export const formSchema = z.object({
         required_error: 'Choose whether the rent is per month or per year.',
         invalid_type_error: 'Choose whether the rent is per month or per year.',
     }),
+    // Yearly rent only: students may pay a twelfth of it each month instead.
+    monthlyInstalments: z.boolean().default(false),
     cautionFee: z.coerce.number().min(0, "The caution fee can't be negative.").optional().or(z.literal('')),
     leaseMonths: z.coerce.number().int().min(1).max(60).default(12),
     type: z.enum(PROPERTY_TYPE_VALUES, { errorMap: () => ({ message: 'Choose the property type.' }) }),

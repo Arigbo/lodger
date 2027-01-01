@@ -174,7 +174,11 @@ Edits to rooms, amenities, lease or availability save directly
 (allowed by the rules) and don't re-run the checks. Edits to rent,
 currency, rent period, address or pin, photos, videos, title, description
 or rules go through the route; they are checked again when something new
-is added (removing or reordering photos or videos saves without a check). A listing an admin held or
+is added (removing or reordering photos or videos saves without a check).
+Whether a yearly listing accepts monthly instalments (`monthlyInstalments`)
+also goes through the route, because card payments are priced from it, but
+changing it alone saves without a check; the route turns it off when the
+rent period is monthly. A listing an admin held or
 rejected goes back to the review queue when it is saved again, never
 straight to live.
 
