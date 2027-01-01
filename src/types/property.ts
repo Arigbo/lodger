@@ -32,6 +32,12 @@ export type Property = {
     leaseTemplate?: string;
     /** How rent is paid. Older listings have none and mean monthly. */
     rentPeriod?: 'month' | 'year';
+    /**
+     * Yearly listings only: the landlord lets students pay in monthly
+     * instalments of a twelfth of the yearly rent (see monthlyInstalment in
+     * src/lib/rent.ts). Missing means no. Written only by the publish route.
+     */
+    monthlyInstalments?: boolean;
     /** Refundable caution fee (security deposit), in the listing's currency. */
     cautionFee?: number | null;
     /** Length of the tenancy in months (12 when not set). */

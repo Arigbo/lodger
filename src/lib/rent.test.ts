@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { leaseLengthText, monthlyEquivalentText, monthlyRent, moveInCost, perPeriod, rentLabel, rentText } from './rent';
+import {
+  acceptsMonthlyInstalments,
+  leaseLengthText,
+  monthlyEquivalentText,
+  monthlyInstalment,
+  monthlyInstalmentsText,
+  monthlyRent,
+  moveInCost,
+  moveInCostByInstalment,
+  perPeriod,
+  rentLabel,
+  rentTermsText,
+  rentText,
+} from './rent';
 
 describe('rent terms', () => {
   it('treats listings without a period as monthly', () => {
@@ -31,5 +44,36 @@ describe('rent terms', () => {
     expect(monthlyEquivalentText({ price: 50000, currency: 'NGN' })).toBeNull();
     expect(rentLabel({ rentPeriod: 'year' })).toBe('Yearly rent');
     expect(rentLabel({})).toBe('Monthly rent');
+  });
+});
+
+describe('monthly instalments', () => {
+  const even = { price: 960000, currency: 'NGN', rentPeriod: 'year' as const, monthlyInstalments: true };
+  it('are only accepted on yearly listings whose landlord turned them on', () => {
+    expect(acceptsMonthlyInstalments(even)).toBe(true);
+    expect(acceptsMonthlyInstalments({ ...even, monthlyInstalments: false })).toBe(false);
+    expect(acceptsMonthlyInstalments({ rentPeriod: 'year' })).toBe(false);
+    expect(acceptsMonthlyInstalments({ rentPeriod: 'month', monthlyInstalments: true })).toBe(false);
+    expect(acceptsMonthlyInstalments({ monthlyInstalments: true })).toBe(false);
+    expect(acceptsMonthlyInstalments(null)).toBe(false);
+  });
+  it('are a twelfth of the yearly rent, rounded up to the kobo', () => {
+    expect(monthlyInstalment(even)).toBe(80000);
+    expect(monthlyInstalment({ ...even, price: 650000 })).toBe(54166.67);
+    expect(monthlyInstalment({ ...even, price: 100 })).toBe(8.34);
+    expect(monthlyInstalment({ ...even, price: 0 })).toBeNull();
+    expect(monthlyInstalment({ price: 960000, rentPeriod: 'year' })).toBeNull();
+  });
+  it('are described beside the rent', () => {
+    expect(monthlyInstalmentsText(even)).toBe('monthly instalments of ₦80,000 accepted');
+    expect(rentTermsText(even)).toBe('₦960,000 a year · monthly instalments of ₦80,000 accepted');
+    expect(rentTermsText({ ...even, price: 650000 })).toBe('₦650,000 a year · monthly instalments of ₦54,166.67 accepted');
+    expect(rentTermsText({ price: 960000, currency: 'NGN', rentPeriod: 'year' })).toBe('₦960,000 a year');
+    expect(monthlyInstalmentsText({ price: 45000, currency: 'NGN', monthlyInstalments: true })).toBeNull();
+  });
+  it('lower the least a student pays to move in', () => {
+    expect(moveInCostByInstalment({ ...even, cautionFee: 50000 })).toBe(130000);
+    expect(moveInCostByInstalment(even)).toBe(80000);
+    expect(moveInCostByInstalment({ price: 960000, currency: 'NGN', rentPeriod: 'year' })).toBeNull();
   });
 });
