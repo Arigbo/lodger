@@ -12,6 +12,7 @@ import { PayoutsCard } from "./payouts-card";
 import { ProfileCard } from "./profile-card";
 import { ProfileForm } from "./profile-form";
 import { SettingsSection } from "./settings-section";
+import { VerificationCard } from "./verification-card";
 
 /** The settings page shared by students and landlords. */
 export function AccountSettings() {
@@ -24,7 +25,7 @@ export function AccountSettings() {
   const isLandlord = profile.role === "landlord";
   const sections = [
     { id: "profile", label: "Profile" },
-    ...(isLandlord ? [{ id: "payouts", label: "Payouts" }] : []),
+    ...(isLandlord ? [{ id: "verification", label: "Verification" }, { id: "payouts", label: "Payouts" }] : []),
     { id: "security", label: "Security" },
     { id: "account", label: "Account" },
   ];
@@ -54,6 +55,12 @@ export function AccountSettings() {
       >
         <ProfileForm key={profile.id} profile={profile} />
       </SettingsSection>
+
+      {isLandlord && (
+        <SettingsSection id="verification" title="Verified landlord" description="Prove you own or manage your homes and get a badge students trust.">
+          <VerificationCard profile={profile} />
+        </SettingsSection>
+      )}
 
       {isLandlord && (
         <SettingsSection id="payouts" title="Payouts" description="Get rent paid by card straight into your bank account, via Stripe.">

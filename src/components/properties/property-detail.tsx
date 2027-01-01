@@ -39,7 +39,10 @@ import {
 } from "@/components/properties/request-to-rent";
 import { ReviewDialog } from "@/components/properties/review-dialog";
 import { SharePropertyModal } from "@/components/properties/share-property-modal";
-import { ReportUserDialog } from "@/components/shared/report-user-dialog";
+import { ReportListingDialog } from "@/components/properties/report-listing-dialog";
+import { ModerationBanner } from "@/components/properties/moderation-banner";
+import { VerifiedLandlordBadge } from "@/components/properties/verified-landlord-badge";
+import { isListingLive } from "@/lib/listing-moderation";
 import { recordPropertyView } from "@/lib/property-views";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -130,11 +133,14 @@ export default function PropertyDetail({
     [firestore, propertyId],
   );
   const { data: live, isLoading } = useDoc<Property>(propertyRef);
-  const property = live || initialProperty;
+  const { user, isUserLoading } = useUser();
+  const loaded = live || initialProperty;
+  // Listings held for review or rejected are shown only to their landlord.
+  const hidden = !!loaded && !isListingLive(loaded) && user?.uid !== loaded.landlordId;
+  const property = hidden ? null : loaded;
 
   // Profiles are readable only when signed in (firestore.rules), so signed-out
   // visitors on the public listing page skip the landlord card.
-  const { user } = useUser();
   const landlordRef = useMemoFirebase(
     () =>
       user && property?.landlordId
@@ -168,9 +174,9 @@ export default function PropertyDetail({
     [firestore, city, initialSimilar],
   );
   const { data: fetchedCityHomes } = useCollection<Property>(similarQuery);
-  const cityHomes = initialSimilar ?? fetchedCityHomes;
+  const cityHomes = (initialSimilar ?? fetchedCityHomes)?.filter(isListingLive);
 
-  if (!property && isLoading) {
+  if ((!property && isLoading) || (hidden && isUserLoading)) {
     return (
       <div
         className={cn(
@@ -239,6 +245,7 @@ function PropertyView({
   const [reportOpen, setReportOpen] = useState(false);
   const [showAllAmenities, setShowAllAmenities] = useState(false);
   const rentState = useRentState(property);
+  const isOwner = user?.uid === property.landlordId;
 
   // Count the visit for the landlord's view counter (not their own visits).
   useEffect(() => {
@@ -401,6 +408,9 @@ function PropertyView({
             )}
         </div>
       </header>
+
+      {isOwner && <ModerationBanner property={property} className="mt-4" />}
+      {property.landlordVerifiedAt && <VerifiedLandlordBadge checkedAt={property.landlordVerifiedAt} className="mt-3" />}
 
       {property.images?.length || property.videos?.length ? (
       <PropertyGallery
@@ -615,7 +625,10 @@ function PropertyView({
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{landlord.name}</p>
+                  <p className="flex flex-wrap items-center gap-2 font-semibold">
+                    {landlord.name}
+                    <VerifiedLandlordBadge checkedAt={landlord.verifiedLandlord?.checkedAt} />
+                  </p>
                   {landlord.createdAt && (
                     <p className="text-sm text-muted-foreground">
                       On Lodger since{" "}
@@ -674,7 +687,7 @@ function PropertyView({
                 className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-2"
                 onClick={() => (user ? setReportOpen(true) : router.push(loginHref))}
               >
-                <Flag aria-hidden className="h-3.5 w-3.5" /> Report it
+                <Flag aria-hidden className="h-3.5 w-3.5" /> Report this listing
               </button>
             </p>
           )}
@@ -788,11 +801,9 @@ function PropertyView({
       </div>
 
       {user && (
-        <ReportUserDialog
-          isOpen={reportOpen}
+        <ReportListingDialog
+          open={reportOpen}
           onClose={() => setReportOpen(false)}
-          reportedUserId={property.landlordId}
-          reportedUserName={landlord?.name ?? "the landlord"}
           property={{ id: property.id, title: property.title }}
         />
       )}

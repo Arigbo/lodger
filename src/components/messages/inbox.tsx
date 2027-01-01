@@ -9,6 +9,7 @@ import { ArrowLeft, Check, CheckCheck, Clock, Flag, Home, MessageSquare, Search,
 import { addDoc, collection, deleteDoc, doc, query, serverTimestamp, where, writeBatch } from "firebase/firestore";
 import { EmptyState, PageSkeleton } from "@/components/dashboard";
 import { ReportUserDialog } from "@/components/shared/report-user-dialog";
+import { ReportListingDialog } from "@/components/properties/report-listing-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -76,6 +77,7 @@ export function Inbox({ role }: { role: Role }) {
   // The message of mine whose "Unsend" option is showing (tap a message to show it).
   const [actionsFor, setActionsFor] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
+  const [reportListingOpen, setReportListingOpen] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
   const selectedId = searchParams.get("conversationId") ?? searchParams.get("contact");
@@ -221,6 +223,12 @@ export function Inbox({ role }: { role: Role }) {
   };
 
   const lastMineId = [...thread].reverse().find((m) => m.senderId === user?.uid)?.id;
+  // The listing this chat is about (the latest one mentioned), so students can report it from here.
+  const threadListing = (() => {
+    const m = [...thread].reverse().find((x) => x.propertyId && x.propertyTitle);
+    if (m?.propertyId && m.propertyTitle) return { id: m.propertyId, title: m.propertyTitle };
+    return aboutId && aboutTitle ? { id: aboutId, title: aboutTitle } : null;
+  })();
 
   return (
     <div className="flex h-[calc(100dvh-12.5rem)] min-h-[420px] overflow-hidden rounded-2xl border bg-card shadow-sm md:h-[calc(100dvh-8.5rem)] lg:h-[calc(100dvh-9rem)]">
@@ -315,6 +323,11 @@ export function Inbox({ role }: { role: Role }) {
               {role === "landlord" && selected.person.role === "student" && (
                 <Button asChild variant="ghost" size="sm" className="hidden rounded-lg sm:inline-flex">
                   <Link href={`/landlord/tenants/${selected.id}`}>View profile</Link>
+                </Button>
+              )}
+              {role === "student" && selected.person.role === "landlord" && threadListing && (
+                <Button variant="ghost" size="sm" className="rounded-lg text-xs" onClick={() => setReportListingOpen(true)}>
+                  <Home aria-hidden className="mr-1 h-3.5 w-3.5" /> Report listing
                 </Button>
               )}
               {selected.id !== SYSTEM_ID && (
@@ -444,6 +457,9 @@ export function Inbox({ role }: { role: Role }) {
               </>
             )}
 
+            {threadListing && (
+              <ReportListingDialog open={reportListingOpen} onClose={() => setReportListingOpen(false)} property={threadListing} source="chat" />
+            )}
             <ReportUserDialog
               isOpen={reportOpen}
               onClose={() => setReportOpen(false)}
