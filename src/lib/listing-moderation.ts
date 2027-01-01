@@ -16,10 +16,10 @@ export type ModerationStatus = 'live' | 'in_review' | 'rejected';
 
 export const MODERATION_STATUSES: readonly ModerationStatus[] = ['live', 'in_review', 'rejected'];
 
-/** The result of one automated check. `not_run` is recorded, never hidden (e.g. no Gemini key). */
+/** The result of one automated check. `not_run` is recorded, never hidden (e.g. no media check API key). */
 export type CheckOutcome = 'pass' | 'review' | 'fail' | 'not_run';
 
-export type CheckId = 'photos' | 'duplicatePhotos' | 'duplicateText' | 'price' | 'location' | 'contact' | 'scam' | 'burst' | 'trust';
+export type CheckId = 'photos' | 'video' | 'duplicatePhotos' | 'duplicateText' | 'price' | 'location' | 'contact' | 'scam' | 'burst' | 'trust';
 
 export type CheckResult = {
   id: CheckId;
@@ -45,8 +45,10 @@ export type ListingVerification = {
   decidedAt: string;
   /** Reasons the listing is held or rejected, in words for the landlord. */
   reasons: string[];
-  /** Whether the photo safety check ran (no Gemini key → `not_run`, visibly). */
+  /** Whether the photo safety check ran (no media check API key → `not_run`, visibly). */
   photoCheck: 'run' | 'not_run';
+  /** Whether the video check ran; absent when the listing has no videos. */
+  videoCheck?: 'run' | 'not_run';
   /** Outcome per check, for the landlord's listing page. */
   checks?: { id: CheckId; label: string; outcome: CheckOutcome; reason: string }[];
 };
@@ -72,7 +74,7 @@ export const LISTING_SERVER_FIELDS = ['moderationStatus', 'verification', 'landl
  * (POST /api/properties/publish). Landlords can't write them directly.
  * Mirrored in firestore.rules.
  */
-export const LISTING_GATED_FIELDS = ['price', 'currency', 'rentPeriod', 'location', 'images', 'title', 'description', 'rules', 'landlordId', 'createdAt'] as const;
+export const LISTING_GATED_FIELDS = ['price', 'currency', 'rentPeriod', 'location', 'images', 'videos', 'title', 'description', 'rules', 'landlordId', 'createdAt'] as const;
 
 /** What the landlord sees about a held listing. */
 export function moderationMessage(property: Moderated & { verification?: Partial<ListingVerification> | null }): {

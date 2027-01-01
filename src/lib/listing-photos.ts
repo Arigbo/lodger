@@ -20,6 +20,9 @@ export type ListingPhoto = { url: string; label: PhotoLabel };
 /** The most photos one listing can have (keeps pages fast on mobile data). */
 export const MAX_LISTING_PHOTOS = 20;
 
+/** The most videos one listing can have (each is checked as a few frames). */
+export const MAX_LISTING_VIDEOS = 5;
+
 const LABEL_VALUES = new Set<string>(PHOTO_LABELS.map((l) => l.value));
 
 export const photoLabelText = (label: string): string =>

@@ -10,7 +10,7 @@ describe('decideModeration', () => {
     expect(decideModeration([check('pass'), check('pass')])).toEqual({ status: 'live', reasons: [] });
   });
   it('does not hold a listing for checks that did not run', () => {
-    expect(decideModeration([check('pass'), check('not_run', 'No Gemini key')]).status).toBe('live');
+    expect(decideModeration([check('pass'), check('not_run', 'No API key')]).status).toBe('live');
   });
   it('sends flagged listings to review with the reasons', () => {
     expect(decideModeration([check('pass'), check('review', 'Price is odd.')])).toEqual({ status: 'in_review', reasons: ['Price is odd.'] });

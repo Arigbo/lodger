@@ -3,6 +3,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminDb } from '@/firebase/admin';
 import { decideModeration, type Decision } from '@/lib/listing-checks/decision';
 import { checkLocation } from '@/lib/listing-checks/location';
+import { mediaImageLabel } from '@/lib/listing-checks/media-review';
 import {
   checkDuplicatePhotos,
   checkPhotoReviews,
@@ -11,14 +12,19 @@ import {
   DHASH_WIDTH,
   hashBands,
   isDistinctiveHash,
+  UNDECIDED,
   type PhotoHashMatch,
   type PhotoReview,
+  type ReviewState,
 } from '@/lib/listing-checks/photos';
 import { checkPrice } from '@/lib/listing-checks/price';
 import { checkContactLeaks, checkDuplicateText, checkScamWording, hashText, listingText, textFingerprint } from '@/lib/listing-checks/text';
 import { checkBurst, checkTrust, type TrustTier } from '@/lib/listing-checks/trust';
+import { checkVideoReviews, type VideoReview } from '@/lib/listing-checks/videos';
 import type { CheckResult, ListingVerification, ModerationStatus } from '@/lib/listing-moderation';
-import { downloadImage, geminiApiKey, reviewListingPhotos, stripMetadata } from '@/lib/server/image-moderation';
+import { MAX_LISTING_PHOTOS, MAX_LISTING_VIDEOS } from '@/lib/listing-photos';
+import { REVIEW_IMAGE_SIZE, reviewImageUrl, VIDEO_FRAME_OFFSETS, videoFrameUrls } from '@/lib/media/cloudinary-urls';
+import { downloadImage, mediaCheckConfigured, reviewMedia, stripMetadata, type MediaImage } from '@/lib/server/image-moderation';
 import type { Property } from '@/types';
 
 /**
@@ -37,18 +43,18 @@ import type { Property } from '@/types';
 export const LISTING_CHECKS = 'listingChecks';
 const PHOTO_INDEX = 'listingPhotoIndex';
 const TEXT_INDEX = 'listingTextIndex';
-/** Photos reviewed per publish: every photo a listing can have. */
-const MAX_REVIEWED_PHOTOS = 20;
-/** Long side of the copy sent to Gemini: enough to judge a room, small enough for one request. */
-const REVIEW_IMAGE_SIZE = 640;
+/** Photos and videos reviewed per publish: every one a listing can have. */
+const MAX_REVIEWED_PHOTOS = MAX_LISTING_PHOTOS;
+const MAX_REVIEWED_VIDEOS = MAX_LISTING_VIDEOS;
 
-/** What the gate remembers about each photo, so edits don't re-check unchanged ones. */
+/** What the gate remembers about each photo and video, so edits don't re-check unchanged ones. */
 type PhotoRecord = { url: string; hash: string | null; review: PhotoReview | null };
+type VideoRecord = VideoReview;
 
 export type GateInput = {
   propertyId: string;
   landlordId: string;
-  listing: Pick<Property, 'title' | 'description' | 'rules' | 'price' | 'currency' | 'rentPeriod' | 'location' | 'images'>;
+  listing: Pick<Property, 'title' | 'description' | 'rules' | 'price' | 'currency' | 'rentPeriod' | 'location' | 'images' | 'videos'>;
   tier: TrustTier;
   /** Only new listings count towards the burst check. */
   burstCount?: number | null;
@@ -79,44 +85,139 @@ async function hashImage(buffer: Buffer): Promise<string | null> {
   }
 }
 
-/** Downloads, hashes and (if Gemini is configured) reviews the photos not seen before. */
-async function inspectPhotos(urls: string[], cached: Record<string, PhotoRecord>) {
-  const apiKey = geminiApiKey();
-  const records = new Map<string, PhotoRecord>();
-  const toReview: { url: string; image: Buffer }[] = [];
+/** Our Cloudinary cloud, so the check only builds URLs for our own media. */
+const cloudName = () => process.env.CLOUDINARY_CLOUD_NAME || process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || null;
 
-  await Promise.all(
-    urls.map(async (url) => {
-      const known = cached[photoKey(url)];
+/**
+ * Fetches a Cloudinary copy (a downsized photo or a video frame) before the
+ * media check is pointed at it: Cloudinary makes it on first request, so this
+ * warms its cache and tells us it exists (a frame of a video that is still
+ * processing, or a blocked transformation, fails here instead of failing the
+ * whole check).
+ */
+async function reachable(url: string): Promise<boolean> {
+  try {
+    const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(12_000) });
+    const ok = response.ok && (response.headers.get('content-type') ?? '').startsWith('image/');
+    await response.arrayBuffer().catch(() => undefined);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+type MediaSlot = { kind: 'photo'; url: string } | { kind: 'frame'; videoUrl: string; frame: number };
+
+type InspectedMedia = {
+  photos: Map<string, PhotoRecord>;
+  videos: Map<string, VideoRecord>;
+  /** Set when the media check didn't run for the photos / the videos (no key, rate limit, outage). */
+  photosNotRun: string | null;
+  videosNotRun: string | null;
+  photosUndecided: boolean;
+  videosUndecided: boolean;
+};
+
+/**
+ * Downloads and hashes the photos not seen before, then (if the media check
+ * is configured) reviews them and frames of the new videos in one request.
+ */
+async function inspectMedia(
+  landlordId: string,
+  urls: string[],
+  videoUrls: string[],
+  cachedPhotos: Record<string, PhotoRecord>,
+  cachedVideos: Record<string, VideoRecord>,
+): Promise<InspectedMedia> {
+  const configured = mediaCheckConfigured();
+  const cloud = cloudName();
+  const photos = new Map<string, PhotoRecord>();
+  const videos = new Map<string, VideoRecord>();
+  const photosToReview: { url: string; image: MediaImage }[] = [];
+  const videosToReview: { url: string; frames: (string | null)[] }[] = [];
+
+  await Promise.all([
+    ...urls.map(async (url) => {
+      const known = cachedPhotos[photoKey(url)];
       // Reuse a photo's hash, and its review if it had one (or if there is no key to review it now).
-      if (known && known.url === url && known.hash && (known.review || !apiKey)) {
-        records.set(url, known);
+      if (known && known.url === url && known.hash && (known.review || !configured)) {
+        photos.set(url, known);
         return;
       }
+      const copy = configured ? reviewImageUrl(url, landlordId, cloud) : null;
       try {
-        const buffer = await downloadImage(url);
-        const hash = await hashImage(buffer);
-        records.set(url, { url, hash, review: null });
-        if (apiKey) toReview.push({ url, image: await stripMetadata(buffer, REVIEW_IMAGE_SIZE) });
+        const [buffer, copyReady] = await Promise.all([downloadImage(url), copy ? reachable(copy) : Promise.resolve(false)]);
+        photos.set(url, { url, hash: await hashImage(buffer), review: null });
+        if (!configured) return;
+        // A downsized Cloudinary copy by URL; otherwise (older storage, or the copy failed) the bytes, resized and without EXIF.
+        const image: MediaImage =
+          copy && copyReady ? { kind: 'url', url: copy } : { kind: 'base64', data: (await stripMetadata(buffer, REVIEW_IMAGE_SIZE)).toString('base64') };
+        photosToReview.push({ url, image });
       } catch (error) {
         console.warn(`Publish gate: could not read photo ${url}:`, (error as Error).message);
-        records.set(url, { url, hash: null, review: null });
+        photos.set(url, { url, hash: null, review: null });
       }
     }),
-  );
+    ...videoUrls.map(async (url) => {
+      const known = cachedVideos[photoKey(url)];
+      if (known && known.url === url && known.frames.some(Boolean)) {
+        videos.set(url, known);
+        return;
+      }
+      if (!configured) return;
+      const frames = videoFrameUrls(url, landlordId, cloud);
+      if (!frames) {
+        // Not a video in the landlord's own Cloudinary folder (e.g. older storage): can't take frames.
+        videos.set(url, { url, frames: [] });
+        return;
+      }
+      const ready = await Promise.all(frames.map(reachable));
+      videosToReview.push({ url, frames: frames.map((f, i) => (ready[i] ? f : null)) });
+      videos.set(url, { url, frames: frames.map(() => null) });
+    }),
+  ]);
 
-  let reviewError: string | null = apiKey ? null : 'No Gemini API key is configured on the server, so photo review is off.';
-  if (apiKey && toReview.length) {
-    try {
-      const reviews = await reviewListingPhotos(apiKey, toReview.map((p) => p.image));
-      toReview.forEach(({ url }, i) => records.set(url, { ...records.get(url)!, review: reviews[i] }));
-    } catch (error) {
-      const message = (error as Error).message || '';
-      console.error('Publish gate: Gemini photo review failed:', message);
-      reviewError = message.includes('quota') ? 'The photo review quota is used up for now.' : 'The photo review service failed.';
+  // Number the images in listing order: photos first, then each video's frames.
+  photosToReview.sort((a, b) => urls.indexOf(a.url) - urls.indexOf(b.url));
+  videosToReview.sort((a, b) => videoUrls.indexOf(a.url) - videoUrls.indexOf(b.url));
+  const slots: MediaSlot[] = [];
+  const images: { image: MediaImage; label: string }[] = [];
+  for (const { url, image } of photosToReview) {
+    slots.push({ kind: 'photo', url });
+    images.push({ image, label: mediaImageLabel(images.length + 1, { kind: 'photo', photo: urls.indexOf(url) + 1 }) });
+  }
+  for (const { url, frames } of videosToReview) {
+    frames.forEach((frame, i) => {
+      if (!frame) return;
+      slots.push({ kind: 'frame', videoUrl: url, frame: i });
+      images.push({
+        image: { kind: 'url', url: frame },
+        label: mediaImageLabel(images.length + 1, { kind: 'frame', video: videoUrls.indexOf(url) + 1, offset: VIDEO_FRAME_OFFSETS[i] ?? '' }),
+      });
+    });
+  }
+
+  const inspected: InspectedMedia = { photos, videos, photosNotRun: null, videosNotRun: null, photosUndecided: false, videosUndecided: false };
+  // Only what was sent is affected by a failed call: unchanged photos and videos keep their earlier reviews.
+  const sentPhotos = photosToReview.length > 0 || !configured;
+  const sentFrames = slots.some((s) => s.kind === 'frame') || !configured;
+  if (!configured || images.length) {
+    const result = await reviewMedia(images);
+    if (result.status === 'not_run') {
+      if (sentPhotos) inspected.photosNotRun = result.reason;
+      if (sentFrames) inspected.videosNotRun = result.reason;
+    } else if (result.status === 'undecided') {
+      inspected.photosUndecided = sentPhotos;
+      inspected.videosUndecided = sentFrames;
+    } else {
+      slots.forEach((slot, i) => {
+        const review = result.reviews[i] ?? null;
+        if (slot.kind === 'photo') photos.set(slot.url, { ...photos.get(slot.url)!, review });
+        else videos.get(slot.videoUrl)!.frames[slot.frame] = review;
+      });
     }
   }
-  return { records, reviewError, reviewed: !!apiKey };
+  return inspected;
 }
 
 async function findPhotoCandidates(hashes: string[]): Promise<PhotoHashMatch[]> {
@@ -156,10 +257,13 @@ export async function runListingGate(input: GateInput): Promise<GateResult> {
   const checksRef = db.collection(LISTING_CHECKS).doc(propertyId);
   const previous = await checksRef.get();
   const cachedPhotos = (previous.get('photos') as Record<string, PhotoRecord> | undefined) ?? {};
+  const cachedVideos = (previous.get('videos') as Record<string, VideoRecord> | undefined) ?? {};
 
   const urls = (listing.images ?? []).slice(0, MAX_REVIEWED_PHOTOS);
-  const { records, reviewError, reviewed } = await inspectPhotos(urls, cachedPhotos);
-  const photos = urls.map((url) => records.get(url) ?? { url, hash: null, review: null });
+  const videoUrls = [...new Set(listing.videos ?? [])].slice(0, MAX_REVIEWED_VIDEOS);
+  const media = await inspectMedia(landlordId, urls, videoUrls, cachedPhotos, cachedVideos);
+  const photos = urls.map((url) => media.photos.get(url) ?? { url, hash: null, review: null });
+  const videos = videoUrls.map((url) => media.videos.get(url) ?? { url, frames: [] });
 
   const text = listingText({ title: listing.title, description: listing.description, rules: listing.rules });
   const fingerprint = textFingerprint(listing.description);
@@ -176,9 +280,12 @@ export async function runListingGate(input: GateInput): Promise<GateResult> {
   let textCheck = checkDuplicateText(fingerprint, textMatches, landlordId, propertyId);
   if (textCheck.outcome === 'review') textCheck = checkDuplicateText(fingerprint, await keepExisting(textMatches), landlordId, propertyId);
 
-  const reviews = reviewed && !reviewError ? photos.map((p) => p.review) : null;
+  const photoReviews: ReviewState<(PhotoReview | null)[]> = media.photosUndecided ? UNDECIDED : media.photosNotRun ? null : photos.map((p) => p.review);
+  const videoReviews: ReviewState<VideoReview[]> = media.videosUndecided ? UNDECIDED : media.videosNotRun ? null : videos;
   const checks: CheckResult[] = [
-    checkPhotoReviews(reviews, reviewError ?? undefined),
+    checkPhotoReviews(photoReviews, media.photosNotRun ?? undefined),
+    // Listings without videos have no video check (nothing to check, and nothing to claim).
+    ...(videoUrls.length ? [checkVideoReviews(videoReviews, media.videosNotRun ?? undefined)] : []),
     photoCheck,
     textCheck,
     checkPrice({ price: listing.price, currency: listing.currency, rentPeriod: listing.rentPeriod, location: listing.location }),
@@ -190,13 +297,16 @@ export async function runListingGate(input: GateInput): Promise<GateResult> {
   ];
   const decision = decideModeration(checks, input.prior);
   const now = new Date().toISOString();
-  const photoReviewRan = checks[0].outcome !== 'not_run';
+  const photoReviewRan = checks.find((c) => c.id === 'photos')?.outcome !== 'not_run';
+  const videoCheck = checks.find((c) => c.id === 'video');
+  const videoReviewRan = videoCheck ? videoCheck.outcome !== 'not_run' : null;
   const verification: ListingVerification = {
     checkedAt: now,
     decidedBy: 'checks',
     decidedAt: now,
     reasons: decision.reasons,
     photoCheck: photoReviewRan ? 'run' : 'not_run',
+    ...(videoReviewRan === null ? {} : { videoCheck: videoReviewRan ? ('run' as const) : ('not_run' as const) }),
     checks: checks.map(({ id, label, outcome, reason }) => ({ id, label, outcome, reason })),
   };
 
@@ -204,6 +314,8 @@ export async function runListingGate(input: GateInput): Promise<GateResult> {
     const batch = db.batch();
     const photoCache: Record<string, PhotoRecord> = {};
     for (const p of photos) photoCache[photoKey(p.url)] = p;
+    const videoCache: Record<string, VideoRecord> = {};
+    for (const v of videos) videoCache[photoKey(v.url)] = v;
     const run = plain({ at: now, status: decision.status, reasons: decision.reasons, checks, tier: input.tier });
     batch.set(checksRef, {
       propertyId,
@@ -216,6 +328,8 @@ export async function runListingGate(input: GateInput): Promise<GateResult> {
       tier: input.tier,
       photoReview: photoReviewRan ? 'run' : 'not_run',
       photos: plain(photoCache),
+      videoReview: videoReviewRan === null ? null : videoReviewRan ? 'run' : 'not_run',
+      videos: plain(videoCache),
       textFingerprint: fingerprint,
       reviewedBy: null,
       reviewedAt: null,

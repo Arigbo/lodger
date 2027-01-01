@@ -2,7 +2,8 @@ import type { CheckResult } from '@/lib/listing-moderation';
 
 /**
  * Photo checks: duplicates by perceptual hash (dHash, computed on the server
- * from the stored image), and safety/relevance from the Gemini review.
+ * from the stored image), and safety/relevance from the automatic media
+ * check (src/lib/server/image-moderation.ts).
  */
 
 /** dHash needs a 9×8 grayscale image: 72 bytes, row by row. */
@@ -96,21 +97,45 @@ export function checkDuplicatePhotos(
   };
 }
 
-/** Gemini's verdict on one photo (same shape as /api/moderate-image). */
-export type PhotoReview = { safety: 'SAFE' | 'UNSAFE'; context: 'RELEVANT' | 'IRRELEVANT'; reason?: string };
+/**
+ * The automatic check's verdict on one photo or video frame (same shape as
+ * /api/moderate-image). `stock`: it looked like a stock photo, an advert or a
+ * screenshot, or had a watermark (such images are also IRRELEVANT).
+ */
+export type PhotoReview = { safety: 'SAFE' | 'UNSAFE'; context: 'RELEVANT' | 'IRRELEVANT'; reason?: string; stock?: boolean };
+
+/**
+ * The automatic check ran but couldn't give an answer (it declined, or its
+ * answer was unusable twice): a person looks instead.
+ */
+export const UNDECIDED = 'undecided';
+export type ReviewState<T> = T | null | typeof UNDECIDED;
+
+const list = (numbers: number[]) => (numbers.length === 1 ? `${numbers[0]}` : `${numbers.slice(0, -1).join(', ')} and ${numbers[numbers.length - 1]}`);
 
 /**
  * Turns per-photo reviews into the photo check. `reviews` is null when the
- * review couldn't run (no GEMINI_API_KEY, quota, outage): that is recorded as
+ * review couldn't run (no API key, rate limit, outage): that is recorded as
  * `not_run`, never as a pass, and doesn't hold the listing back.
+ * `UNDECIDED` sends the listing to a person.
  */
-export function checkPhotoReviews(reviews: (PhotoReview | null)[] | null, notRunReason = 'Photo review is not set up yet.'): CheckResult {
+export function checkPhotoReviews(reviews: ReviewState<(PhotoReview | null)[]>, notRunReason = 'Photo review is not set up yet.'): CheckResult {
   const label = 'Photos safe and relevant';
+  if (reviews === UNDECIDED) {
+    return {
+      id: 'photos',
+      label,
+      outcome: 'review',
+      reason: "The automatic photo check couldn't decide, so a person will look at the photos.",
+      detail: { undecided: true },
+    };
+  }
   if (!reviews || reviews.every((r) => r === null)) {
     return { id: 'photos', label, outcome: 'not_run', reason: `${notRunReason} Photos were not checked automatically.` };
   }
   const unsafe = reviews.flatMap((r, i) => (r?.safety === 'UNSAFE' ? [i + 1] : []));
-  const irrelevant = reviews.flatMap((r, i) => (r && r.safety !== 'UNSAFE' && r.context === 'IRRELEVANT' ? [i + 1] : []));
+  const stock = reviews.flatMap((r, i) => (r && r.safety !== 'UNSAFE' && r.stock ? [i + 1] : []));
+  const irrelevant = reviews.flatMap((r, i) => (r && r.safety !== 'UNSAFE' && !r.stock && r.context === 'IRRELEVANT' ? [i + 1] : []));
   const missing = reviews.flatMap((r, i) => (r === null ? [i + 1] : []));
   const detail = { reviews, missing };
   if (unsafe.length) {
@@ -118,18 +143,23 @@ export function checkPhotoReviews(reviews: (PhotoReview | null)[] | null, notRun
       id: 'photos',
       label,
       outcome: 'fail',
-      reason: `Photo${unsafe.length === 1 ? '' : 's'} ${unsafe.join(', ')} ${unsafe.length === 1 ? "isn't" : "aren't"} allowed on Lodger (unsafe or personal content). Remove ${unsafe.length === 1 ? 'it' : 'them'}.`,
+      reason: `Photo${unsafe.length === 1 ? '' : 's'} ${list(unsafe)} ${unsafe.length === 1 ? "isn't" : "aren't"} allowed on Lodger (unsafe or personal content). Remove ${unsafe.length === 1 ? 'it' : 'them'}.`,
       detail,
     };
   }
-  if (irrelevant.length) {
-    return {
-      id: 'photos',
-      label,
-      outcome: 'review',
-      reason: `Photo${irrelevant.length === 1 ? '' : 's'} ${irrelevant.join(', ')} ${irrelevant.length === 1 ? "doesn't" : "don't"} look like ${irrelevant.length === 1 ? 'a photo' : 'photos'} of the home. Use photos of the rooms, bathroom, kitchen and building.`,
-      detail,
-    };
+  if (irrelevant.length || stock.length) {
+    const reasons: string[] = [];
+    if (irrelevant.length) {
+      reasons.push(
+        `Photo${irrelevant.length === 1 ? '' : 's'} ${list(irrelevant)} ${irrelevant.length === 1 ? "doesn't" : "don't"} look like ${irrelevant.length === 1 ? 'a photo' : 'photos'} of the home. Use photos of the rooms, bathroom, kitchen and building.`,
+      );
+    }
+    if (stock.length) {
+      reasons.push(
+        `Photo${stock.length === 1 ? '' : 's'} ${list(stock)} ${stock.length === 1 ? 'looks' : 'look'} like a stock photo, an advert or a screenshot, or ${stock.length === 1 ? 'has' : 'have'} a watermark. Use photos you took of this home.`,
+      );
+    }
+    return { id: 'photos', label, outcome: 'review', reason: reasons.join(' '), detail };
   }
   return { id: 'photos', label, outcome: 'pass', reason: '', detail };
 }

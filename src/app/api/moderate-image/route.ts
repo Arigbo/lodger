@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { ApiError, readJson, requireUser, withApiHandler } from '@/lib/server/api';
 import { checkRateLimit, moderationRateLimit } from '@/lib/server/rate-limit';
-import { analyseImage, downloadImage, geminiApiKey, MAX_IMAGE_BYTES, stripMetadata, type ImageAnalysis } from '@/lib/server/image-moderation';
+import { REVIEW_IMAGE_SIZE } from '@/lib/media/cloudinary-urls';
+import { analyseImage, downloadImage, MAX_IMAGE_BYTES, mediaCheckConfigured, stripMetadata, type ImageAnalysis } from '@/lib/server/image-moderation';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,8 +18,7 @@ async function loadImage(imageBase64?: string, imageUrl?: string): Promise<Buffe
 export const POST = withApiHandler(async (request: Request) => {
   const { uid } = await requireUser(request);
 
-  const apiKey = geminiApiKey();
-  if (!apiKey) throw new ApiError(503, 'Image moderation is currently unavailable.');
+  if (!mediaCheckConfigured()) throw new ApiError(503, 'Image moderation is currently unavailable.');
 
   const limit = await checkRateLimit(moderationRateLimit, uid);
   if (!limit.success) throw new ApiError(429, 'Too many image checks. Please wait a minute and try again.');
@@ -33,9 +33,10 @@ export const POST = withApiHandler(async (request: Request) => {
 
   const raw = await loadImage(imageBase64, imageUrl);
   if (raw.byteLength > MAX_IMAGE_BYTES) throw new ApiError(413, 'Image is too large (max 8 MB).');
-  const image = await stripMetadata(raw);
+  // Downsized and without EXIF: fewer tokens, and no location or device data leaves the server.
+  const image = await stripMetadata(raw, REVIEW_IMAGE_SIZE);
 
-  const analysis = await analyseImage(apiKey, image);
+  const analysis = await analyseImage(image);
 
   cache.set(cacheKey, { result: analysis, timestamp: Date.now() });
   if (cache.size > 500) {

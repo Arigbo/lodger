@@ -156,9 +156,9 @@ describe('photo hashes', () => {
 
 describe('photo reviews', () => {
   it('records not_run visibly when the review could not run', () => {
-    const result = checkPhotoReviews(null, 'No Gemini key is configured.');
+    const result = checkPhotoReviews(null, 'No API key is configured.');
     expect(result.outcome).toBe('not_run');
-    expect(result.reason).toMatch(/No Gemini key is configured\. Photos were not checked automatically\./);
+    expect(result.reason).toMatch(/No API key is configured\. Photos were not checked automatically\./);
   });
   it('fails unsafe photos and reviews irrelevant ones', () => {
     expect(checkPhotoReviews([{ safety: 'SAFE', context: 'RELEVANT' }, { safety: 'UNSAFE', context: 'RELEVANT' }]).outcome).toBe('fail');
