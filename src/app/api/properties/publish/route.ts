@@ -5,7 +5,7 @@ import { formSchema } from '@/app/landlord/properties/new/schemas';
 import { editFormSchema } from '@/app/landlord/properties/[id]/edit/edit-schemas';
 import { parseRules } from '@/app/landlord/properties/[id]/edit/edit-utils';
 import { MIN_LISTING_PHOTOS } from '@/lib/listing-images';
-import { draftPhotos, MAX_LISTING_PHOTOS, photoUrls, type DraftMedia } from '@/lib/listing-photos';
+import { draftPhotos, MAX_LISTING_PHOTOS, MAX_LISTING_VIDEOS, photoUrls, type DraftMedia } from '@/lib/listing-photos';
 import { trustTier, type TrustTier } from '@/lib/listing-checks/trust';
 import { moderationStatusOf, type ModerationStatus } from '@/lib/listing-moderation';
 import { ApiError, readJson, requireProfile, requireUser, withApiHandler } from '@/lib/server/api';
@@ -17,7 +17,7 @@ import { checkRateLimit, countRecentPublishes, listingEditRateLimit, publishRate
 import type { Property } from '@/types';
 
 export const dynamic = 'force-dynamic';
-/** Downloading, hashing and reviewing up to 20 photos can take a while. */
+/** Downloading, hashing and checking up to 20 photos and 5 videos can take a while. */
 export const maxDuration = 60;
 
 /**
@@ -28,7 +28,7 @@ export const maxDuration = 60;
  * Body, one of:
  * - `{ draftId }`: publish a saved draft (the listing wizard saves first);
  * - `{ propertyId, changes, resubmit? }`: save edits to a listing. Changes to
- *   the price, address, photos, title, description or rules re-run the checks;
+ *   the price, address, photos, videos, title, description or rules re-run the checks;
  *   other fields are saved straight away. `resubmit: true` re-checks a
  *   rejected listing even without such changes.
  *
@@ -40,6 +40,7 @@ const EMAIL_NOT_VERIFIED =
 
 const editChangesSchema = editFormSchema.partial().extend({
   images: z.array(z.string().url()).max(MAX_LISTING_PHOTOS).optional(),
+  videos: z.array(z.string().url()).max(MAX_LISTING_VIDEOS, `A listing can have up to ${MAX_LISTING_VIDEOS} videos.`).optional(),
 });
 type EditChanges = z.infer<typeof editChangesSchema>;
 
@@ -49,7 +50,7 @@ function firstIssues(error: z.ZodError): string {
   return error.issues.slice(0, 3).map((i) => i.message).join(' ');
 }
 
-/** Photos must be stored in the landlord's own listing folder (no hotlinking other people's images). */
+/** Photos and videos must be stored in the landlord's own listing folder (no hotlinking other people's media). */
 function isOwnListingMedia(url: string, uid: string): boolean {
   try {
     const parsed = new URL(url);
@@ -231,6 +232,7 @@ function applyChanges(current: Property, changes: EditChanges): Partial<Property
     };
   }
   if (changes.images) next.images = [...new Set(changes.images)];
+  if (changes.videos) next.videos = [...new Set(changes.videos)];
   return next;
 }
 
@@ -251,8 +253,9 @@ function needsChecks(current: Property, next: Partial<Property>): boolean {
       if (!same(next.location[key], (before as Record<string, unknown>)[key])) return true;
     }
   }
-  // Removing or reordering photos can't add anything new; adding one can.
+  // Removing or reordering photos or videos can't add anything new; adding one can.
   if (next.images && next.images.some((url) => !(current.images ?? []).includes(url))) return true;
+  if (next.videos && next.videos.some((url) => !(current.videos ?? []).includes(url))) return true;
   return false;
 }
 
@@ -276,6 +279,13 @@ async function saveEdit(caller: Caller, propertyId: unknown, rawChanges: unknown
     // Same rule as before the gate: keep at least 3 photos (older listings with fewer may only add).
     if (next.images.length < MIN_LISTING_PHOTOS && next.images.length < before.length) {
       throw new ApiError(400, `Listings need at least ${MIN_LISTING_PHOTOS} photos. Add another photo first, then remove this one.`, 'listing/photos');
+    }
+  }
+
+  if (next.videos) {
+    const before = current.videos ?? [];
+    if (next.videos.some((url) => !before.includes(url) && !isOwnListingMedia(url, caller.uid))) {
+      throw new ApiError(400, "Upload the video from this device; videos from other places can't be used.", 'listing/videos');
     }
   }
 

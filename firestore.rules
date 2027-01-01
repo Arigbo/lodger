@@ -115,7 +115,7 @@ service cloud.firestore {
     }
     // Changing these re-runs the checks, so only the server may write them.
     function listingGatedFields() {
-      return ['price', 'currency', 'rentPeriod', 'location', 'images', 'title', 'description', 'rules', 'landlordId', 'createdAt'];
+      return ['price', 'currency', 'rentPeriod', 'location', 'images', 'videos', 'title', 'description', 'rules', 'landlordId', 'createdAt'];
     }
 
     match /properties/{propertyId} {
@@ -128,7 +128,7 @@ service cloud.firestore {
       // Only the publish gate (Admin SDK) creates listings.
       allow create: if false;
       // The landlord can edit everything the checks don't look at (type,
-      // rooms, amenities, lease, videos, availability, tenant); the current
+      // rooms, amenities, lease, availability, tenant); the current
       // tenant may only release the property. Neither can touch the moderation
       // fields or move a listing to live.
       allow update: if signedIn() && !changes(listingServerFields().concat(listingGatedFields())) && (

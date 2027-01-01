@@ -7,7 +7,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Building2, ExternalLink, Loader2, Wand2 } from "lucide-react";
-import { doc, updateDoc } from "firebase/firestore";
+import { doc } from "firebase/firestore";
 import { SettingsSection } from "@/components/account/settings-section";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/dashboard";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import { formatPrice } from "@/lib/utils";
 import type { Property } from "@/types";
 import { generateLeaseTextForTemplate } from "@/app/landlord/properties/new/utils";
 import { MIN_LISTING_PHOTOS } from "@/lib/listing-images";
+import { MAX_LISTING_VIDEOS } from "@/lib/listing-photos";
 import { DEFAULT_EDIT_VALUES } from "./edit-constants";
 import { editFormSchema, type EditFormValues } from "./edit-schemas";
 import { convertPrice } from "./edit-utils";
@@ -31,7 +32,6 @@ import { AmenitiesSection } from "./sections/AmenitiesSection";
 import { GeographySection } from "./sections/GeographySection";
 import { IdentitySection } from "./sections/IdentitySection";
 import { MediaSection } from "./sections/MediaSection";
-import { refreshPublicListings } from "@/lib/api-client";
 import { isEmailNotVerifiedError, publishListing, type PublishResult } from "@/lib/listing-publish-client";
 import { moderationStatusOf } from "@/lib/listing-moderation";
 import { ModerationBanner } from "@/components/properties/moderation-banner";
@@ -191,14 +191,19 @@ export default function EditPropertyPage() {
     await saveThroughGate({ images }, "Cover photo changed", "change the cover photo");
   }
 
+  // Videos go through the publish gate too: a new video is checked (a few frames of it) before students see it.
   async function handleVideoUpload(files: FileList | null) {
     if (!files?.[0] || !property || !propertyRef) return;
+    if ((property.videos?.length ?? 0) >= MAX_LISTING_VIDEOS) {
+      toast({ variant: "destructive", title: `Up to ${MAX_LISTING_VIDEOS} videos`, description: "Remove a video first, then add the new one." });
+      return;
+    }
     setIsUploading(true);
     try {
       const url = await uploadMedia(files[0], `properties/${property.landlordId}/${property.id}/video-${Date.now()}`, { raw: true });
-      await updateDoc(propertyRef, { videos: [...(property.videos || []), url] });
-      refreshPublicListings(id);
-      toast({ title: "Video added" });
+      const result = await saveThroughGate({ videos: [...(property.videos || []), url] }, "Video added", "add the video");
+      // Not saved (e.g. email not verified): don't leave the upload orphaned.
+      if (!result) void deleteMedia(url);
     } catch (error) {
       toast({ variant: "destructive", ...describeUploadError(error) });
     } finally {
@@ -208,9 +213,8 @@ export default function EditPropertyPage() {
 
   async function handleRemoveVideo(url: string) {
     if (!property || !propertyRef || !window.confirm("Remove this video from the listing?")) return;
-    await updateDoc(propertyRef, { videos: (property.videos || []).filter((u) => u !== url) });
-    void deleteMedia(url);
-    toast({ title: "Video removed" });
+    const result = await saveThroughGate({ videos: (property.videos || []).filter((u) => u !== url) }, "Video removed", "remove the video");
+    if (result) void deleteMedia(url);
   }
 
   const generateLease = () => {
@@ -268,7 +272,7 @@ export default function EditPropertyPage() {
       <PageHeader
         back={{ href: `/landlord/properties/${id}`, label: property.title }}
         title="Edit listing"
-        description="Changes to the rent, address, photos or description are checked again before students see them."
+        description="Changes to the rent, address, photos, videos or description are checked again before students see them."
         actions={
           <Button asChild variant="outline" className="rounded-xl">
             <Link href={`/properties/${id}`}>

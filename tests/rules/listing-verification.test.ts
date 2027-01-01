@@ -79,14 +79,14 @@ describe('properties', () => {
     await assertFails(updateDoc(doc(as(landlord), 'properties/p1'), { landlordVerifiedAt: '2027-01-01' }));
   });
 
-  it('send price, address, photos and text through the gate', async () => {
-    for (const change of [{ price: 5000 }, { location: { ...listing.location, lat: 9 } }, { images: ['a', 'b', 'c', 'd'] }, { title: 'x' }, { description: 'Call 0803…' }, { rules: ['x'] }, { landlordId: other }]) {
+  it('send price, address, photos, videos and text through the gate', async () => {
+    for (const change of [{ price: 5000 }, { location: { ...listing.location, lat: 9 } }, { images: ['a', 'b', 'c', 'd'] }, { videos: ['v'] }, { title: 'x' }, { description: 'Call 0803…' }, { rules: ['x'] }, { landlordId: other }]) {
       await assertFails(updateDoc(doc(as(landlord), 'properties/p1'), change));
     }
   });
 
   it('let the landlord edit everything else', async () => {
-    await assertSucceeds(updateDoc(doc(as(landlord), 'properties/p1'), { bedrooms: 2, amenities: ['Wi-Fi', 'Borehole water'], videos: ['v'], status: 'occupied', updatedAt: 'now' }));
+    await assertSucceeds(updateDoc(doc(as(landlord), 'properties/p1'), { bedrooms: 2, amenities: ['Wi-Fi', 'Borehole water'], status: 'occupied', updatedAt: 'now' }));
   });
 
   it("don't let other users edit", async () => {
