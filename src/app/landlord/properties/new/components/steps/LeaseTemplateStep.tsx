@@ -16,6 +16,7 @@ import { Eye, FileText, Wand2 } from 'lucide-react';
 import { generateLeaseTextForTemplate } from '@/app/landlord/properties/new/utils';
 import { parseRules } from '@/app/landlord/properties/[id]/edit/edit-utils';
 import { generateLeaseText } from '@/lib/lease';
+import { acceptsMonthlyInstalments } from '@/lib/rent';
 import type { Property, UserWithContact } from '@/types';
 import type { PropertyForm } from "../../types";
 
@@ -34,6 +35,7 @@ function previewLease(form: PropertyForm, landlordName: string): string {
         price: Number(v.price) || 0,
         currency: v.currency || 'NGN',
         rentPeriod: v.rentPeriod,
+        monthlyInstalments: acceptsMonthlyInstalments(v),
         cautionFee: Number(v.cautionFee) || null,
         leaseMonths: Number(v.leaseMonths) || 12,
         location: { address: v.address, city: v.city, state: v.state, country: v.country, zip: v.zip ?? '' },

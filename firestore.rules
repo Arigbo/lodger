@@ -108,14 +108,22 @@ service cloud.firestore {
     // Listings. Publishing goes through the server's publish gate
     // (POST /api/properties/publish, docs/listing-verification.md): it checks
     // the listing and writes it with the Admin SDK, setting the server-only
-    // moderation fields. Keep these lists in sync with LISTING_SERVER_FIELDS
-    // and LISTING_GATED_FIELDS in src/lib/listing-moderation.ts.
+    // moderation fields. Keep these lists in sync with LISTING_SERVER_FIELDS,
+    // LISTING_GATED_FIELDS and LISTING_PAYMENT_TERMS_FIELDS in
+    // src/lib/listing-moderation.ts.
     function listingServerFields() {
       return ['moderationStatus', 'verification', 'landlordVerifiedAt'];
     }
     // Changing these re-runs the checks, so only the server may write them.
     function listingGatedFields() {
       return ['price', 'currency', 'rentPeriod', 'location', 'images', 'videos', 'title', 'description', 'rules', 'landlordId', 'createdAt'];
+    }
+    // Payment terms the server prices card payments from (whether yearly rent
+    // may be paid in monthly instalments). Saved, like the price and rent
+    // period, only through the publish route, which keeps them consistent
+    // with the rent period; changing them alone doesn't re-run the checks.
+    function listingPaymentTermsFields() {
+      return ['monthlyInstalments'];
     }
 
     match /properties/{propertyId} {
@@ -128,10 +136,11 @@ service cloud.firestore {
       // Only the publish gate (Admin SDK) creates listings.
       allow create: if false;
       // The landlord can edit everything the checks don't look at (type,
-      // rooms, amenities, lease, availability, tenant); the current
+      // rooms, amenities, lease, availability, tenant) except the payment
+      // terms, which go through the publish route too; the current
       // tenant may only release the property. Neither can touch the moderation
       // fields or move a listing to live.
-      allow update: if signedIn() && !changes(listingServerFields().concat(listingGatedFields())) && (
+      allow update: if signedIn() && !changes(listingServerFields().concat(listingGatedFields()).concat(listingPaymentTermsFields())) && (
         (resource.data.landlordId == request.auth.uid) ||
         (resource.data.currentTenantId == request.auth.uid &&
           request.resource.data.status == 'available' &&

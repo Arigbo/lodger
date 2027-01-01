@@ -2,6 +2,7 @@ import type { Timestamp } from 'firebase/firestore';
 import type { FormValues } from '@/app/landlord/properties/new/schemas';
 import type { Property } from '@/types';
 import type { DraftMedia } from '@/lib/listing-photos';
+import { acceptsMonthlyInstalments } from '@/lib/rent';
 
 /** Form values as saved with a draft (photos and video live in `media`). */
 export type DraftValues = Partial<FormValues>;
@@ -60,6 +61,7 @@ export function draftValuesFromProperty(property: Property): DraftValues {
     price: property.price || 0,
     currency: property.currency || 'NGN',
     rentPeriod: property.rentPeriod === 'year' ? 'year' : property.rentPeriod === 'month' ? 'month' : undefined,
+    monthlyInstalments: acceptsMonthlyInstalments(property),
     cautionFee: property.cautionFee ?? '',
     leaseMonths: property.leaseMonths ?? 12,
     type: property.type as FormValues['type'],

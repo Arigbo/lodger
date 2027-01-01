@@ -25,13 +25,16 @@ import { Elements } from '@stripe/react-stripe-js';
 import StripeCheckoutForm from '@/components/payments/stripe-checkout-form';
 import { apiPost, authHeaders } from "@/lib/api-client";
 import { getErrorMessage } from "@/lib/errors";
-import { rentPeriodOf } from "@/lib/rent";
+import { monthlyInstalment, rentPeriodOf } from "@/lib/rent";
 import {
   exceedsCardLimit,
+  instalmentRoundingExtra,
   monthsCovered,
+  payByOptions,
   periodCountText,
   rentPaymentAmount,
   rentPeriodOptions,
+  type PayBy,
 } from "@/lib/rent-payments";
 import type { Property } from "@/types";
 
@@ -45,11 +48,15 @@ interface PaymentDialogProps {
   onClose: () => void;
   /** `months` is how many months the payment covers (12 per year of yearly rent). */
   onPaymentSuccess: (details: { months: number, method: 'Offline' | 'Stripe', amount: number, transactionId?: string }) => void;
-  /** The listing's rent terms: the price is per month or per year (`rentPeriod`). */
-  rent: Pick<Property, 'price'> & Partial<Pick<Property, 'rentPeriod' | 'leaseMonths'>>;
+  /**
+   * The listing's rent terms: the price is per month or per year
+   * (`rentPeriod`); yearly rent may also be paid in monthly instalments when
+   * the landlord accepts them (`monthlyInstalments`).
+   */
+  rent: Pick<Property, 'price'> & Partial<Pick<Property, 'rentPeriod' | 'leaseMonths' | 'monthlyInstalments'>>;
   /** The lease being paid for; card payments are priced from it on the server. */
   leaseId: string;
-  /** The lease length in months, which caps how many years of yearly rent can be paid at once. */
+  /** The lease length in months, which caps how many years (or monthly instalments) of yearly rent can be paid at once. */
   leaseMonths?: number;
   tenantName: string;
   tenantId: string;
@@ -79,6 +86,7 @@ export default function PaymentDialog({
   const [step, setStep] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
   const [periods, setPeriods] = useState(1);
+  const [payBy, setPayBy] = useState<PayBy>(() => rentPeriodOf(rent));
   const [paymentMethod, setPaymentMethod] = useState<'Offline' | 'Stripe'>('Offline');
   const [createdTransactionId, setCreatedTransactionId] = useState<string | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
@@ -86,12 +94,25 @@ export default function PaymentDialog({
   const firestore = useFirestore();
 
   // Rent is paid in whole rent periods: months for monthly rent, years for
-  // yearly rent. A yearly price is never multiplied by a number of months.
-  const unit = rentPeriodOf(rent);
-  const periodOptions = rentPeriodOptions(rent, leaseMonths);
-  const totalAmount = rentPaymentAmount(rent, periods);
-  const months = monthsCovered(rent, periods);
+  // yearly rent. A yearly price is never multiplied by a number of months;
+  // when the landlord accepts monthly instalments, the student may instead
+  // pay a twelfth of it (rounded up to the kobo) per month.
+  const payByChoices = payByOptions(rent);
+  // Fall back to the listing's period if the landlord stops accepting instalments.
+  const unit: PayBy = payByChoices.includes(payBy) ? payBy : rentPeriodOf(rent);
+  const byInstalment = unit !== rentPeriodOf(rent);
+  const instalment = monthlyInstalment(rent);
+  const roundingExtra = instalmentRoundingExtra(rent);
+  const periodOptions = rentPeriodOptions(rent, leaseMonths, unit);
+  const totalAmount = rentPaymentAmount(rent, periods, unit);
+  const months = monthsCovered(rent, periods, unit);
   const cardTooLarge = exceedsCardLimit(totalAmount);
+  const perPeriodAmount = byInstalment && instalment !== null ? instalment : rent.price;
+
+  const choosePayBy = (next: PayBy) => {
+    setPayBy(next);
+    setPeriods(1);
+  };
 
   const handleOfflinePayment = async () => {
     setIsProcessing(true);
@@ -142,7 +163,7 @@ export default function PaymentDialog({
         method: 'POST',
         headers: await authHeaders(),
         // The server prices the payment from the stored lease and listing.
-        body: JSON.stringify({ leaseId, periods, tenantName }),
+        body: JSON.stringify({ leaseId, periods, payBy: unit, tenantName }),
       });
 
       const data = await response.json();
@@ -190,6 +211,7 @@ export default function PaymentDialog({
     });
     setStep(1);
     setPeriods(1);
+    setPayBy(rentPeriodOf(rent));
     setPaymentMethod('Offline');
     setClientSecret(null);
     onClose();
@@ -236,6 +258,42 @@ export default function PaymentDialog({
                   </p>
                 </div>
 
+                {payByChoices.length > 1 && instalment !== null && (
+                  <div className="space-y-3">
+                    <p className="text-xs font-semibold text-muted-foreground px-1" id="pay-by-label">
+                      Your landlord accepts monthly instalments. How do you want to pay?
+                    </p>
+                    <div role="radiogroup" aria-labelledby="pay-by-label" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {payByChoices.map((choice) => (
+                        <button
+                          key={choice}
+                          type="button"
+                          role="radio"
+                          aria-checked={unit === choice}
+                          onClick={() => choosePayBy(choice)}
+                          className={cn(
+                            "rounded-2xl border p-4 text-left transition-colors",
+                            unit === choice ? "border-primary bg-primary/5" : "border-muted/20 hover:border-primary/50",
+                          )}
+                        >
+                          <p className="font-bold">{choice === 'year' ? 'By the year' : 'By the month'}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {choice === 'year'
+                              ? `${formatPrice(rent.price, currency)} a year`
+                              : `${formatPrice(instalment, currency)} a month (a twelfth of the yearly rent)`}
+                          </p>
+                        </button>
+                      ))}
+                    </div>
+                    {byInstalment && roundingExtra > 0 && (
+                      <p className="text-xs text-muted-foreground px-1">
+                        Each instalment is rounded up to the kobo, so 12 instalments come to{' '}
+                        {formatPrice(rentPaymentAmount(rent, 12, 'month'), currency)}, {formatPrice(roundingExtra, currency)} more than paying the year at once.
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-3">
                     <Label htmlFor="rent-periods" className="text-xs font-semibold text-muted-foreground px-1">
@@ -264,7 +322,7 @@ export default function PaymentDialog({
                       {formatPrice(totalAmount, currency)}
                     </p>
                     <p className="text-xs font-bold text-muted-foreground/60">
-                      {periods} x {formatPrice(rent.price, currency)} a {unit}
+                      {periods} x {formatPrice(perPeriodAmount, currency)} a {unit}
                     </p>
                   </div>
                 </div>

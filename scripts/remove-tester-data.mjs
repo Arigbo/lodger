@@ -2,7 +2,9 @@
  * Removes everything the AI testers created on the REAL Firebase project:
  * every account whose email ends in @testers.lodger, and their profiles,
  * listings, drafts, requests, leases, messages, notifications, reviews,
- * transactions, reports and listing view counts. Uses the admin credentials
+ * transactions, reports, listing view counts, listing check records, home
+ * alerts, verification requests and listing reports, and strips their entries
+ * from the photo and description indexes. Uses the admin credentials
  * (FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY).
  *
  *   node scripts/remove-tester-data.mjs          # dry run: counts only
@@ -66,8 +68,26 @@ const targets = {
   propertyReviews: await byField('propertyReviews', 'tenantId'),
   userReports: await byField('userReports', 'reporterId'),
   maintenanceRequests: await byField('maintenanceRequests', 'tenantId').catch(() => []),
+  listingChecks: properties.map((p) => db.collection('listingChecks').doc(p.id)),
+  homeAlerts: await byField('homeAlerts', 'userId'),
+  verificationRequests: await byField('verificationRequests', 'userId'),
+  listingReportsMade: await byField('reports', 'reporterId'),
+  listingReportsReceived: await byField('reports', 'landlordId'),
 };
+
+/** Index documents (photo hash bands, description fingerprints) holding entries by a tester. */
+const testerSet = new Set(uids);
+const indexEdits = [];
+for (const name of ['listingPhotoIndex', 'listingTextIndex']) {
+  const snap = await db.collection(name).get();
+  for (const d of snap.docs) {
+    const entries = d.get('entries') ?? [];
+    const kept = entries.filter((e) => !testerSet.has(e.l));
+    if (kept.length !== entries.length) indexEdits.push({ ref: d.ref, kept });
+  }
+}
 for (const [name, refs] of Object.entries(targets)) console.log(`${name}: ${refs.length}`);
+console.log(`index documents to clean: ${indexEdits.length}`);
 
 if (!apply) {
   console.log('\nDry run. Run again with --yes to delete all of the above, their profiles and accounts.');
@@ -80,6 +100,10 @@ for (const refs of Object.values(targets)) {
     seen.add(ref.path);
     await db.recursiveDelete(ref);
   }
+}
+for (const { ref, kept } of indexEdits) {
+  if (kept.length) await ref.set({ entries: kept });
+  else await ref.delete();
 }
 for (const uid of uids) await db.recursiveDelete(db.collection('users').doc(uid));
 await admin.auth().deleteUsers(uids);

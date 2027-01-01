@@ -25,6 +25,7 @@ export const POST = withApiHandler(async (request: Request) => {
             price: num(body.price),
             currency: text(body.currency),
             rentPeriod: text(body.rentPeriod),
+            monthlyInstalments: body.monthlyInstalments === true,
             cautionFee: num(body.cautionFee),
             leaseMonths: num(body.leaseMonths),
         }),

@@ -5,6 +5,7 @@ export const DEFAULT_EDIT_VALUES: EditFormValues = {
   price: 0,
   currency: 'NGN',
   rentPeriod: 'year',
+  monthlyInstalments: false,
   cautionFee: '',
   leaseMonths: 12,
   type: 'Flat',

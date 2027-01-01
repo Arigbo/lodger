@@ -83,6 +83,10 @@ Firebase project (all emails end in `@testers.lodger`):
   address ("Failed to verify your browser, Code 21"). The site owner adds a
   firewall rule in Vercel that bypasses a secret header, and the header goes in
   `state/bypass-header` as `name: value` (never committed or saved).
+- Publishing a listing needs a verified email, and `@testers.lodger` has no
+  inbox. Once testers have signed up, run
+  `node testing/ai-testers/verify-tester-emails.mjs` (it only touches
+  `@testers.lodger` accounts), as if each tester tapped the emailed link.
 - Remove everything the testers made: `node scripts/remove-tester-data.mjs`
   (dry run) then `--yes`.
 - Save the day with `testing/ai-testers/save-state.sh --live`. It saves diaries,

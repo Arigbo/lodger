@@ -7,6 +7,8 @@ export const editFormSchema = z.object({
   price: z.coerce.number().positive('Price must be a positive number.'),
   currency: z.string().min(3, 'Currency is required.'),
   rentPeriod: z.enum(['month', 'year']).default('year'),
+  // Yearly rent only: students may pay a twelfth of it each month instead.
+  monthlyInstalments: z.boolean().default(false),
   cautionFee: z.coerce.number().min(0, "The caution fee can't be negative.").optional().or(z.literal('')),
   leaseMonths: z.coerce.number().int().min(1).max(60).default(12),
   // Older listings may have a type no longer offered (BHK, Mansion…): the landlord picks a current one.

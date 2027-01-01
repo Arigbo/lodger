@@ -75,9 +75,16 @@ export async function checkRateLimit(
         return { success: true, limit: 0, remaining: 0, reset: 0 };
     }
 
-    const { success, limit, remaining, reset } = await rateLimit.limit(identifier);
-
-    return { success, limit, remaining, reset };
+    // If the rate-limit store can't be reached (deleted database, outage),
+    // let the request through and log it, as the proxy does: a rate limit
+    // must never take down publishing, uploads or payments.
+    try {
+        const { success, limit, remaining, reset } = await rateLimit.limit(identifier);
+        return { success, limit, remaining, reset };
+    } catch (error) {
+        console.error("Rate limit check failed, allowing the request:", error);
+        return { success: true, limit: 0, remaining: 0, reset: 0 };
+    }
 }
 
 // --- Listing publish gate (docs/listing-verification.md) ---

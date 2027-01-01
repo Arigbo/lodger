@@ -42,7 +42,7 @@ import { AMENITY_ICONS, DEFAULT_ICON } from "@/lib/amenity-icons";
 import { fetchDocsByIds } from "@/lib/firestore-batch";
 import { MIN_LISTING_PHOTOS } from "@/lib/listing-images";
 import { cn, formatPrice } from "@/lib/utils";
-import { leaseLengthText, perPeriod } from "@/lib/rent";
+import { leaseLengthText, monthlyInstalment, perPeriod, rentPeriodOf } from "@/lib/rent";
 import { PROPERTY_TYPES } from "@/types/property-types";
 import { STATS_COLLECTION } from "@/lib/property-views";
 import type { Property, PropertyReview, RentalApplication, UserProfile } from "@/types";
@@ -293,6 +293,15 @@ export default function LandlordPropertyDetailPage() {
                 { icon: Building2, label: "Type", value: PROPERTY_TYPES.find((t) => t.value === property.type)?.label ?? property.type },
                 { icon: Wallet, label: "Caution fee", value: property.cautionFee ? formatPrice(property.cautionFee, property.currency) : "None" },
                 { icon: CalendarDays, label: "Lease length", value: leaseLengthText(property) },
+                ...(rentPeriodOf(property) === "year"
+                  ? [
+                      {
+                        icon: Wallet,
+                        label: "Monthly instalments",
+                        value: monthlyInstalment(property) !== null ? `Accepted: ${formatPrice(monthlyInstalment(property)!, property.currency)} a month` : "Not accepted",
+                      },
+                    ]
+                  : []),
               ].map(({ icon: Icon, label, value }) => (
                 <div key={label} className="rounded-xl bg-muted/50 p-3">
                   <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">

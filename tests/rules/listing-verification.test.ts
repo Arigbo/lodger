@@ -85,6 +85,13 @@ describe('properties', () => {
     }
   });
 
+  it('send payment terms through the publish route too', async () => {
+    await assertFails(updateDoc(doc(as(landlord), 'properties/p1'), { monthlyInstalments: true }));
+    // A tenant releasing the home can't change them on the way out either.
+    await assertFails(updateDoc(doc(as(tenant), 'properties/legacy'), { status: 'available', currentTenantId: null, leaseStartDate: null, monthlyInstalments: true }));
+    await assertSucceeds(updateDoc(doc(admin(), 'properties/p1'), { monthlyInstalments: true }));
+  });
+
   it('let the landlord edit everything else', async () => {
     await assertSucceeds(updateDoc(doc(as(landlord), 'properties/p1'), { bedrooms: 2, amenities: ['Wi-Fi', 'Borehole water'], status: 'occupied', updatedAt: 'now' }));
   });

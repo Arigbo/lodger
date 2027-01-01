@@ -76,4 +76,14 @@ describe('generateListingDescription', () => {
   it("doesn't guess the rent period when it wasn't chosen", () => {
     expect(generateListingDescription({ type: 'Studio', price: 300000, currency: 'NGN' })).toContain('Rent is ₦300,000.');
   });
+
+  it('says when yearly rent can be paid in monthly instalments', () => {
+    expect(generateListingDescription({ type: 'Studio', price: 960000, currency: 'NGN', rentPeriod: 'year', monthlyInstalments: true })).toContain(
+      'Rent is ₦960,000 a year (monthly instalments of ₦80,000 accepted).',
+    );
+    // Only yearly rent can be paid in instalments.
+    expect(generateListingDescription({ type: 'Studio', price: 80000, currency: 'NGN', rentPeriod: 'month', monthlyInstalments: true })).toContain(
+      'Rent is ₦80,000 a month.',
+    );
+  });
 });

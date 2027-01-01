@@ -1,6 +1,6 @@
 "use client";
 
-import { perPeriod } from "@/lib/rent";
+import { acceptsMonthlyInstalments, perPeriod } from "@/lib/rent";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -56,6 +56,7 @@ function toFormValues(property: Property): EditFormValues {
     price: property.price || 0,
     currency: property.currency || "NGN",
     rentPeriod: property.rentPeriod ?? "month",
+    monthlyInstalments: acceptsMonthlyInstalments(property),
     cautionFee: property.cautionFee ?? "",
     leaseMonths: property.leaseMonths ?? 12,
     type: property.type,

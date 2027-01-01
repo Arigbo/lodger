@@ -6,7 +6,7 @@ import { AlertCircle, CheckCircle2, Star } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { landlordPayout } from '@/lib/money';
 import { feePercent } from '@/lib/platform-fee';
-import { leaseLengthText } from '@/lib/rent';
+import { leaseLengthText, monthlyInstalment } from '@/lib/rent';
 import { photoLabelText, type ListingPhoto } from '@/lib/listing-photos';
 import { MIN_LISTING_PHOTOS } from '@/lib/listing-images';
 import { formatPrice } from '@/lib/utils';
@@ -47,6 +47,7 @@ export const ReviewStep = ({ form, photos, video, flagged, onEditStep }: ReviewS
     const period = values.rentPeriod;
     const payout = landlordPayout(price, siteConfig.platformCommissionRate);
     const caution = Number(values.cautionFee) || 0;
+    const instalment = period === 'year' ? monthlyInstalment({ price, rentPeriod: 'year', monthlyInstalments: values.monthlyInstalments === true }) : null;
     const typeLabel = PROPERTY_TYPES.find((t) => t.value === values.type)?.label ?? values.type ?? 'Not chosen';
     const address = [values.address, values.city, values.state, values.zip].filter((v) => v && String(v).trim()).join(', ');
     const rules = parseRules(values.rules || '');
@@ -87,6 +88,13 @@ export const ReviewStep = ({ form, photos, video, flagged, onEditStep }: ReviewS
                             <span className="text-sm font-normal text-muted-foreground">{period ? `per ${period}` : ''}</span>
                         </p>
                         {!period && <p className="text-destructive">Choose whether the rent is per month or per year.</p>}
+                        {period === 'year' && (
+                            <p className="text-muted-foreground">
+                                {instalment !== null
+                                    ? `Students can pay by the year or in monthly instalments of ${formatPrice(instalment, currency)}.`
+                                    : 'Students pay the whole year at once (monthly instalments are off).'}
+                            </p>
+                        )}
                         {commissionPercent > 0 ? (
                             <p className="text-muted-foreground">
                                 If paid through Lodger you receive <strong className="text-foreground">{formatPrice(payout.receives, currency)}</strong>

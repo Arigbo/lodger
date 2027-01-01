@@ -76,6 +76,14 @@ export const LISTING_SERVER_FIELDS = ['moderationStatus', 'verification', 'landl
  */
 export const LISTING_GATED_FIELDS = ['price', 'currency', 'rentPeriod', 'location', 'images', 'videos', 'title', 'description', 'rules', 'landlordId', 'createdAt'] as const;
 
+/**
+ * Payment terms the server prices card payments from. Like the gated fields,
+ * landlords save them only through the publish route (which keeps them
+ * consistent with the rent period), but changing them alone doesn't re-run
+ * the checks. Mirrored in firestore.rules.
+ */
+export const LISTING_PAYMENT_TERMS_FIELDS = ['monthlyInstalments'] as const;
+
 /** What the landlord sees about a held listing. */
 export function moderationMessage(property: Moderated & { verification?: Partial<ListingVerification> | null }): {
   title: string;

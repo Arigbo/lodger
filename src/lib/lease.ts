@@ -2,7 +2,7 @@
 import type { UserWithContact, Property, CoTenant } from '@/types';
 import { formatPrice } from '@/lib/utils';
 import { format, addMonths } from 'date-fns';
-import { leaseLengthText, rentPeriodOf, rentText } from '@/lib/rent';
+import { leaseLengthText, monthlyInstalment, rentPeriodOf, rentText } from '@/lib/rent';
 
 /** Signature lines in lease templates; filled in when each side signs. */
 export const UNSIGNED = 'not signed yet';
@@ -51,6 +51,7 @@ export function generateLeaseText(template: string, data: LeaseData): string {
     const leaseStartDate = startDate ? new Date(startDate) : new Date();
     const leaseEndDate = endDate ? new Date(endDate) : addMonths(leaseStartDate, property.leaseMonths || 12);
     const caution = property.cautionFee && property.cautionFee > 0 ? formatPrice(property.cautionFee, property.currency) : null;
+    const instalment = monthlyInstalment(property);
 
     const replacements: Record<string, string> = {
         '{{LANDLORD_NAME}}': landlord.legalName || landlord.name || '[Landlord Name]',
@@ -65,9 +66,11 @@ export function generateLeaseText(template: string, data: LeaseData): string {
         '{{MONTHLY_RENT}}': formatPrice(property.price, property.currency),
         '{{RENT}}': rentText(property),
         '{{RENT_PERIOD}}': rentPeriodOf(property),
-        '{{RENT_DUE}}': rentPeriodOf(property) === 'year'
-            ? 'paid in full before the Tenant moves in, and before the start of each further year of the tenancy'
-            : 'due on the 1st day of each month',
+        '{{RENT_DUE}}': rentPeriodOf(property) !== 'year'
+            ? 'due on the 1st day of each month'
+            : instalment !== null
+              ? `paid in full before the Tenant moves in and before the start of each further year of the tenancy, or, if the Tenant chooses, in monthly instalments of ${formatPrice(instalment, property.currency)} (one twelfth of the yearly rent${Math.round(instalment * 100) * 12 === Math.round(property.price * 100) ? '' : ', rounded up'}), each paid before the month it covers`
+              : 'paid in full before the Tenant moves in, and before the start of each further year of the tenancy',
         '{{LEASE_LENGTH}}': leaseLengthText(property),
         '{{SECURITY_DEPOSIT}}': caution ?? 'None',
         '{{CAUTION_FEE}}': caution

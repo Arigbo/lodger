@@ -33,6 +33,7 @@ import { toDraftValues, draftValuesFromProperty, type DraftValues, type Property
 import { MIN_LISTING_PHOTOS } from '@/lib/listing-images';
 import { addPhotos, draftPhotos, makeCover, MAX_LISTING_PHOTOS, suggestedLabel, type ListingPhoto, type PhotoLabel } from '@/lib/listing-photos';
 import { describeSaveError } from '@/lib/save-errors';
+import { acceptsMonthlyInstalments } from '@/lib/rent';
 
 // Hooks & Firebase
 import { useFirestore, useUser, useDoc, useMemoFirebase } from '@/firebase';
@@ -155,6 +156,7 @@ function PropertyWizard({ draft, copyOf }: WizardStart) {
             leaseTemplate: '',
             currency: 'NGN',
             // rentPeriod has no default: the landlord chooses monthly or yearly.
+            monthlyInstalments: false,
             cautionFee: '',
             leaseMonths: 12,
             // Empty strings (not undefined) keep the coordinate inputs controlled.
@@ -504,6 +506,7 @@ function PropertyWizard({ draft, copyOf }: WizardStart) {
                     price: formData.price,
                     currency: formData.currency,
                     rentPeriod: formData.rentPeriod,
+                    monthlyInstalments: acceptsMonthlyInstalments(formData),
                     cautionFee: formData.cautionFee,
                     leaseMonths: formData.leaseMonths,
                 }),

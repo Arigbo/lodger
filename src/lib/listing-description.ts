@@ -1,5 +1,5 @@
 import { formatPrice } from '@/lib/utils';
-import { leaseLengthText } from '@/lib/rent';
+import { leaseLengthText, monthlyInstalmentsText } from '@/lib/rent';
 
 /**
  * "Draft for me" on the add-property wizard: a plain, honest starting
@@ -20,6 +20,7 @@ export type DescriptionInput = {
   price?: number;
   currency?: string;
   rentPeriod?: 'month' | 'year' | string;
+  monthlyInstalments?: boolean;
   cautionFee?: number | string | null;
   leaseMonths?: number;
 };
@@ -105,6 +106,8 @@ export function generateListingDescription(data: DescriptionInput): string {
     const currency = data.currency || 'NGN';
     const period = data.rentPeriod === 'month' ? 'month' : data.rentPeriod === 'year' ? 'year' : null;
     let rent = `Rent is ${formatPrice(price, currency)}${period ? ` a ${period}` : ''}`;
+    const instalments = period === 'year' ? monthlyInstalmentsText({ price, currency, rentPeriod: 'year', monthlyInstalments: data.monthlyInstalments === true }) : null;
+    if (instalments) rent += ` (${instalments})`;
     const caution = Number(data.cautionFee) || 0;
     if (caution > 0) rent += `, plus a refundable caution fee of ${formatPrice(caution, currency)}`;
     sentences.push(`${rent}.`);

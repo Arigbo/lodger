@@ -80,6 +80,12 @@ describe('draftValuesFromProperty', () => {
     expect(JSON.stringify(values)).not.toContain('https://x/');
   });
 
+  it('copies whether yearly rent may be paid in monthly instalments', () => {
+    expect(draftValuesFromProperty({ ...property, rentPeriod: 'year', monthlyInstalments: true }).monthlyInstalments).toBe(true);
+    expect(draftValuesFromProperty({ ...property, rentPeriod: 'year' }).monthlyInstalments).toBe(false);
+    expect(draftValuesFromProperty({ ...property, rentPeriod: 'month', monthlyInstalments: true }).monthlyInstalments).toBe(false);
+  });
+
   it('makes the landlord choose the rent period when the original had none', () => {
     expect(draftValuesFromProperty({ ...property, rentPeriod: undefined }).rentPeriod).toBeUndefined();
   });

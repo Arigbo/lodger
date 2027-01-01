@@ -1,6 +1,17 @@
 "use client";
 
-import { leaseLengthText, monthlyEquivalentText, moveInCost, perPeriod, rentPeriodOf, rentText } from "@/lib/rent";
+import {
+  leaseLengthText,
+  monthlyEquivalentText,
+  monthlyInstalment,
+  monthlyInstalmentsText,
+  moveInCost,
+  moveInCostByInstalment,
+  perPeriod,
+  rentPeriodOf,
+  rentTermsText,
+  rentText,
+} from "@/lib/rent";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -461,13 +472,24 @@ function PropertyView({
               {[
                 {
                   label: rentPeriodOf(property) === "year" ? "Rent, paid yearly" : "Rent, paid monthly",
-                  value: monthlyEquivalentText(property) ? `${rentText(property)} (${monthlyEquivalentText(property)})` : rentText(property),
+                  value: monthlyInstalmentsText(property)
+                    ? rentTermsText(property)
+                    : monthlyEquivalentText(property)
+                      ? `${rentText(property)} (${monthlyEquivalentText(property)})`
+                      : rentText(property),
                 },
                 {
                   label: "Caution fee",
                   value: property.cautionFee ? `${formatPrice(property.cautionFee, property.currency)}, paid to the landlord; refund terms are in the lease` : "None",
                 },
-                { label: "To move in", value: `${formatPrice(moveInCost(property), property.currency)} (first rent${property.cautionFee ? " + caution fee" : ""})` },
+                {
+                  label: "To move in",
+                  value:
+                    `${formatPrice(moveInCost(property), property.currency)} (first rent${property.cautionFee ? " + caution fee" : ""})` +
+                    (moveInCostByInstalment(property) !== null
+                      ? `, or ${formatPrice(moveInCostByInstalment(property)!, property.currency)} paying the first monthly instalment${property.cautionFee ? " + caution fee" : ""}`
+                      : ""),
+                },
                 { label: "Lease length", value: leaseLengthText(property) },
               ].map((row) => (
                 <div key={row.label} className="rounded-xl border p-3">
@@ -698,7 +720,13 @@ function PropertyView({
           <div className="sticky top-24 space-y-4 rounded-2xl border bg-card p-6 shadow-sm">
             <div>
               <p>{price}</p>
-              {monthlyEquivalentText(property) && <p className="text-xs text-muted-foreground">That&apos;s {monthlyEquivalentText(property)}</p>}
+              {monthlyInstalment(property) !== null ? (
+                <p className="text-xs font-medium text-emerald-700">
+                  Pay by the year, or in monthly instalments of {formatPrice(monthlyInstalment(property)!, property.currency)}
+                </p>
+              ) : (
+                monthlyEquivalentText(property) && <p className="text-xs text-muted-foreground">That&apos;s {monthlyEquivalentText(property)}</p>
+              )}
               {converted && (
                 <p className="text-xs text-muted-foreground">
                   About {converted} {perPeriod(property)}
@@ -786,6 +814,11 @@ function PropertyView({
         {/* The price never gets cut off; the button text can wrap instead. */}
         <div className="shrink-0">
           <p className="whitespace-nowrap">{price}</p>
+          {monthlyInstalment(property) !== null && (
+            <p className="whitespace-nowrap text-xs font-medium text-emerald-700">
+              or {formatPrice(monthlyInstalment(property)!, property.currency)} a month
+            </p>
+          )}
           {converted && (
             <p className="truncate text-xs text-muted-foreground">
               About {converted}
