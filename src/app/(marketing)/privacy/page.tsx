@@ -95,8 +95,8 @@ export default function PrivacyPolicyPage() {
         </li>
         <li>
           <strong>Service providers that process data for us:</strong> Google Firebase (accounts, database and file
-          storage), Stripe (payments and landlord payouts), Google Gemini (checking listing photos and helping
-          landlords draft descriptions), Resend (sending emails), Upstash (rate limiting to stop abuse), Vercel
+          storage), Stripe (payments and landlord payouts), Anthropic (automatically checking listing photos and
+          videos), Resend (sending emails), Upstash (rate limiting to stop abuse), Vercel
           (hosting), and Mapbox and OpenStreetMap for maps: when a map loads, Mapbox sends the map tiles (built from
           OpenStreetMap data) and receives your IP address; where Mapbox isn&apos;t available, tiles come from
           OpenStreetMap&apos;s servers instead. Landlords&apos; address searches when placing a listing on the map are

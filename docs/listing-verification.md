@@ -23,7 +23,7 @@ sender looked human.
   (`properties`). The only server-side rule is "you own it and it has 3+
   photos" (`firestore.rules`).
 - A listing is public the moment it is written.
-- Photos can be checked by `/api/moderate-image` (Gemini: safe / relevant),
+- Photos can be checked by `/api/moderate-image` (an AI check: safe / relevant),
   but it is advisory: the client calls it, and nothing forces it.
 - Any signed-up account can be a landlord; there is no identity, phone or
   ownership check, and no "verified" signal (testers noticed this).
@@ -65,7 +65,7 @@ landlord (browser, script or API key)
 
 | Check | Catches | How |
 |---|---|---|
-| Photos safe and relevant | stock/irrelevant/unsafe images | existing Gemini moderation, now enforced server-side |
+| Photos safe and relevant | stock/irrelevant/unsafe images | the existing AI photo check, now enforced server-side (built with the Claude API, see As built) |
 | Duplicate photos | the same photos reused across landlords or scraped from other sites | perceptual hash (Cloudinary `phash` on upload) compared with existing listings |
 | Duplicate text | copy-paste spam listings | normalised text fingerprint across listings |
 | Price sanity | ₦5,000/yr bait or ₦50m typos | range per city, school and rent period; outliers go to review |
@@ -164,28 +164,30 @@ lockdown, review queue, landlord verification with the badge, and
    (`src/lib/server/listing-gate.ts`) and writes `properties/{id}` with
    the Admin SDK:
    - `moderationStatus`: `live`, `in_review` or `rejected`
-   - `verification`: `{ checkedAt, decidedBy: 'checks' | 'admin', decidedAt, reasons[], photoCheck: 'run' | 'not_run' }`
+   - `verification`: `{ checkedAt, decidedBy: 'checks' | 'admin', decidedAt, reasons[], photoCheck: 'run' | 'not_run', videoCheck?: 'run' | 'not_run' }` (`videoCheck` only when the listing has videos)
    - `landlordVerifiedAt`: copied from the landlord's badge, for cards
 4. The wizard shows "Your listing is live", "In review, usually within 24
    hours" or "Your listing needs changes" with the reasons. Landlords see
    the same on their listings page, the listing's page and the editor.
 
-Edits to rooms, amenities, lease, videos or availability save directly
+Edits to rooms, amenities, lease or availability save directly
 (allowed by the rules) and don't re-run the checks. Edits to rent,
-currency, rent period, address or pin, photos, title, description or rules
-go through the route and are checked again. A listing an admin held or
+currency, rent period, address or pin, photos, videos, title, description
+or rules go through the route; they are checked again when something new
+is added (removing or reordering photos or videos saves without a check). A listing an admin held or
 rejected goes back to the review queue when it is saved again, never
 straight to live.
 
 ### The checks
 
-Pure functions in `src/lib/listing-checks/` (tested in `checks.test.ts`
+Pure functions in `src/lib/listing-checks/` (tested in `checks.test.ts`, `media-review.test.ts`
 and `decision.test.ts`). Each returns pass, review, fail or not run with a
 reason the landlord can read.
 
 | Check | File | What it does |
 |---|---|---|
-| Photos | `photos.ts`, `src/lib/server/image-moderation.ts` | Gemini looks at all the photos in one request (resized, EXIF removed). Unsafe: fail. Not a home: review. No key or an error: **not run**, recorded and shown in the queue, never blocks. Results are cached per photo URL. |
+| Photos | `photos.ts`, `media-review.ts`, `src/lib/server/image-moderation.ts` | The Claude API looks at all the new photos and video frames in **one request** per publish or checked edit (see [The media check](#the-media-check)). Unsafe: fail. Not a home, or a stock photo, advert, screenshot or watermark: review. The check declined or gave no usable answer: review ("couldn't decide"). No key or an API error: **not run**, recorded and shown in the queue, never blocks. Results are cached per photo URL. |
+| Videos | `videos.ts`, `src/lib/media/cloudinary-urls.ts` | Three frames of each video (at 10%, 40% and 70%), grabbed by Cloudinary, in the same request. Any unsafe frame: fail. No frame showing the home, or an advert/watermark: review. Couldn't decide: review. A video whose frames can't be read (still processing, not on our Cloudinary): **not run**. Only listings with videos get this check. Cached per video URL. |
 | Duplicate photos | `photos.ts` | 64-bit dHash per photo, indexed in `listingPhotoIndex` (4 bands). A photo within 5 bits of another landlord's photo: review. |
 | Duplicate text | `text.ts` | Fingerprint of the normalised description (80+ characters) in `listingTextIndex`. Same text as another landlord's listing: review. |
 | Price | `price.ts`, `src/config/listing-price-ranges.ts` | NGN ranges per school, then city/state, then national. Zero or negative: fail. Outside the range: review. Other currencies: not run. |
@@ -205,12 +207,72 @@ accounts, 30 for Verified landlords and 2 for landlords with 2+ upheld
 reports. Checked edits: 20 per hour. Without Redis the limits and the
 burst check are skipped (as for the site's other limits).
 
+### The media check
+
+`src/lib/server/image-moderation.ts` is the only file that knows the
+provider; the gate and the checks see `reviewMedia()` and its result
+(reviewed, undecided or not run).
+
+- **Request:** one `beta.messages.create` call per publish or checked edit,
+  with every photo not checked before and three frames of every new video,
+  each after a label ("Image 3: listing photo 3.", "Image 9: frame of
+  listing video 1, 40% of the way through."). Photos in the landlord's own
+  Cloudinary folder go **by URL**, as a 1024px JPEG copy
+  (`w_1024,h_1024,c_limit,q_auto,f_jpg`); other photos (older storage), and
+  copies Cloudinary can't make, go as the downloaded bytes, resized, EXIF
+  removed. Video frames are Cloudinary URLs such as
+  `.../video/upload/so_40p,w_1024,h_1024,c_limit,q_auto/v123/lodger/properties/<uid>/.../video-1.jpg`,
+  built only for videos in the landlord's own folder on our cloud. The
+  server fetches each copy once first, which makes Cloudinary create it and
+  proves it exists.
+- **Model:** `ANTHROPIC_MODERATION_MODEL`, default `claude-opus-5-6`, at
+  effort `low`, with a JSON-schema structured output: per image `index`,
+  `safe`, `shows_home`, `stock_or_watermark` and a short `reason` the
+  landlord can read. Server-side refusal fallback is on
+  (`server-side-fallback-2026-07-01`, `fallbacks: "default"`).
+- **Outcomes:** a refusal, a cut-off answer (`max_tokens`) or an answer that
+  doesn't match the schema twice (`schema_enforcement_failed` or bad JSON;
+  asked again once) → **review**, "Automatic photo check couldn't decide".
+  No `ANTHROPIC_API_KEY`, a rate limit, a rejected key, an outage or a
+  timeout (40 s, no automatic retries, so the route stays within Vercel's
+  60 s) → **not run**. The API never blocks publishing.
+- **Upload-time check:** `/api/moderate-image` sends one photo (resized to
+  1024px, EXIF removed) through the same function while the landlord
+  uploads. It is advisory: if it can't run or decide, the upload carries on
+  and the publish gate checks the photo anyway.
+- **Logs:** each call logs the image count, input and output tokens, the
+  stop reason and the model that answered (Vercel function logs), never
+  the images.
+
+### Cost of the media check
+
+An image costs about width × height / 750 input tokens: ~1,050 for a
+1024×768 photo, ~800 for a 1024×576 video frame, plus ~700 tokens of
+instructions. The answer is ~55 output tokens per image plus some thinking
+(it can't be turned off on these models; effort `low` keeps it short).
+Only new photos and videos are sent, so most edits cost little or nothing.
+
+| Listing | Input / output tokens | `claude-opus-5-6` ($4 / $20 per M) | `claude-haiku-5-5` ($0.10 / $0.50 per M) |
+|---|---|---|---|
+| 3 photos (the minimum) | ~4k / ~0.6k | ~$0.03 | ~$0.001 |
+| 8 photos + 1 video (typical) | ~12k / ~1.1k | ~$0.07 | ~$0.002 |
+| 20 photos + 5 videos (the most) | ~34k / ~2.7k | ~$0.19 | ~$0.005 |
+
+An unusable answer that is asked again doubles that listing's cost. The
+upload-time check adds about **$0.01 per photo uploaded** on
+`claude-opus-5-6` (~1.8k / ~0.3k tokens), so a typical new listing costs
+about $0.15 in all on the default model. Setting
+`ANTHROPIC_MODERATION_MODEL=claude-haiku-5-5` cuts this about 30 times, at
+some cost in judgement (Haiku has no server-side refusal fallback, so its
+declines go to review). These are estimates; the logged token counts give
+the real figures.
+
 ### Collections and fields
 
 | Where | Who can read / write | What |
 |---|---|---|
 | `properties/{id}` | Anyone reads. Landlord updates non-checked fields only. Only the server creates. | `moderationStatus`, `verification`, `landlordVerifiedAt` are server-only. A listing with no `moderationStatus` (from before the gate) counts as live. |
-| `listingChecks/{id}` (+ `runs/{runId}`) | Server and admins only | Latest result of every check (with details for the reviewer), trust tier, photo cache, who reviewed it. One `runs` doc per publish or checked edit. |
+| `listingChecks/{id}` (+ `runs/{runId}`) | Server and admins only | Latest result of every check (with details for the reviewer), trust tier, photo and video caches (`photos`, `videos`), `photoReview` / `videoReview` (run / not_run), who reviewed it. One `runs` doc per publish or checked edit. |
 | `listingPhotoIndex/{band}_{hex}`, `listingTextIndex/{fp}` | Server and admins only | Duplicate indexes. |
 | `reports/{propertyId}_{uid}` | Server and admins only | Report this listing: `reason` (fake, already_let, money_before_viewing, wrong_photos, other), `note`, `source` (listing or chat), `status` (pending, dismissed, upheld). |
 | `verificationRequests/{id}` | Owner reads their own. Server and admins write. | `documentType`, `document` and `propertyPhoto` as `{ publicId, resourceType, format }` of **private** Cloudinary files (never a URL), `status`, `reason`. |
@@ -269,9 +331,15 @@ The badge reads "Verified landlord · checked <Month YYYY>" and links to
 1. **Deploy the Firestore rules** from the main repo: `npm run deploy:rules`.
    Do this at the same time as the main-site deploy: the new rules block
    the old browser publishing, and the new site needs the new routes.
-2. **Vercel, main site**: set `GOOGLE_GENAI_API_KEY` (or `GEMINI_API_KEY`)
-   so photos are checked (without it listings publish with "photos not
-   checked"); `LISTING_REFRESH_SECRET` (32+ random characters); check
+2. **Vercel, main site**: set `ANTHROPIC_API_KEY` (an API key from the
+   Claude Console, platform.claude.com, in the organization you already
+   pay for) so photos and videos are checked (without it listings publish
+   with "photos not checked"). Optional: `ANTHROPIC_MODERATION_MODEL`
+   (default `claude-opus-5-6`; that model needs the organization's default
+   30-day data retention, so under zero data retention use
+   `claude-opus-5-5`, or `claude-haiku-5-5` to pay much less). Delete the
+   old `GOOGLE_GENAI_API_KEY` / `GEMINI_API_KEY` / `GEMINI_MODEL`
+   variables, which nothing reads any more. Also `LISTING_REFRESH_SECRET` (32+ random characters); check
    `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` and the
    `CLOUDINARY_*` keys are set.
 3. **Vercel, lodger-admin**: `MAIN_SITE_URL` (the main site, no trailing
@@ -280,7 +348,10 @@ The badge reads "Verified landlord · checked <Month YYYY>" and links to
    `CLOUDINARY_API_SECRET` (see lodger-admin's `.env.example`).
 4. **Cloudinary**: no change needed for private uploads (they are signed
    by the server). Check Settings > Security: leave "Strict transformations"
-   as it is, and make sure PDF delivery is allowed ("Allow delivery of PDF
+   off (the default): the media check asks Cloudinary for resized copies
+   and video frames on the fly. With it on, photos are still checked (sent
+   as bytes) but video frames can't be made, so videos show "not run".
+   Leave the rest as it is, and make sure PDF delivery is allowed ("Allow delivery of PDF
    and ZIP files") if you want to open PDF documents in the queue. Files
    live in `lodger/verification/<uid>` and are deleted after each decision;
    if the queue says a delete failed, remove them there by hand.
@@ -292,7 +363,11 @@ The badge reads "Verified landlord · checked <Month YYYY>" and links to
 
 ### Tests
 
-- `npx vitest run`: the checks and the decision (`src/lib/listing-checks/*.test.ts`).
+- `npx vitest run`: the checks and the decision (`src/lib/listing-checks/*.test.ts`),
+  the Cloudinary copy and frame URLs (`src/lib/media/cloudinary-urls.test.ts`),
+  and the media check with the SDK mocked, no real API calls
+  (`src/lib/server/image-moderation.test.ts`: safe, unsafe, not a home,
+  stock, refusal, cut-off answer, schema failure, no key, API errors).
 - `npm run test:rules`: `tests/rules/listing-verification.test.ts` against
   the Firestore emulator (needs Java): listings can't be created or
   moved to live by browsers, checked fields are server-only, landlords can
@@ -301,8 +376,9 @@ The badge reads "Verified landlord · checked <Month YYYY>" and links to
 
 ### Known gaps
 
-- Videos are not checked (they save directly, as before).
-- The photo check is skipped without a Gemini key, and the limits and
+- Videos are checked from three still frames, not watched: something shown
+  only between the frames isn't seen. Reports from students cover the rest.
+- The photo and video checks are skipped without `ANTHROPIC_API_KEY`, and the limits and
   burst check without Redis; both are recorded, neither blocks.
 - Verification files are checked by a person only (no automatic document
   reading). Decision 2 keeps it that way for now.
